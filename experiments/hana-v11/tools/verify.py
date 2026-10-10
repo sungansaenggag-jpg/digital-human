@@ -15,8 +15,8 @@ for key,s in orig.items():
     if key in ch["DELETE"]: continue
     if key in ch.get("REPLACE",{}):
         expected.append(ch["REPLACE"][key]); continue
-    if key in EDITS:
-        old,newt=EDITS[key]; assert s.endswith(old); s=s[:-len(old)]+newt
+    for ek,(o,n) in EDITS.items():
+        if ek.rstrip("b")==key: assert s.count(o)==1; s=s.replace(o,n)
     expected.append(s)
 for lst in ch.get("INSERT_AFTER",{}).values(): expected.extend(lst)
 ok=True
