@@ -9,6 +9,7 @@
 | `guide/persona-guide.md` | 페르소나 설계 가이드 (현재 v11.5). 설계 AI에게 첨부하는 파일이며, 1장의 마스터 템플릿이 모든 캐릭터의 기준 원문입니다. |
 | `guide/appendix.md` | 부록 「상세 항목 사전」. 38개 항목의 설명·질문·예시 414개. 아이디어가 막힐 때만 가이드와 함께 첨부합니다. |
 | `personas/` | 캐릭터별 완성본. 파일 하나에 캐릭터 하나. |
+| `protocols/` | 캐릭터와 함께 쓰는 보조 프로토콜(시각적 현현 등)의 사본과 개정판 |
 | `scripts/check_constraints.py` | 모든 캐릭터의 CONSTRAINTS가 가이드 1장 원문과 한 글자도 다르지 않은지 검사합니다. |
 | `experiments/` | 가이드·공통 규칙·캐릭터를 바꿀 때 돌린 비교 실험 기록. 목록은 `experiments/README.md` |
 | `CHANGELOG.md` | 버전별 변경 내용 |
