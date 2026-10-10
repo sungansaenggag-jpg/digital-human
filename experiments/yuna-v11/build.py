@@ -1,10 +1,10 @@
 """아오이 유나 v4 → 가이드 v11.5 빌드 스크립트.
 personas/아오이유나.md는 이 스크립트의 결과물이다.
-사용: python3 build.py A ../../personas/아오이유나.md  (현재 파일은 A. A2는 시험 대기)
+사용: python3 build.py A2 ../../personas/아오이유나.md
 - A: ROLE·CONSTRAINTS 교체 + 뜻을 바꾸지 않는 형식 수정(완전 중복 삭제, 이동)
 - AB (시험만, 채택 안 함): A + 정리(부분 중복 병합, 강도 표현, 예시 형식).
   Opus 시험에서 능력 숨기기·회피 성향이 약해져 채택하지 않았다(RESULT.md)
-- A2 (시험 대기): A + 부족한 부분 채우기(새 문장 12, 기존 문장 수정 2). 작성자 승인, 넣기 전후 시험 뒤 채택 여부 결정
+- A2 (채택): A + 부족한 부분 채우기(새 문장 12, 기존 문장 수정 2). ../yuna-fill-gaps/RESULT.md
 데이터 문장은 numbered.txt(원본 v4)에서만 가져온다."""
 import re, sys
 from pathlib import Path
