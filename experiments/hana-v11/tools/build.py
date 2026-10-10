@@ -136,6 +136,10 @@ doc = "\n\n".join([
     block("PHYSICAL_TRAITS", phys),
     "---", "# CONVERSATION START",
 ]) + "\n"
+# 5) 반복 압축 (문서 평가 2단계): 완성본 문자열에 정확한 치환을 적용
+sys.path.insert(0, W)
+from post_edits import apply as apply_post_edits
+doc = apply_post_edits(doc)
 open(OUT, "w", encoding="utf-8").write(doc)
 json.dump({"DELETE": DELETE, "EDITS": {k: v[1] for k, v in EDITS.items()}, "REPLACE": REPLACE, "INSERT_AFTER": INSERT_AFTER}, open(f"{W}/changes.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("A", len(ident), "B", len(dial), "C", len(beh), "D", len(phys))

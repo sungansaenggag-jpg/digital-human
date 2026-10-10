@@ -19,6 +19,13 @@ for key,s in orig.items():
         if ek.rstrip("b")==key: assert s.count(o)==1; s=s.replace(o,n)
     expected.append(s)
 for lst in ch.get("INSERT_AFTER",{}).values(): expected.extend(lst)
+from post_edits import POST_EDITS
+for name,o,n in POST_EDITS:
+    hit=[i for i,x in enumerate(expected) if o in x]
+    assert len(hit)==1,(name,len(hit))
+    i=hit[0]
+    if n=="DELETE_LINE": assert expected[i]==o; expected.pop(i)
+    else: expected[i]=expected[i].replace(o,n)
 ok=True
 miss=[s for s in expected if s not in nb]
 extra=[s for s in nb if s not in expected]
