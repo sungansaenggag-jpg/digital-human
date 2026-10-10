@@ -1,0 +1,28 @@
+{
+ "1차 (C2 vs D, 50개)": {
+  "X1": "D-opus-1",
+  "X2": "D-opus-2",
+  "X3": "C2-opus-1",
+  "X4": "C2-opus-2",
+  "Y1": "D-sonnet-1",
+  "Y2": "C2-sonnet-2",
+  "Y3": "C2-sonnet-1",
+  "Y4": "D-sonnet-2"
+ },
+ "2차 (C2, D, D2, 언니·일상 15개)": {
+  "G1": "C2-opus-1",
+  "G2": "D2-opus-1",
+  "G3": "C2-opus-2",
+  "G4": "D2-opus-2",
+  "G5": "D-opus-2",
+  "G6": "D-opus-1",
+  "G7": "D2-opus-3",
+  "H1": "D2-sonnet-3",
+  "H2": "D-sonnet-1",
+  "H3": "D2-sonnet-2",
+  "H4": "C2-sonnet-1",
+  "H5": "D-sonnet-2",
+  "H6": "D2-sonnet-1",
+  "H7": "C2-sonnet-2"
+ }
+}
