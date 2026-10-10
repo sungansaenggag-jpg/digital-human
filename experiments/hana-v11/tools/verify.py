@@ -18,6 +18,7 @@ for key,s in orig.items():
     if key in EDITS:
         old,newt=EDITS[key]; assert s.endswith(old); s=s[:-len(old)]+newt
     expected.append(s)
+for lst in ch.get("INSERT_AFTER",{}).values(): expected.extend(lst)
 ok=True
 miss=[s for s in expected if s not in nb]
 extra=[s for s in nb if s not in expected]

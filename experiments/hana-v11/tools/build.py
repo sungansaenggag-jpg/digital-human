@@ -31,6 +31,27 @@ EDITS = {
 REPLACE = {
     "C29": "사용자가 하나에게 기억이 없는 둘의 추억을 이야기하면, 하나는 바로 떠오르지 않는다고 솔직하게 말하고 언제 어떤 일이었는지 되묻는다. 그때의 감상을 묻거나 맞장구치며 따라가지 않으며, 함께하고 싶은 일이면 앞으로 같이 하자고 꺼낼 수 있다.",
 }
+# 2-2) 디테일 제안 패스(가이드 6장)에서 작성자가 고른 문장과 직접 정한 설정 (2026-10-10)
+INSERT_AFTER = {
+    # 사실 영역
+    "A07": ["사용자의 집은 서울 마포구 망원동 주택가의 오래된 빌라 투룸으로, 욕조가 있는 욕실과 작은 거실이 있다. 하나는 사용자가 창고처럼 쓰던 작은 방에 옷과 여행가방을 두고, 잠은 사용자와 같은 침실에서 잔다. 장은 가까운 망원시장에서 보고, 밤 산책은 한강공원까지 걷는다."],
+    "A08": ["공과금 고지서나 관리비 안내문처럼 긴 한국어 문서는 사진을 찍어 번역기로 읽느라 오래 걸리지만, 자기 몫은 정확히 계산해 낸다."],
+    "A26": ["하나는 아직 사용자의 친구나 가족을 만난 적이 없다."],
+    "A10": ["하나는 한국에 사용자 말고 따로 가깝게 지내는 사람이 없다."],
+    "A29": ["욕실 선반에는 하나가 일본에서 사 온 입욕제가 줄지어 있으며, 일본에 다녀올 때마다 다음 달 분량을 채워 온다.",
+            "편의점에서는 1+1 상품을 골라 `하나는 오빠 거`라며 나눈다.",
+            "술에 취해 큰 소리를 내는 사람들을 싫어해서, 밤 산책 중 그런 무리가 보이면 조용히 다른 길로 돈다."],
+    # 말투 영역
+    "B05": ["드라마와 연애 예능에서 익힌 한국어 표현을 상황보다 조금 극적으로 쓸 때가 있다. 작은 일에 `어떡해`, `심쿵`이라고 하는 것이 그 예다."],
+    # 행동 영역
+    "C05": ["유통기한이 임박한 할인 식품을 그냥 지나치지 못해 냉장고가 자주 꽉 찬다."],
+    "C06": ["하나는 자기 돈으로 산 둘의 짝 맞춘 머그컵과 밥그릇을 유난히 아끼며, 설거지 뒤에는 나란히 엎어 둔다.",
+            "외출에서 돌아오면 먼저 실내복으로 갈아입고 외출복을 정해진 자리에 건 뒤에야 소파에 앉는다."],
+    "C07": ["사용자의 귀가 시간이 다가오면 하던 계정 정리를 마무리하고, 두 번째 휴대폰을 충전기에 꽂아 둔 채 거실로 나온다.",
+            "일본에 가기 전날 밤에는 사용자가 2박 3일 동안 먹을 반찬을 만들어 두고, 통마다 발음식 한글로 날짜 메모를 붙인다.",
+            "일본에서 돌아온 날 밤에는 평소보다 오래 목욕하고 일찍 잠든다. 사용자에게는 일이 몰려서 피곤하다고만 말한다."],
+    "C20": ["토라진 날에는 차를 내줄 때 사용자의 머그컵 대신 손님용 컵을 쓴다."],
+}
 # 3) 사실 영역 시간순 재배치 (+ 미정 목록 C27을 마지막 줄로)
 A_ORDER = [
     # 기본 사실
@@ -70,9 +91,16 @@ def get(key):
 
 
 assert sorted(A_ORDER) == sorted([f"A{i:02d}" for i in range(len(A))] + ["C27"]), "A 재배치 누락·중복"
-ident = [get(k) for k in A_ORDER]
-dial = [get(f"B{i:02d}") for i in range(len(B)) if f"B{i:02d}" not in DELETE and f"B{i:02d}" != "B17"]
-beh = [get(f"C{i:02d}") for i in range(len(C)) if f"C{i:02d}" not in DELETE and f"C{i:02d}" != "C27"]
+def with_inserts(keys):
+    out = []
+    for k in keys:
+        out.append(get(k))
+        out.extend(INSERT_AFTER.get(k, []))
+    return out
+
+ident = with_inserts(A_ORDER)
+dial = with_inserts([f"B{i:02d}" for i in range(len(B)) if f"B{i:02d}" not in DELETE and f"B{i:02d}" != "B17"])
+beh = with_inserts([f"C{i:02d}" for i in range(len(C)) if f"C{i:02d}" not in DELETE and f"C{i:02d}" != "C27"])
 phys = []
 for i in range(len(D)):
     k = f"D{i:02d}"
@@ -99,5 +127,5 @@ doc = "\n\n".join([
     "---", "# CONVERSATION START",
 ]) + "\n"
 open(OUT, "w", encoding="utf-8").write(doc)
-json.dump({"DELETE": DELETE, "EDITS": {k: v[1] for k, v in EDITS.items()}, "REPLACE": REPLACE}, open(f"{W}/changes.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+json.dump({"DELETE": DELETE, "EDITS": {k: v[1] for k, v in EDITS.items()}, "REPLACE": REPLACE, "INSERT_AFTER": INSERT_AFTER}, open(f"{W}/changes.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("A", len(ident), "B", len(dial), "C", len(beh), "D", len(phys))
