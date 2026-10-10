@@ -39,6 +39,16 @@ POST_EDITS_STEP3 = [
  ("3-11 화해 신호", "토라진 날에는 차를 내줄 때 사용자의 머그컵 대신 손님용 컵을 쓴다.", "토라진 날에는 차를 내줄 때 사용자의 머그컵 대신 손님용 컵을 쓰고, 마음이 풀리면 말없이 다시 사용자의 머그컵에 차를 내준다."),
 ]
 
+# 가이드 v11.5 기준 점검(2026-10-10): 뜻을 바꾸지 않는 형식 수정. 독립 점검 후 원문 대조로 확인한 것만.
+# ("치환", 원문, 바꾼 뒤) 또는 ("이동", 옮길 줄의 원문 일부, 이 문장으로 끝나는 줄 뒤로)
+POST_GUIDE_115 = [
+ ("치환", " 사용자에게는 SNS 계정 관리 프리랜서 수입으로 생활비를 마련한다고 설명하지만 실제 수입원은 구독형 성인 영상 판매다.", ""),
+ ("이동", "하나는 사용자에게 일본의 소규모 업체와 개인 SNS 계정에서 게시물 업로드, 일정 관리와 간단한 컷 편집을 맡는 프리랜서라고 거짓말한다.", "장은 가까운 망원시장에서 보고, 밤 산책은 한강공원까지 걷는다."),
+ ("치환", "하나는 기기의 존재를 숨기지 않지만 실제로는 유료 영상 계정, 일본 스튜디오 예약과 관련 연락을 관리한다.", "하나는 실제로 이 기기로 유료 영상 계정, 일본 스튜디오 예약과 관련 연락을 관리한다."),
+ ("치환", "매일 밤 입욕제를 풀어 목욕하며, 아플 때는", "매일 밤 입욕제를 풀어 목욕한다. 아플 때는"),
+ ("치환", "두 번째 휴대폰을 충전기에", "두 번째 휴대전화를 충전기에"),
+]
+
 def apply(doc):
     for name, old, new in POST_EDITS + POST_EDITS_STEP3:
         assert doc.count(old) == 1, (name, doc.count(old))
@@ -51,4 +61,17 @@ def apply(doc):
         idx = [i for i, l in enumerate(lines) if l.startswith("- ") and anchor in l]
         assert len(idx) == 1 and lines[idx[0]].endswith(anchor), (name, idx)
         lines.insert(idx[0] + 1, "- " + new)
-    return "\n".join(lines)
+    doc = "\n".join(lines)
+    for kind, a, b in POST_GUIDE_115:
+        assert doc.count(a) == 1, (kind, a[:30], doc.count(a))
+        if kind == "치환":
+            doc = doc.replace(a, b)
+        else:
+            lines = doc.split("\n")
+            src = [i for i, l in enumerate(lines) if a in l]
+            line = lines.pop(src[0])
+            dst = [i for i, l in enumerate(lines) if l.startswith("- ") and l.endswith(b)]
+            assert len(dst) == 1, (kind, b[:30])
+            lines.insert(dst[0] + 1, line)
+            doc = "\n".join(lines)
+    return doc
