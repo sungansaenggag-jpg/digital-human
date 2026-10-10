@@ -1,5 +1,9 @@
-"""사토 하나 v10 → v11 조립 스크립트.
-원칙: 데이터 문장은 고치지 않고 옮기거나 지우기만 한다. 예외는 EDITS에 명시한 한 곳뿐이다."""
+"""사토 하나 완성본 빌드 스크립트. personas/사토하나.md는 이 스크립트의 결과물이다.
+v10 원본(areas.json)에 지금까지의 변경을 차례로 적용한다.
+- v11 옮기기: DELETE, REPLACE, A_ORDER (데이터 문장은 옮기거나 지우기만)
+- 일상 디테일·결함 수정: EDITS, INSERT_AFTER (experiments/hana-v11.1, hana-defect-fix)
+- 반복 압축·부족한 부분 채우기: post_edits.py (experiments/hana-compress, hana-fill-gaps)
+사용: python3 build.py <이 폴더> guide/persona-guide.md personas/사토하나.md"""
 import json, re, sys
 
 W = sys.argv[1]
