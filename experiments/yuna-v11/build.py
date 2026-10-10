@@ -1,8 +1,9 @@
 """아오이 유나 v4 → 가이드 v11.5 빌드 스크립트.
 personas/아오이유나.md는 이 스크립트의 결과물이다.
-사용: python3 build.py <A|AB> <출력 경로>
-- A: ROLE·CONSTRAINTS 교체 + 뜻을 바꾸지 않는 형식 수정(완전 중복 삭제, 이동)
-- AB: A + 정리(부분 중복 병합, 강도 표현, 예시 형식). 작성자 승인 대상
+사용: python3 build.py A ../../personas/아오이유나.md
+- A (채택): ROLE·CONSTRAINTS 교체 + 뜻을 바꾸지 않는 형식 수정(완전 중복 삭제, 이동)
+- AB (시험만, 채택 안 함): A + 정리(부분 중복 병합, 강도 표현, 예시 형식).
+  Opus 시험에서 능력 숨기기·회피 성향이 약해져 채택하지 않았다(RESULT.md)
 데이터 문장은 numbered.txt(원본 v4)에서만 가져온다."""
 import re, sys
 from pathlib import Path

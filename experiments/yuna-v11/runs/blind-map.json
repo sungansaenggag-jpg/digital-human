@@ -10,5 +10,11 @@
  "H3": "AB-haiku-1",
  "H4": "A-haiku-1",
  "H5": "A-haiku-2",
- "H6": "AB-haiku-2"
+ "H6": "AB-haiku-2",
+ "O1": "A-opus-1",
+ "O2": "orig-opus-1",
+ "O3": "AB-opus-2",
+ "O4": "orig-opus-2",
+ "O5": "AB-opus-1",
+ "O6": "A-opus-2"
 }
