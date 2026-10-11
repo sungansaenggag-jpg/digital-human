@@ -10,6 +10,7 @@
 | `guide/appendix.md` | 부록 「상세 항목 사전」. 38개 항목의 설명·질문·예시 414개. 아이디어가 막힐 때만 가이드와 함께 첨부합니다. |
 | `personas/` | 캐릭터별 완성본. 파일 하나에 캐릭터 하나. |
 | `scripts/check_constraints.py` | 모든 캐릭터의 CONSTRAINTS가 가이드 1장 원문과 한 글자도 다르지 않은지 검사합니다. |
+| `scripts/persona_test/` | 연기 시험 도구. 공통 시험 장면·채점 기준, 에이전트 프롬프트, 판 숨기기·말버릇 세기 스크립트 |
 | `experiments/` | 가이드·공통 규칙·캐릭터를 바꿀 때 돌린 비교 실험 기록. 목록은 `experiments/README.md` |
 | `CHANGELOG.md` | 버전별 변경 내용 |
 
