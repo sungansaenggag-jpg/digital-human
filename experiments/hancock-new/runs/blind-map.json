@@ -1,0 +1,18 @@
+{
+ "1차 (초판만)": {
+  "O1": "v1-opus-1",
+  "O2": "v1-opus-2",
+  "S1": "v1-sonnet-1",
+  "S2": "v1-sonnet-2"
+ },
+ "2차 (초판 vs 2판)": {
+  "O1": "v1-opus-1",
+  "O2": "v2-opus-2",
+  "O3": "v1-opus-2",
+  "O4": "v2-opus-1",
+  "S1": "v1-sonnet-2",
+  "S2": "v2-sonnet-1",
+  "S3": "v1-sonnet-1",
+  "S4": "v2-sonnet-2"
+ }
+}
