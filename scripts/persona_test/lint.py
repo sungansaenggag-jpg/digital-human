@@ -4,6 +4,7 @@
 python3 lint.py personas/보아핸콕.md [다른 파일 …]
 
 찾는 것 (근거는 experiments/의 시험 기록)
+0. 얇은 영역: 같은 폴더의 다른 캐릭터보다 눈에 띄게 적은 영역. 예: 핸콕 외형 7줄(다른 캐릭터 15~33줄).
 1. 몰린 단어: 한 영역에 같은 말이 여러 번 나오면 출력이 그쪽으로 쏠린다(가이드 3.6). 예: 루나 말투 영역의 "짧은" 8번.
 2. 예시 단어 중복: `…`로 적은 단어가 두 곳 이상 나오면 말버릇이 된다(3.6).
 3. 대사처럼 읽히는 문장: 말할 내용을 적은 문장은 그대로 대사가 된다. 예: "베푸는 것처럼 말한다" → "베푸는 것이니라".
@@ -54,6 +55,19 @@ def main(path: Path) -> None:
     names = set(re.findall(r"[가-힣]+", name.group(1))) if name else set()
     ar = areas(text)
     print(f"\n===== {path.name} =====")
+
+    print("\n[0] 얇은 영역 (같은 폴더 다른 캐릭터들의 중앙값의 절반 미만)")
+    others = [q for q in path.parent.glob("*.md") if q.name != path.name and q.name != "README.md"]
+    thin = []
+    if others:
+        import statistics
+        for a in AREAS:
+            vals = [len(areas(q.read_text(encoding="utf-8")).get(a, [])) for q in others]
+            med = statistics.median(vals)
+            n = len(ar.get(a, []))
+            if med and n < med / 2:
+                thin.append(f"{a} {n}줄 (다른 캐릭터 중앙값 {med:g}줄)")
+    print("  " + (", ".join(thin) if thin else "없음") + "  → 비었으면 원작 조사나 제안으로 채우고, 가이드 5.1 항목 지도로 빠진 항목을 확인한다")
 
     print("\n[1] 몰린 단어 (한 영역에 4번 이상)")
     for a, lines in ar.items():
