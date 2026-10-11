@@ -1,8 +1,12 @@
 # 하위 에이전트 프롬프트
 
+**2026-10-11부터:** 연기는 `persona-tester` 에이전트 한 명(Sonnet)으로 돌린다. 이 에이전트를 쓸 수 없는 환경이면 아래 '연기' 프롬프트를 범용 에이전트에 그대로 준다. 채점 프롬프트는 작성자가 큰 비교를 원할 때만 쓴다.
+
+persona-tester에게 줄 지시: `캐릭터 파일 DIR/persona-X.md, 시험 입력 DIR/inputs.md, 출력 DIR/runs/X-sonnet-1.md`
+
 `DIR`은 시험 폴더(작업 공간의 임시 폴더), `X`는 `blind.py personas`가 붙인 글자, `N`은 마지막 시험 번호다.
 
-## 연기 (판마다 Opus 2회 + Sonnet 2회, 결과가 엇갈리면 Sonnet을 더)
+## 연기 (범용 에이전트를 쓸 때)
 
 모델: `opus` 또는 `sonnet`. Haiku는 쓰지 않는다.
 
@@ -30,7 +34,7 @@ Include every test L1 to LN. When the file is written, reply with only the word 
 
 출력을 파일로 쓰게 하면 긴 대화 기록이 이 대화에 들어오지 않는다.
 
-## 채점 (모델별로 한 명씩, 판을 숨긴 Opus)
+## 채점 (작성자가 큰 비교를 원할 때만)
 
 `blind.py runs DIR` 뒤에 Opus 실행은 O1~, Sonnet 실행은 S1~로 나뉜다. 같은 모델끼리 같은 채점자가 보게 한다.
 
