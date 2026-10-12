@@ -35,8 +35,8 @@ def main(path):
     m = re.fullmatch(r"《(.+)》", c)
     if not m:
         errs.append("콘셉트: 《 》로 감싸지 않음")
-    elif len(m.group(1)) > 24:
-        errs.append(f"콘셉트: {len(m.group(1))}자 (20자 안팎)")
+    elif len(m.group(1)) > 25:
+        errs.append(f"콘셉트: {len(m.group(1))}자 (25자 안)")
     sc = items.get("점수", "")
     m = re.match(r"(\d+(?:\.5)?)/10 · (.+?)\. (.+)", sc)
     if not m:
