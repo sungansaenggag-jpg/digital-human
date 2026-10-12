@@ -11,7 +11,7 @@ LOOKS = ["점수", "첫인상", "키·체형", "몸매", "얼굴", "피부", "�
 CAP = {"몸매": 90, "얼굴": 50, "옷차림": 40, "첫인상": 25, "키·체형": 25, "피부": 25, "머리": 25, "특징": 25}
 MEANING = {0: "평범한 얼굴", 1: "예쁘장한 편", 2: "호감형 미인", 3: "눈에 띄는 미인", 4: "보기 드문 미인", 5: "세기의 미인", 6: "어디서든 눈에 띄는 급"}
 JARGON = [r"\d+\s*호", r"\b\d{2}[A-HJ]\b", r"아웃라인", r"인아웃", r"물방울형", r"\b\d{2}[A-H]컵"]
-UNIT = r"\d+(\.\d+)?\s*(cm|kg)|[WBH]\s*\d+"
+UNIT = r"\d+(\.\d+)?\s*(cm|kg)|\([WBH]\s*\d+"
 DESIRE = [r"싶은", r"싶어", r"기억나", r"시선이", r"눈을 못", r"품에"]
 
 
@@ -69,8 +69,8 @@ def main(path):
     for k, v in items.items():
         if k in LOOKS and re.search(r"(해|야|지|어)[.!]?$", v.strip()):
             errs.append(f"{k}: 반말 끝맺음")
-        if k in ("몸매",) and re.search(r"\(\d+\s*cm\)", v):
-            errs.append("몸매: 괄호 표기는 (B숫자)/(W숫자)/(H숫자)")
+        if k in ("몸매",) and re.search(r"\([BWH]\s*\d+", v):
+            errs.append("몸매: 괄호 표기는 (56cm)처럼 cm로 (B·W·H 기호 쓰지 않음)")
         if k in CAP and len(v) > CAP[k]:
             errs.append(f"{k}: {len(v)}자 (상한 {CAP[k]})")
         if k in LOOKS and k not in ("키·체형", "몸매", "점수") and re.search(UNIT, v):
