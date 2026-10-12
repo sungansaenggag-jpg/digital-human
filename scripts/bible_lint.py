@@ -16,8 +16,8 @@ python3 scripts/bible_lint.py bibles/사토하나.md [다른 파일 …]
 6. 캐릭터 파일 대조: 바이블의 '미정' 항목에 적힌 말이 캐릭터 파일에 확정처럼 들어갔는지는
    자동으로 판단하기 어려워, 캐릭터 파일 경로만 확인한다.
 
-8. (--layer N) 층 점검: 과정 v0.3의 층 지도에서 1~N층의 절이 있고 비어 있지 않은지,
-   4층 이상이면 감정 표현표(6-2)에서 같은 낱말이 세 감정 이상의 신호 칸에 나오는지(감정 신호 겹침).
+8. (--layer N) 단계 점검: 과정 v0.3의 단계 지도에서 1~N단계의 절이 있고 비어 있지 않은지,
+   4단계 이상이면 감정 표현표(6-2)에서 같은 낱말이 세 감정 이상의 신호 칸에 나오는지(감정 신호 겹침).
 
 python3 scripts/bible_lint.py --layer 3 bibles/이름.md
 
@@ -52,6 +52,7 @@ def table_rows(lines, head):
     return rows
 
 
+STAGE = {1: "콘셉트 잡기", 2: "뿌리 세우기", 3: "살아온 길과 버릇", 4: "말투와 감정 입히기", 5: "행동 규칙 만들기", 6: "관계와 무대 세우기"}
 LAYERS = {
     1: ["## 0.", "## 0-1.", "## 1."],
     2: ["## 2.", "### 3-0.", "## 4.", "## 5.", "## 6-1.", "## 7-1."],
@@ -78,7 +79,7 @@ def section_body(lines, head):
 
 
 def layer_check(lines, upto):
-    print(f"\n[8] 층 점검 (1~{upto}층)")
+    print(f"\n[8] 단계 점검 (1~{upto}단계)")
     for n in range(1, upto + 1):
         problems = []
         for head in LAYERS[n]:
@@ -91,7 +92,7 @@ def layer_check(lines, upto):
             text = [l for l in body if not l.startswith("|")]
             if len("".join(text)) < 40 and len(rows) < 2:
                 problems.append(f"{head[3:]} 비어 있음")
-        print(f"  {n}층: " + ("; ".join(problems) if problems else "통과"))
+        print(f"  {n}단계 {STAGE[n]}: " + ("; ".join(problems) if problems else "통과"))
     if upto >= 4:
         emo = table_rows(lines, "## 6-2.")
         cells = [" ".join(r[1:4]) for r in emo if len(r) >= 4]
