@@ -4,7 +4,7 @@
 python3 scripts/bible_lint.py bibles/사토하나.md [다른 파일 …]
 
 찾는 것
-1. 빠진 절: 양식 v2의 절(0~19, 3-0 나이 표, 15-2 시작 장면)과 0절의 '이 인물만의 것'.
+1. 빠진 절: 양식 v3(0~21, 1부·2부, 3-0 나이 표) 또는 v2(0~19, 15-2)와 0절의 '이 인물만의 것'.
 2. 나이 표: 나이 열의 첫 숫자가 뒤로 갈수록 줄어드는 줄(계산 실수 후보).
 3. 연대기: 3-1 이후의 절 가운데 '여기서 생긴' 칸이 없는 절(지금 행동의 기원이 빠짐),
    인용(>)도 숫자도 없는 절(구체성이 낮은 후보).
@@ -19,7 +19,8 @@ import re
 import sys
 from pathlib import Path
 
-SECTIONS = [f"## {n}." for n in range(0, 20)] + ["### 3-0.", "## 15-2."]
+SECTIONS_V2 = [f"## {n}." for n in range(0, 20)] + ["### 3-0.", "## 15-2."]
+SECTIONS_V3 = [f"## {n}." for n in range(0, 22)] + ["### 3-0.", "# 1부", "# 2부"]
 
 
 def check(path: Path) -> None:
@@ -27,11 +28,15 @@ def check(path: Path) -> None:
     lines = text.splitlines()
     print(f"===== {path.name} =====\n")
 
+    v3 = "양식 v3" in text
+    sections = SECTIONS_V3 if v3 else SECTIONS_V2
+    link_head = "## 19." if v3 else "## 17."
+
     # 1. 빠진 절
-    missing = [s for s in SECTIONS if not any(l.startswith(s) for l in lines)]
+    missing = [s for s in sections if not any(l.startswith(s) for l in lines)]
     if "이 인물만의 것" not in text:
         missing.append("0절 '이 인물만의 것'")
-    print("[1] 빠진 절 (양식 v2)")
+    print(f"[1] 빠진 절 (양식 {'v3' if v3 else 'v2'})")
     print("  " + (", ".join(missing) if missing else "없음"))
 
     # 2. 나이 표
@@ -80,7 +85,7 @@ def check(path: Path) -> None:
     print("\n[4] 연결표에서 손볼 줄")
     in_link, rows = False, []
     for i, l in enumerate(lines, 1):
-        if l.startswith("## 17."):
+        if l.startswith(link_head):
             in_link = True
             continue
         if in_link and l.startswith("## "):
