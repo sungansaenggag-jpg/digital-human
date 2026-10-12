@@ -63,6 +63,9 @@ def main(path):
         hit = sorted(w for w in words if w in one)
         if len(hit) < 2:
             errs.append(f"점수: 한마디에 얼굴·몸매 항목의 사실이 둘 미만 ({hit})")
+    fi = items.get("첫인상", "")
+    if re.search(r"\S+(은|는) [^,]+, \S+(은|는) ", fi):
+        errs.append("첫인상: '…은/는 …, …은/는 …' 나열 꼴")
     for k, v in items.items():
         if k in LOOKS and re.search(r"(해|야|지|어)[.!]?$", v.strip()):
             errs.append(f"{k}: 반말 끝맺음")
