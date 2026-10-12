@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""콘셉트 '먼 짝'용 낱말 짝 뽑기 (생성과정 S1). 모델을 부르지 않는다.
+"""콘셉트 '먼 짝'용 낱말 짝 뽑기 (생성 과정 1단계). 모델을 부르지 않는다.
 
 python3 tools/pick_pairs.py [--pairs 4] [--first 판타지] [--seed 7]
 
