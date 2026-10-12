@@ -76,9 +76,9 @@ def check(path: Path) -> None:
         if in_table and l.startswith("|") and not l.startswith("|---") and "시기" not in l:
             cells = [c.strip() for c in l.strip("|").split("|")]
             if len(cells) >= 2:
-                m = re.search(r"\d+", cells[1])
+                m = re.search(r"\d[\d,]*", cells[1])
                 if m:
-                    age = int(m.group())
+                    age = int(m.group().replace(",", ""))
                     if prev is not None and age < prev:
                         probs.append(f"  {i}행: {cells[0]} {cells[1]} (앞 줄 {prev})")
                     prev = age
@@ -101,7 +101,7 @@ def check(path: Path) -> None:
         chunks.append((title, cur))
     no_origin = [t for t, c in chunks if not any("여기서 생긴" in x for x in c)]
     flat = [t for t, c in chunks
-            if not any(x.startswith(">") for x in c) and not any(re.search(r"\d", x) for x in c)]
+            if not any(x.lstrip().startswith(">") for x in c) and not any(re.search(r"\d", x) for x in c)]
     print(f"  절 {len(chunks)}개")
     print("  '여기서 생긴'이 없는 절: " + (", ".join(t[4:].split(" ")[0] for t in no_origin) if no_origin else "없음"))
     print("  인용도 숫자도 없는 절: " + (", ".join(t[4:].split(" ")[0] for t in flat) if flat else "없음"))
