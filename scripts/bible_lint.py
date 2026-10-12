@@ -56,22 +56,26 @@ STAGE = {1: "콘셉트 잡기", 2: "뿌리 세우기", 3: "살아온 길과 버�
 LAYERS = {
     1: ["## 0.", "## 0-1.", "## 1."],
     2: ["## 2.", "### 3-0.", "## 4.", "## 5.", "## 6-1.", "## 7-1."],
-    3: ["## 3.", "## 6.", "## 7."],
-    4: ["## 6-2.", "## 8.", "## 10.", "## 11.", "## 12.", "## 13."],
-    5: ["## 9.", "## 13-1.", "## 19.", "## 19-1."],
+    3: ["## 3.", "### 3-Z.", "### 3-Y.", "## 6.", "## 7."],
+    4: ["## 6-2.", "## 8.", "## 10.", "## 11.", "## 11-1.", "## 12.", "## 13."],
+    5: ["## 9.", "## 13-1.", "## 13-2.", "## 19.", "## 19-1."],
     6: ["## 14.", "## 15.", "## 16.", "## 17.", "## 18."],
 }
 CLICHE = ["붉어", "붉게", "두근", "심장", "갸웃", "떨린", "떨리", "눈물", "한숨"]
 STOP = {"있다", "한다", "된다", "없다", "그리고", "조금", "더", "말이", "말을", "손을", "눈이", "얼굴이"}
 
 
+SEXUAL = ["성적", "섹스", "알몸", "나체", "가슴을", "자위", "야한", "음란", "성인 장면", "성관계", "애무"]
+
+
 def section_body(lines, head):
     out, inside = [], False
+    sub = head.startswith("### ")
     for l in lines:
         if l.startswith(head):
             inside = True
             continue
-        if inside and (l.startswith("## ") or l.startswith("# ")) and not l.startswith("### "):
+        if inside and (l.startswith("## ") or l.startswith("# ") or (sub and l.startswith("### "))) and not (not sub and l.startswith("### ")):
             break
         if inside:
             out.append(l)
@@ -84,14 +88,38 @@ def layer_check(lines, upto):
         problems = []
         for head in LAYERS[n]:
             if not any(l.startswith(head) for l in lines):
-                problems.append(f"{head[3:]} 없음")
+                problems.append(f"{head.split(" ", 1)[1]} 없음")
                 continue
             body = [l for l in section_body(lines, head)
                     if l.strip() and not l.startswith("|---") and not l.startswith("<!--")]
             rows = [l for l in body if l.startswith("|")]
             text = [l for l in body if not l.startswith("|")]
             if len("".join(text)) < 40 and len(rows) < 2:
-                problems.append(f"{head[3:]} 비어 있음")
+                problems.append(f"{head.split(" ", 1)[1]} 비어 있음")
+        if n == 2:
+            ages = table_rows(lines, "### 3-0.")
+            if ages and "지금" not in ages[-1][0] + (ages[-1][2] if len(ages[-1]) > 2 else ""):
+                problems.append("나이 표 마지막 줄이 '지금'이 아님")
+        if n == 3:
+            z = " ".join(" ".join(r) for r in table_rows(lines, "### 3-Z."))
+            for k in ("1년", "한 달", "일주일", "오늘"):
+                if k not in z:
+                    problems.append(f"3-Z에 '{k}' 줄 없음")
+            y = [r for r in table_rows(lines, "### 3-Y.") if any(c for c in r)]
+            if len(y) < 3:
+                problems.append(f"3-Y 앞으로의 달력 {len(y)}줄 (3줄 이상)")
+            minors = []
+            for i, l in enumerate(lines):
+                if l.startswith("### 3-") and not l.startswith(("### 3-0.", "### 3-Z.", "### 3-Y.")):
+                    ages = [int(x) for x in re.findall(r"(\d+)\s*세", l)]
+                    if ages and max(ages) < 18:
+                        body = " ".join(x for x in section_body(lines, " ".join(l.split(" ")[:2]))
+                                        if "않는다" not in x and "않고" not in x)  # 규칙 문장은 제외
+                        hit = [w for w in SEXUAL if w in body]
+                        if hit:
+                            minors.append(f"{l[4:20]}({', '.join(hit)})")
+            if minors:
+                problems.append("미성년 시기 절에 성적인 낱말: " + "; ".join(minors))
         print(f"  {n}단계 {STAGE[n]}: " + ("; ".join(problems) if problems else "통과"))
     if upto >= 4:
         emo = table_rows(lines, "## 6-2.")
@@ -153,11 +181,11 @@ def check(path: Path, upto: int = 0) -> None:
     print("\n[3] 연대기 절 점검")
     chunks, cur, title = [], [], None
     for l in lines:
-        if l.startswith("### 3-") and not l.startswith("### 3-0."):
+        if l.startswith("### 3-") and not l.startswith(("### 3-0.", "### 3-Z.", "### 3-Y.")):
             if title:
                 chunks.append((title, cur))
             title, cur = l, []
-        elif l.startswith("## ") and title:
+        elif (l.startswith("## ") or l.startswith(("### 3-Z.", "### 3-Y."))) and title:
             chunks.append((title, cur))
             title, cur = None, []
         elif title:

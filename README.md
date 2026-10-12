@@ -14,6 +14,7 @@
 | `scripts/check_constraints.py` | 모든 캐릭터의 CONSTRAINTS가 가이드 1장 원문과 한 글자도 다르지 않은지 검사합니다. |
 | `scripts/bible_lint.py` | 바이블 정적 점검(빠진 절, 나이 표, 연대기, 연결표, 압축 손실 대조) |
 | `scripts/pick_pairs.py` | 콘셉트 '먼 짝'용 낱말 짝 뽑기. 낱말은 이 저장소 자체 목록 `scripts/data/낱말.txt` |
+| `scripts/persona_size.py` | 캐릭터 파일 데이터 영역의 길이 점검 |
 | `scripts/persona_test/` | 시험 도구. 정적 점검(`lint.py`), 공통 시험 장면, 연기 에이전트 지시, 말버릇 세기·장면 잘라 내기 스크립트 |
 | `.claude/agents/persona-tester.md` | 연기 시험 전용 가벼운 에이전트(파일 읽기·쓰기만, Sonnet) |
 | `experiments/` | 가이드·공통 규칙·캐릭터를 바꿀 때 돌린 비교 실험 기록. 목록은 `experiments/README.md` |
