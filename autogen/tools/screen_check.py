@@ -67,8 +67,11 @@ def main(path):
     if not re.fullmatch(r"\d+세|\d+세의 모습 · 실제 [\d,]+년", age):
         errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200년' 모양")
     else:
-        if int(re.search(r"\d+", age).group(0)) < 18:
-            errs.append("나이: 겉나이가 18 미만")
+        nums = [int(x.replace(",", "")) for x in re.findall(r"[\d,]+", age)]
+        if min(nums) < 20:
+            errs.append("나이: 만 20세 미만 (겉나이와 실제 나이 둘 다 20 이상)")
+    if items.get("국적", "").strip() in ("", "없음"):
+        errs.append("국적: '없음'은 쓰지 않는다 (속한 나라나 곳의 이름)")
     fi = items.get("첫인상", "")
     if re.search(r"\S+(은|는) [^,]+, \S+(은|는) ", fi):
         errs.append("첫인상: '…은/는 …, …은/는 …' 나열 꼴")
