@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""소개 화면 점검 (process/자동생성_정의.md 3장). 모델을 부르지 않는다.
+
+python3 tools/screen_check.py 화면파일.md
+'---' 줄 위만 본다. 걸린 것을 줄마다 출력하고, 없으면 '통과'.
+"""
+import re, sys
+
+PROFILE = ["콘셉트", "이름", "나이", "국적", "직업", "사는 곳"]
+LOOKS = ["점수", "첫인상", "키·체형", "몸매", "얼굴", "피부", "머리", "옷차림", "특징"]
+CAP = {"몸매": 90, "얼굴": 50, "옷차림": 40, "첫인상": 25, "키·체형": 25, "피부": 25, "머리": 25, "특징": 25}
+MEANING = {7: "학교나 회사에서 손꼽히는 급", 8: "어디서든 눈에 띄는 급", 9: "모델 사이에서도 빠지지 않는 급", 10: "연예인급"}
+JARGON = [r"\d+\s*호", r"\b\d{2}[A-HJ]\b", r"아웃라인", r"인아웃", r"물방울형", r"\b\d{2}[A-H]컵"]
+UNIT = r"\d+(\.\d+)?\s*(cm|kg)|[WBH]\s*\d+"
+DESIRE = [r"싶은", r"싶어", r"기억나", r"시선이", r"눈을 못", r"품에"]
+
+
+def main(path):
+    text = open(path, encoding="utf-8").read().split("\n---")[0]
+    blocks, cur = {}, None
+    for line in text.splitlines():
+        s = line.strip().strip("`")
+        if s in ("프로필", "외형"):
+            cur = s; blocks[cur] = []
+        elif cur and s.startswith("- ") and ":" in s:
+            k, v = s[2:].split(":", 1)
+            blocks[cur].append((k.strip(), v.strip()))
+    errs = []
+    for name, want in (("프로필", PROFILE), ("외형", LOOKS)):
+        got = [k for k, _ in blocks.get(name, [])]
+        if got != want:
+            errs.append(f"{name} 항목/순서: {got} (기대 {want})")
+    items = dict(blocks.get("프로필", []) + blocks.get("외형", []))
+    c = items.get("콘셉트", "")
+    m = re.fullmatch(r"《(.+)》", c)
+    if not m:
+        errs.append("콘셉트: 《 》로 감싸지 않음")
+    elif len(m.group(1)) > 24:
+        errs.append(f"콘셉트: {len(m.group(1))}자 (20자 안팎)")
+    sc = items.get("점수", "")
+    m = re.match(r"(\d+(?:\.5)?)/10 · (.+?)\. (.+)", sc)
+    if not m:
+        errs.append("점수: 모양이 '점수/10 · 뜻. 한마디'가 아님")
+    else:
+        v = float(m.group(1))
+        if v < 7:
+            errs.append(f"점수: {v} (최소 7)")
+        if m.group(2) != MEANING.get(int(v)):
+            errs.append(f"점수: 뜻 '{m.group(2)}' (표: '{MEANING.get(int(v))}')")
+        if re.search(r"\d", m.group(3)):
+            errs.append("점수: 한마디에 숫자가 있음 (수치는 키·체형과 몸매에만)")
+    for k, v in items.items():
+        if k in CAP and len(v) > CAP[k]:
+            errs.append(f"{k}: {len(v)}자 (상한 {CAP[k]})")
+        if k in LOOKS and k not in ("키·체형", "몸매", "점수") and re.search(UNIT, v):
+            errs.append(f"{k}: 수치가 있음 (키·체형과 몸매에만)")
+        if k in LOOKS:
+            for j in JARGON:
+                if re.search(j, v):
+                    errs.append(f"{k}: 전문 용어 '{re.search(j, v).group(0)}'")
+            for d in DESIRE:
+                if re.search(d, v):
+                    errs.append(f"{k}: 보는 사람 반응 의심 '{d}'")
+    print("\n".join(errs) if errs else "통과")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
