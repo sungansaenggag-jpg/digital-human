@@ -16,6 +16,11 @@ python3 scripts/bible_lint.py bibles/사토하나.md [다른 파일 …]
 6. 캐릭터 파일 대조: 바이블의 '미정' 항목에 적힌 말이 캐릭터 파일에 확정처럼 들어갔는지는
    자동으로 판단하기 어려워, 캐릭터 파일 경로만 확인한다.
 
+8. (--layer N) 층 점검: 과정 v0.3의 층 지도에서 1~N층의 절이 있고 비어 있지 않은지,
+   4층 이상이면 감정 표현표(6-2)에서 같은 낱말이 세 감정 이상의 신호 칸에 나오는지(감정 신호 겹침).
+
+python3 scripts/bible_lint.py --layer 3 bibles/이름.md
+
 결과는 고칠 후보일 뿐이다. 조용한 시기의 짧은 절은 '여기서 생긴'이 없어도 된다.
 """
 import re
@@ -47,7 +52,66 @@ def table_rows(lines, head):
     return rows
 
 
-def check(path: Path) -> None:
+LAYERS = {
+    1: ["## 0.", "## 0-1.", "## 1."],
+    2: ["## 2.", "### 3-0.", "## 4.", "## 5.", "## 6-1.", "## 7-1."],
+    3: ["## 3.", "## 6.", "## 7."],
+    4: ["## 6-2.", "## 8.", "## 10.", "## 11.", "## 12.", "## 13."],
+    5: ["## 9.", "## 13-1.", "## 19.", "## 19-1."],
+    6: ["## 14.", "## 15.", "## 16.", "## 17.", "## 18."],
+}
+CLICHE = ["붉어", "붉게", "두근", "심장", "갸웃", "떨린", "떨리", "눈물", "한숨"]
+STOP = {"있다", "한다", "된다", "없다", "그리고", "조금", "더", "말이", "말을", "손을", "눈이", "얼굴이"}
+
+
+def section_body(lines, head):
+    out, inside = [], False
+    for l in lines:
+        if l.startswith(head):
+            inside = True
+            continue
+        if inside and (l.startswith("## ") or l.startswith("# ")) and not l.startswith("### "):
+            break
+        if inside:
+            out.append(l)
+    return out
+
+
+def layer_check(lines, upto):
+    print(f"\n[8] 층 점검 (1~{upto}층)")
+    for n in range(1, upto + 1):
+        problems = []
+        for head in LAYERS[n]:
+            if not any(l.startswith(head) for l in lines):
+                problems.append(f"{head[3:]} 없음")
+                continue
+            body = [l for l in section_body(lines, head)
+                    if l.strip() and not l.startswith("|---") and not l.startswith("<!--")]
+            rows = [l for l in body if l.startswith("|")]
+            text = [l for l in body if not l.startswith("|")]
+            if len("".join(text)) < 40 and len(rows) < 2:
+                problems.append(f"{head[3:]} 비어 있음")
+        print(f"  {n}층: " + ("; ".join(problems) if problems else "통과"))
+    if upto >= 4:
+        emo = table_rows(lines, "## 6-2.")
+        cells = [" ".join(r[1:4]) for r in emo if len(r) >= 4]
+        hits = {}
+        for w in CLICHE:
+            c = sum(1 for x in cells if w in x)
+            if c >= 3:
+                hits[w] = c
+        words = {}
+        for x in cells:
+            for w in set(re.findall(r"[가-힣]{2,}", x)):
+                w2 = re.sub(r"(이|가|을|를|은|는|에|로|고|다|며|게)$", "", w)
+                if len(w2) >= 2 and w2 not in STOP:
+                    words[w2] = words.get(w2, 0) + 1
+        common = {w: c for w, c in words.items() if c >= 3}
+        print(f"  감정 신호 겹침 (6-2, 감정 {len(cells)}개): "
+              + (", ".join(f"{w} {c}" for w, c in {**hits, **common}.items()) if (hits or common) else "없음"))
+
+
+def check(path: Path, upto: int = 0) -> None:
     text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     print(f"===== {path.name} =====\n")
@@ -163,12 +227,20 @@ def check(path: Path) -> None:
                     if words and not any(w in persona for w in words):
                         lost.append(f"{r[0]}·{r[1][:20]} ({r[2][:30]})")
             print(f"  압축 손실 표 {len(loss)}줄, 캐릭터 파일에 없는 줄: " + ("; ".join(lost) if lost else "없음"))
+    if upto:
+        layer_check(lines, upto)
     print()
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
+    args = sys.argv[1:]
+    upto = 0
+    if "--layer" in args:
+        i = args.index("--layer")
+        upto = int(args[i + 1])
+        del args[i:i + 2]
+    if not args:
         print(__doc__)
         sys.exit(1)
-    for a in sys.argv[1:]:
-        check(Path(a))
+    for a in args:
+        check(Path(a), upto)
