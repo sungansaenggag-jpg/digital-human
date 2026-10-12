@@ -38,16 +38,16 @@ def main(path):
     elif len(m.group(1)) > 25:
         errs.append(f"콘셉트: {len(m.group(1))}자 (25자 안)")
     sc = items.get("점수", "")
-    m = re.match(r"(\d+(?:\.5)?)/10 · (.+?)\. (.+)", sc)
+    m = re.match(r"(\d+(?:\.5)?)/10 · (.+)", sc)
     if not m:
-        errs.append("점수: 모양이 '점수/10 · 뜻. 한마디'가 아님")
+        errs.append("점수: 모양이 '점수/10 · 한마디'가 아님")
     else:
         v = float(m.group(1))
         if v < 7:
             errs.append(f"점수: {v} (최소 7)")
-        if m.group(2) != MEANING.get(int(v)):
-            errs.append(f"점수: 뜻 '{m.group(2)}' (표: '{MEANING.get(int(v))}')")
-        one = m.group(3)
+        if any(mm in m.group(2) for mm in MEANING.values()):
+            errs.append("점수: 기준 표의 문구를 화면에 씀")
+        one = m.group(2)
         if re.search(r"\d", one):
             errs.append("점수: 한마디에 숫자가 있음 (수치는 키·체형과 몸매에만)")
         if "점수" in one:
@@ -64,6 +64,10 @@ def main(path):
         if len(hit) < 2:
             errs.append(f"점수: 한마디에 얼굴·몸매 항목의 사실이 둘 미만 ({hit})")
     for k, v in items.items():
+        if k in LOOKS and re.search(r"(해|야|지|어)[.!]?$", v.strip()):
+            errs.append(f"{k}: 반말 끝맺음")
+        if k in ("몸매",) and re.search(r"\(\d+\s*cm\)", v):
+            errs.append("몸매: 괄호 표기는 (B숫자)/(W숫자)/(H숫자)")
         if k in CAP and len(v) > CAP[k]:
             errs.append(f"{k}: {len(v)}자 (상한 {CAP[k]})")
         if k in LOOKS and k not in ("키·체형", "몸매", "점수") and re.search(UNIT, v):
