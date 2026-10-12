@@ -64,8 +64,8 @@ def main(path):
         if len(hit) < 2:
             errs.append(f"점수: 한마디에 얼굴·몸매 항목의 사실이 둘 미만 ({hit})")
     age = items.get("나이", "")
-    if not re.fullmatch(r"\d+|겉 \d+ \(실제 (약 )?[\d,]+\)", age):
-        errs.append("나이: 숫자만, 또는 '겉 28 (실제 1,200)' 모양")
+    if not re.fullmatch(r"\d+세|\d+세의 모습 · 실제 [\d,]+년", age):
+        errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200년' 모양")
     else:
         if int(re.search(r"\d+", age).group(0)) < 18:
             errs.append("나이: 겉나이가 18 미만")
