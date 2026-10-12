@@ -69,11 +69,11 @@ def main(path):
     for k, v in items.items():
         if k in LOOKS and re.search(r"(해|야|지|어)[.!]?$", v.strip()):
             errs.append(f"{k}: 반말 끝맺음")
-        if k in ("몸매",) and re.search(r"\([BWH]\s*\d+", v):
-            errs.append("몸매: 괄호 표기는 (56cm)처럼 cm로 (B·W·H 기호 쓰지 않음)")
+        if k == "몸매" and re.search(r"\d", v):
+            errs.append("몸매: 숫자는 컵만 (둘레 숫자는 화면에 쓰지 않음)")
         if k in CAP and len(v) > CAP[k]:
             errs.append(f"{k}: {len(v)}자 (상한 {CAP[k]})")
-        if k in LOOKS and k not in ("키·체형", "몸매", "점수") and re.search(UNIT, v):
+        if k in LOOKS and k not in ("키·체형", "점수") and re.search(UNIT, v):
             errs.append(f"{k}: 수치가 있음 (키·체형과 몸매에만)")
         if k in LOOKS:
             for j in JARGON:
