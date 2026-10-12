@@ -10,6 +10,7 @@ PROFILE = ["콘셉트", "이름", "나이", "국적", "직업", "사는 곳"]
 PROFILE_ALT = ["콘셉트", "이름", "나이", "소속", "직업", "사는 곳"]
 LOOKS = ["점수", "첫인상", "키·체형", "몸매", "얼굴", "피부", "머리", "옷차림", "특징"]
 CAP = {"몸매": 90, "얼굴": 50, "옷차림": 40, "첫인상": 25, "키·체형": 25, "피부": 25, "머리": 25, "특징": 40}
+TABLE_PHRASES = ["자신 있는 남자", "말 걸기 부담", "외모만 보고", "힘 있는 남자", "멀리서 동경", "남자 입장", "타입"]
 MEANING = {0: "평범한 얼굴", 1: "예쁘장한 편", 2: "호감형 미인", 3: "눈에 띄는 미인", 4: "보기 드문 미인", 5: "세기의 미인", 6: "어디서든 눈에 띄는 급"}
 JARGON = [r"\d+\s*호", r"\b\d{2}[A-HJ]\b", r"아웃라인", r"인아웃", r"물방울형", r"\b\d{2}[A-H]컵"]
 UNIT = r"\d+(\.\d+)?\s*(cm|kg)|\([WBH]\s*\d+"
@@ -41,7 +42,7 @@ def main(path):
     sc = items.get("점수", "")
     m = re.match(r"(\d+)/10 · (.+)", sc)
     if not m:
-        errs.append("점수: 모양이 '정수/10 · 한마디'가 아님")
+        errs.append("점수: 모양이 '정수/10 · 점수 옆 글'가 아님")
     else:
         v = float(m.group(1))
         if v < 7:
@@ -50,11 +51,19 @@ def main(path):
             errs.append("점수: 기준 표의 문구를 화면에 씀 (기준은 화면에 쓰지 않는다)")
         one = m.group(2)
         if re.search(r"\d", one):
-            errs.append("점수: 한마디에 숫자가 있음 (수치는 키·체형과 몸매에만)")
+            errs.append("점수: 점수 옆 글에 숫자가 있음 (수치는 키·체형과 몸매에만)")
         if "점수" in one:
-            errs.append("점수: 한마디에 '점수'라는 낱말")
-        if len(one) > 40:
-            errs.append(f"점수: 한마디 {len(one)}자 (상한 40)")
+            errs.append("점수: 점수 옆 글에 '점수'라는 낱말")
+        if len(one) > 130:
+            errs.append(f"점수: 점수 옆 글 {len(one)}자 (상한 130)")
+        if "미인" not in one:
+            errs.append("점수: 점수 옆 글에 그녀를 미인으로 짚는 말이 없음")
+        sents = [x for x in re.split(r"(?<=다)\.\s*", one.strip()) if x]
+        if len(sents) != 2 or not one.strip().endswith("다."):
+            errs.append(f"점수: 점수 옆 글은 '~다.'로 끝나는 두 문장 (지금 {len(sents)})")
+        hit = [w for w in TABLE_PHRASES if w in one]
+        if hit:
+            errs.append(f"점수: 기준 표 문장을 옮겨 씀 {hit}")
     age = items.get("나이", "")
     if not re.fullmatch(r"\d+세|\d+세의 모습 · 실제 [\d,]+살", age):
         errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200살' 모양")
