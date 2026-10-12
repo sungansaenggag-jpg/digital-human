@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""소개 화면 점검 (autogen/단계/소개화면.md). 모델을 부르지 않는다.
+"""소개 화면 점검 (autogen/단계/소개화면.md). 규칙이 바뀌면 여기도 고친다. 모델을 부르지 않는다.
 
 python3 autogen/tools/screen_check.py 화면파일.md
 '---' 줄 위만 본다. 걸린 것을 줄마다 출력하고, 없으면 '통과'.
@@ -47,8 +47,22 @@ def main(path):
             errs.append(f"점수: {v} (최소 7)")
         if m.group(2) != MEANING.get(int(v)):
             errs.append(f"점수: 뜻 '{m.group(2)}' (표: '{MEANING.get(int(v))}')")
-        if re.search(r"\d", m.group(3)):
+        one = m.group(3)
+        if re.search(r"\d", one):
             errs.append("점수: 한마디에 숫자가 있음 (수치는 키·체형과 몸매에만)")
+        if "점수" in one:
+            errs.append("점수: 한마디에 '점수'라는 낱말")
+        if len(one) > 40:
+            errs.append(f"점수: 한마디 {len(one)}자 (상한 40)")
+        src = " ".join(v for k, v in blocks.get("외형", []) if k in ("얼굴", "몸매"))
+        words = set()
+        for w in re.split(r"[\s,.()·/]+", src):
+            w = re.sub(r"(은|는|이|가|에|의|을|를|로|으로|과|와|도|만|이다|다)$", "", w)
+            if len(w) >= 2:
+                words.add(w)
+        hit = sorted(w for w in words if w in one)
+        if len(hit) < 2:
+            errs.append(f"점수: 한마디에 얼굴·몸매 항목의 사실이 둘 미만 ({hit})")
     for k, v in items.items():
         if k in CAP and len(v) > CAP[k]:
             errs.append(f"{k}: {len(v)}자 (상한 {CAP[k]})")
