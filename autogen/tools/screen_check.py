@@ -40,9 +40,7 @@ def main(path):
         errs.append(f"콘셉트: {len(m.group(1))}자 (25자 안)")
     sc = items.get("점수", "")
     m = re.match(r"(\d+)/10 · (.+)", sc)
-    if sc.startswith("근거 없음"):
-        m = None
-    elif not m:
+    if not m:
         errs.append("점수: 모양이 '정수/10 · 한마디'가 아님")
     else:
         v = float(m.group(1))
