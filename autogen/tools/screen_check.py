@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""소개 화면 점검 (process/자동생성_정의.md 3장). 모델을 부르지 않는다.
+"""소개 화면 점검 (autogen/단계/소개화면.md). 모델을 부르지 않는다.
 
-python3 tools/screen_check.py 화면파일.md
+python3 autogen/tools/screen_check.py 화면파일.md
 '---' 줄 위만 본다. 걸린 것을 줄마다 출력하고, 없으면 '통과'.
 """
 import re, sys
