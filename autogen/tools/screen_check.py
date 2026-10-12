@@ -54,13 +54,13 @@ def main(path):
             errs.append("점수: 점수 옆 글에 숫자가 있음 (수치는 키·체형과 몸매에만)")
         if "점수" in one:
             errs.append("점수: 점수 옆 글에 '점수'라는 낱말")
-        if len(one) > 130:
-            errs.append(f"점수: 점수 옆 글 {len(one)}자 (상한 130)")
+        if len(one) > 200:
+            errs.append(f"점수: 점수 옆 글 {len(one)}자 (상한 200)")
         if "미인" not in one:
             errs.append("점수: 점수 옆 글에 그녀를 미인으로 짚는 말이 없음")
         sents = [x for x in re.split(r"(?<=다)\.\s*", one.strip()) if x]
-        if len(sents) != 2 or not one.strip().endswith("다."):
-            errs.append(f"점수: 점수 옆 글은 '~다.'로 끝나는 두 문장 (지금 {len(sents)})")
+        if len(sents) != 3 or not one.strip().endswith("다."):
+            errs.append(f"점수: 점수 옆 글은 '~다.'로 끝나는 세 문장 (지금 {len(sents)})")
         if re.search(r"때문이다\.", one):
             errs.append("점수: 점수 옆 글을 '~때문이다'로 설명하며 끝냄")
         hit = [w for w in TABLE_PHRASES if w in one]
