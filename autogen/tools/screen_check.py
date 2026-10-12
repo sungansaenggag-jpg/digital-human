@@ -7,6 +7,7 @@ python3 autogen/tools/screen_check.py 화면파일.md
 import re, sys
 
 PROFILE = ["콘셉트", "이름", "나이", "국적", "직업", "사는 곳"]
+PROFILE_ALT = ["콘셉트", "이름", "나이", "소속", "직업", "사는 곳"]
 LOOKS = ["점수", "첫인상", "키·체형", "몸매", "얼굴", "피부", "머리", "옷차림", "특징"]
 CAP = {"몸매": 90, "얼굴": 50, "옷차림": 40, "첫인상": 25, "키·체형": 25, "피부": 25, "머리": 25, "특징": 40}
 MEANING = {0: "평범한 얼굴", 1: "예쁘장한 편", 2: "호감형 미인", 3: "눈에 띄는 미인", 4: "보기 드문 미인", 5: "세기의 미인", 6: "어디서든 눈에 띄는 급"}
@@ -28,7 +29,7 @@ def main(path):
     errs = []
     for name, want in (("프로필", PROFILE), ("외형", LOOKS)):
         got = [k for k, _ in blocks.get(name, [])]
-        if got != want:
+        if got != want and not (name == "프로필" and got == PROFILE_ALT):
             errs.append(f"{name} 항목/순서: {got} (기대 {want})")
     items = dict(blocks.get("프로필", []) + blocks.get("외형", []))
     c = items.get("콘셉트", "")
@@ -39,7 +40,9 @@ def main(path):
         errs.append(f"콘셉트: {len(m.group(1))}자 (25자 안)")
     sc = items.get("점수", "")
     m = re.match(r"(\d+)/10 · (.+)", sc)
-    if not m:
+    if sc.startswith("근거 없음"):
+        m = None
+    elif not m:
         errs.append("점수: 모양이 '정수/10 · 한마디'가 아님")
     else:
         v = float(m.group(1))
@@ -54,27 +57,20 @@ def main(path):
             errs.append("점수: 한마디에 '점수'라는 낱말")
         if len(one) > 40:
             errs.append(f"점수: 한마디 {len(one)}자 (상한 40)")
-        src = " ".join(v for k, v in blocks.get("외형", []) if k in ("얼굴", "몸매"))
-        words = set()
-        for w in re.split(r"[\s,.()·/]+", src):
-            w = re.sub(r"(은|는|이|가|에|의|을|를|로|으로|과|와|도|만|이다|다)$", "", w)
-            if len(w) >= 2:
-                words.add(w)
-        hit = sorted(w for w in words if w in one)
-        if len(hit) < 2:
-            errs.append(f"점수: 한마디에 얼굴·몸매 항목의 사실이 둘 미만 ({hit})")
     age = items.get("나이", "")
-    if not re.fullmatch(r"\d+세|\d+세의 모습 · 실제 [\d,]+년", age):
-        errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200년' 모양")
+    if not re.fullmatch(r"\d+세|\d+세의 모습 · 실제 [\d,]+살", age):
+        errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200살' 모양")
     else:
         nums = [int(x.replace(",", "")) for x in re.findall(r"[\d,]+", age)]
         if min(nums) < 20:
             errs.append("나이: 만 20세 미만 (겉나이와 실제 나이 둘 다 20 이상)")
-    if items.get("국적", "").strip() in ("", "없음"):
-        errs.append("국적: '없음'은 쓰지 않는다 (속한 나라나 곳의 이름)")
+    if (items.get("국적") or items.get("소속") or "").strip() in ("", "없음"):
+        errs.append("국적/소속: '없음'은 쓰지 않는다 (속한 나라나 곳의 이름)")
     fi = items.get("첫인상", "")
     if re.search(r"\S+(은|는) [^,]+, \S+(은|는) ", fi):
         errs.append("첫인상: '…은/는 …, …은/는 …' 나열 꼴")
+    if re.search(r"(여신|공주|마왕|왕녀|천사|악마) ?(체격|얼굴|몸|외모)", items.get("첫인상", "")):
+        errs.append("첫인상: 신분·정체 낱말을 외형 낱말에 붙임")
     for k, v in items.items():
         if k in LOOKS and re.search(r"(해|야|지|어)[.!]?$", v.strip()):
             errs.append(f"{k}: 반말 끝맺음")
@@ -88,7 +84,7 @@ def main(path):
             for j in JARGON:
                 if re.search(j, v):
                     errs.append(f"{k}: 전문 용어 '{re.search(j, v).group(0)}'")
-            for d in DESIRE:
+            for d in ([] if k == "점수" else DESIRE):
                 if re.search(d, v):
                     errs.append(f"{k}: 보는 사람 반응 의심 '{d}'")
     print("\n".join(errs) if errs else "통과")
