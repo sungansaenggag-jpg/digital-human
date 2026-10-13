@@ -4,7 +4,7 @@
 
 persona-tester에게 줄 지시: `캐릭터 파일 DIR/persona-X.md, 시험 입력 DIR/inputs.md, 출력 DIR/runs/X-sonnet-1.md`
 
-`DIR`은 시험 폴더(`work/<영문 이름>/`), `X`는 판 이름(예: v1).
+`DIR`은 시험 폴더(작업이 끝나면 지우는 임시 폴더), `X`는 판 이름(예: v1).
 
 ## 연기 (범용 에이전트를 쓸 때)
 

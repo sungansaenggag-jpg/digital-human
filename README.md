@@ -8,11 +8,9 @@
 guide/         가이드: 좋은 캐릭터 파일의 기준 (claude.ai 프로젝트가 동기화)
 personas/      캐릭터 파일: 롤플레이에 붙여 넣는 완성본 (claude.ai 프로젝트가 동기화)
 bibles/        바이블(설정집): 인물의 위키급 원천 자료, 양식 _양식.md
-autogen/       페르소나 자동생성: 처음부터 다시 정의하는 중 (지금 작업은 여기)
-process/       옛 생성 과정 (쓰지 않음, 보관 예정)
-tools/         프로그램: 점검·세기·뽑기 (모델을 부르지 않음)
+support/       서포트: 작가가 만들고 Claude가 돕는 방법, 작가의 성향, 세션 기록, 소개 화면 규칙
+tools/         프로그램: 점검·세기 (모델을 부르지 않음)
 tests/         시험 재료: 공통 시험 장면, 통과 기준, 검수 기준표, 플레이 피드백 양식
-work/          만드는 중인 인물의 작업 파일 (완성되면 지움)
 CHANGELOG.md   지금 판과 그 뒤 바뀐 것
 ```
 
@@ -22,15 +20,13 @@ CHANGELOG.md   지금 판과 그 뒤 바뀐 것
 | `guide/appendix.md` | 부록 「상세 항목 사전」. 38개 항목의 설명·질문·예시 414개. 아이디어가 막힐 때만 씁니다 |
 | `personas/` | 캐릭터별 완성본. 파일 하나에 캐릭터 하나. 목록은 `personas/README.md` |
 | `bibles/` | 캐릭터 바이블. 롤플레이 모델에게는 주지 않습니다. 목록과 넘지 않는 선은 `bibles/README.md` |
-| `autogen/` | 페르소나 자동생성을 새로 정의하는 작업 폴더. 안내는 `autogen/README.md` |
-| `process/` | 옛 생성 과정. 쓰지 않으며, 새 정의가 다 차면 보관 브랜치로 옮긴다 |
+| `support/` | 페르소나를 만드는 방법. 작가가 만들고 Claude가 돕는다. 세션마다 기록하고 회고해 방법을 고친다. 안내는 `support/README.md` |
 | `tools/` | 프로그램 목록과 쓰는 법은 `tools/README.md` |
 | `tests/` | 시험 재료와 시험 방식은 `tests/README.md`. 연기 시험 에이전트는 `.claude/agents/persona-tester.md` |
-| `work/` | 새 인물을 만드는 동안의 콘셉트 카드, 시안, 시험 입력과 출력. 쓰는 법은 `work/README.md` |
 
 ## 사용 방법
 
-- **새 캐릭터 설계**: 자동생성은 `autogen/`에서 새로 정의하는 중입니다. 다른 AI에게 맡길 때는 `guide/persona-guide.md`를 첨부하고 가이드 9장의 시작 메시지를 보냅니다.
+- **새 캐릭터 설계**: Claude와 서포트 세션으로 만든다(`support/README.md`). 다른 AI에게 맡길 때는 `guide/persona-guide.md`를 첨부하고 가이드 9장의 시작 메시지를 보냅니다.
 - **롤플레이**: `personas/`의 캐릭터 파일 내용을 롤플레이 환경의 시스템 프롬프트 칸에 붙여넣습니다.
 - **기준 문구를 바꾼 뒤**: `python3 tools/check_constraints.py`를 실행하면 옛 문구가 남은 캐릭터가 표시됩니다.
 
