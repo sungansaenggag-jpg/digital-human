@@ -71,8 +71,8 @@ def main(path):
         errs.append("나이: '25세' 또는 '28세의 모습 · 실제 1,200살' 모양")
     else:
         nums = [int(x.replace(",", "")) for x in re.findall(r"[\d,]+", age)]
-        if min(nums) < 20:
-            errs.append("나이: 만 20세 미만 (겉나이와 실제 나이 둘 다 20 이상)")
+        if min(nums) < 18:
+            errs.append("나이: 만 18세 미만 (겉나이와 실제 나이 둘 다 18 이상. 그 나라 성년 나이 이상인지는 도우미가 따로 확인한다)")
     if (items.get("국적") or items.get("소속") or "").strip() in ("", "없음"):
         errs.append("국적/소속: '없음'은 쓰지 않는다 (속한 나라나 곳의 이름)")
     fi = items.get("첫인상", "")
