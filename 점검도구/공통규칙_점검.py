@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""personas/ 안의 모든 캐릭터 파일이 가이드 1장의 CONSTRAINTS 원문과
+"""페르소나_아카이브/ 안의 모든 페르소나 파일이 가이드 1장의 CONSTRAINTS 원문과
 한 글자도 다르지 않은지 검사한다.
 
-사용법:  python3 tools/check_constraints.py
+사용법:  python3 점검도구/공통규칙_점검.py
 결과:    모두 같으면 0, 하나라도 다르면 1로 끝난다.
 """
 import difflib
@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GUIDE = ROOT / "guide" / "persona-guide.md"
-PERSONAS = ROOT / "personas"
+GUIDE = ROOT / "페르소나_설계방법" / "페르소나_가이드.md"
+PERSONAS = ROOT / "페르소나_아카이브"
 
 
 def constraints_block(text: str) -> str | None:
@@ -38,9 +38,9 @@ def template_constraints() -> str:
 
 def main() -> int:
     ref = template_constraints()
-    files = sorted(p for p in PERSONAS.glob("*.md") if p.name != "README.md")
+    files = sorted(p for p in PERSONAS.glob("*.md") if p.name != "목록.md")
     if not files:
-        print("personas/ 에 검사할 캐릭터 파일이 없습니다.")
+        print("페르소나_아카이브/ 에 검사할 페르소나 파일이 없습니다.")
         return 0
 
     bad = 0

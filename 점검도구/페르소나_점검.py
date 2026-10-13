@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """캐릭터 파일 정적 점검. 모델을 부르지 않고, 연기 시험에서 실제로 문제가 됐던 문장 유형을 미리 찾는다.
 
-python3 tools/lint.py personas/보아핸콕.md [다른 파일 …]
+python3 점검도구/페르소나_점검.py 페르소나_아카이브/보아핸콕.md [다른 파일 …]
 
 찾는 것 (근거는 지난 시험 기록, 깃 기록에 있음)
 0. 얇은 영역: 같은 폴더의 다른 캐릭터보다 눈에 띄게 적은 영역. 예: 핸콕 외형 7줄(다른 캐릭터 15~33줄).
@@ -57,7 +57,7 @@ def main(path: Path) -> None:
     print(f"\n===== {path.name} =====")
 
     print("\n[0] 얇은 영역 (같은 폴더 다른 캐릭터들의 중앙값의 절반 미만)")
-    others = [q for q in path.parent.glob("*.md") if q.name != path.name and q.name != "README.md"]
+    others = [q for q in path.parent.glob("*.md") if q.name != path.name and q.name != "목록.md"]
     thin = []
     if others:
         import statistics
