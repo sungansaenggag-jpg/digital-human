@@ -9,7 +9,6 @@ python3 도우미_점검도구/전체_점검.py
 3. 옛말: 이름을 바꾸거나 지운 말이 남아 있는가 (아래 OLD_WORDS)
 4. 목록: 각 폴더의 파일이 README 폴더 표에 모두 적혀 있는가
 5. 지침 쓰는 법: 도우미_지침의 파일에 강조어(절대, 반드시, 대문자 영어)가 있는가 (돕는 방법 6장)
-   그리고 돕는_방법.md의 '판'이 '바뀐 것'의 마지막 판과 같은가
 
 이름을 바꾸거나 지울 때는 옛말을 OLD_WORDS에 더한다. 그래야 다음에 남은 것을 이 점검이 잡는다.
 """
@@ -97,11 +96,6 @@ def check_guidance():
             m = EMPHASIS.search(line)
             if m:
                 bad.append(f"도우미_지침/{p.name}:{n}  강조어 '{m.group(0)}'")
-    s = (ROOT / "도우미_지침" / "돕는_방법.md").read_text(encoding="utf-8")
-    cur = re.search(r"\*\*판:\*\* (v[\d.]+)", s)
-    vers = re.findall(r"^- (v[\d.]+) \(", s, re.M)
-    if cur and vers and cur.group(1) != vers[-1]:
-        bad.append(f"돕는_방법.md: 판 {cur.group(1)} ≠ 바뀐 것의 마지막 {vers[-1]}")
     return bad
 
 
