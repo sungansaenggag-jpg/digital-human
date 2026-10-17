@@ -14,12 +14,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / "커스터마이징.html"
 FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write"}
+QUESTIONS = {}
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기"}
 
 
 def groups():
     text = (HERE / "항목_초안.md").read_text(encoding="utf-8")
     names, inside = [], False
+    QUESTIONS.clear()
     for line in text.splitlines():
         if line.startswith("| 대분류 |"):
             inside = True
@@ -27,9 +29,11 @@ def groups():
         if inside:
             if not line.startswith("|"):
                 break
-            cell = line.strip("|").split("|")[0].strip()
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            cell = cells[0]
             if cell and not set(cell) <= {"-"}:
                 names.append(cell)
+                QUESTIONS[cell] = cells[1] if len(cells) > 1 else ""
     return names
 
 
@@ -116,10 +120,16 @@ def build():
             elif shape == "write":
                 if not h.get("질문"):
                     err("질문이 없다")
-                it.update(question=h.get("질문", ""), hint=h.get("안내", ""), lead=h.get("초안 앞말", ""))
+                tpl = h.get("초안 문장", "")
+                if tpl and "___" not in tpl:
+                    err("초안 문장에 답이 들어갈 자리(___)가 없다")
+                box = h.get("칸", "여러 줄")
+                if box not in ("한 줄", "여러 줄"):
+                    err("칸이 '한 줄' 또는 '여러 줄'이 아니다")
+                it.update(question=h.get("질문", ""), hint=h.get("안내", ""), tpl=tpl, oneline=(box == "한 줄"))
             items.append(it)
     items.sort(key=lambda i: (G.index(i["group"]) if i["group"] in G else 99, i["order"], i["file"]))
-    return {"groups": G, "items": items}, bad
+    return {"groups": G, "questions": dict(QUESTIONS), "items": items}, bad
 
 
 def main():
