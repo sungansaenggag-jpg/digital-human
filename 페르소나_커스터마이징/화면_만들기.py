@@ -95,7 +95,7 @@ def build():
                         err("칸이 둘보다 적다")
                     it.update(cols=header[2:4], start=nums[0] if nums else 1,
                               stops=[[r[1], r[2], r[3]] for r in rows if len(r) >= 4],
-                              ruler=h.get("잣대", ""), world=h.get("열리는 세계", ""))
+                              ruler=h.get("설명", ""), world=h.get("열리는 세계", ""))
             elif shape == "balance":
                 if len(rows) != 5 or any(len(r) < 3 for r in rows):
                     err("단계가 다섯 줄(| 단계 | 이름 | 행동 |)이 아니다")
