@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""모양 폴더의 항목 파일을 읽어 커스터마이징.html에 넣는다. 모델을 부르지 않는다.
+
+python3 페르소나_커스터마이징/화면_만들기.py
+
+- 사다리/, 저울/, 고르기/, 사연/, 직접쓰기/ 폴더의 .md 파일을 모두 읽는다.
+- 파일 틀(모양_규칙.md 3.1, 4.1, 5.1, 6.1, 7.1)과 대분류(항목_초안.md 0장 표)를 점검한다.
+- 걸린 것이 있으면 출력하고 1로 끝난다. 화면은 바꾸지 않는다.
+- 모두 통과하면 커스터마이징.html의 항목 자리(ITEMS-START와 ITEMS-END 사이)를 새로 채운다.
+"""
+import json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PAGE = HERE / "커스터마이징.html"
+FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write"}
+SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기"}
+
+
+def groups():
+    text = (HERE / "항목_초안.md").read_text(encoding="utf-8")
+    names, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("| 대분류 |"):
+            inside = True
+            continue
+        if inside:
+            if not line.startswith("|"):
+                break
+            cell = line.strip("|").split("|")[0].strip()
+            if cell and not set(cell) <= {"-"}:
+                names.append(cell)
+    return names
+
+
+def parse(path):
+    title, head, rows, header = None, {}, [], None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# ") and title is None:
+            title = line[2:].strip()
+        elif line.startswith("- ") and ":" in line and not rows and header is None:
+            k, v = line[2:].split(":", 1)
+            head[k.strip()] = v.strip()
+        elif line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if header is None:
+                header = cells
+            elif all(set(c) <= {"-", ":"} for c in cells):
+                continue
+            else:
+                rows.append(cells)
+        elif header is not None and rows and not line.strip():
+            break
+    return title, head, header, rows
+
+
+def build():
+    G = groups()
+    items, bad = [], []
+    for folder, shape in FOLDERS.items():
+        d = HERE / folder
+        if not d.exists():
+            continue
+        for p in sorted(d.glob("*.md")):
+            rel = f"{folder}/{p.name}"
+            title, h, header, rows = parse(p)
+            err = lambda m: bad.append(f"{rel}: {m}")
+            if not title:
+                err("맨 위에 '# 항목 이름'이 없다")
+            if h.get("모양") != SHAPE_NAME[folder]:
+                err(f"모양이 '{h.get('모양')}'이다. 이 폴더에서는 '{SHAPE_NAME[folder]}'여야 한다")
+            g = h.get("대분류", "")
+            if g not in G:
+                err(f"대분류 '{g}'가 항목_초안.md 0장 표에 없다 ({', '.join(G)})")
+            try:
+                order = float(h["차례"]) if h.get("차례") else 999
+            except ValueError:
+                err(f"차례 '{h.get('차례')}'가 숫자가 아니다")
+                order = 999
+            it = {"id": f"{folder}-{p.stem}", "name": title or p.stem, "shape": shape, "group": g, "order": order,
+                  "file": p.name, "status": h.get("상태", ""), "trial": h.get("상태", "").startswith("시험 전")}
+            if shape == "ladder":
+                if not header or len(header) < 4:
+                    err("표 머리가 '| 칸 | 이름 | 첫째 칸 | 둘째 칸 |' 모양이 아니다")
+                else:
+                    nums = []
+                    for r in rows:
+                        try:
+                            nums.append(int(r[0]))
+                        except (ValueError, IndexError):
+                            err(f"칸 번호 '{r[0] if r else ''}'가 숫자가 아니다")
+                    if nums and nums != list(range(nums[0], nums[0] + len(nums))):
+                        err("칸 번호가 1씩 이어지지 않는다")
+                    if len(rows) < 2:
+                        err("칸이 둘보다 적다")
+                    it.update(cols=header[2:4], start=nums[0] if nums else 1,
+                              stops=[[r[1], r[2], r[3]] for r in rows if len(r) >= 4],
+                              ruler=h.get("잣대", ""), world=h.get("열리는 세계", ""))
+            elif shape == "balance":
+                if len(rows) != 5 or any(len(r) < 3 for r in rows):
+                    err("단계가 다섯 줄(| 단계 | 이름 | 행동 |)이 아니다")
+                else:
+                    it.update(steps=[r[1] for r in rows], lines=[r[2] for r in rows])
+            elif shape == "pick":
+                n = h.get("고르는 수", "")
+                if n not in ("하나", "여러 개"):
+                    err("고르는 수가 '하나' 또는 '여러 개'가 아니다")
+                if len(rows) < 2 or any(len(r) < 2 for r in rows):
+                    err("선택지가 둘보다 적거나 '| 선택지 | 문장 |' 모양이 아니다")
+                it.update(multi=(n == "여러 개"), question=h.get("질문", ""),
+                          options=[[r[0], r[1]] for r in rows if len(r) >= 2])
+            elif shape == "story":
+                if not rows:
+                    err("'| 칸 | 안내 |' 표가 없다")
+                it.update(fields=[[r[0], r[1] if len(r) > 1 else ""] for r in rows])
+            elif shape == "write":
+                if not h.get("질문"):
+                    err("질문이 없다")
+                it.update(question=h.get("질문", ""), hint=h.get("안내", ""), lead=h.get("초안 앞말", ""))
+            items.append(it)
+    items.sort(key=lambda i: (G.index(i["group"]) if i["group"] in G else 99, i["order"], i["file"]))
+    return {"groups": G, "items": items}, bad
+
+
+def main():
+    data, bad = build()
+    if bad:
+        print("걸림:")
+        for b in bad:
+            print("  " + b)
+        sys.exit(1)
+    page = PAGE.read_text(encoding="utf-8")
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    new, n = re.subn(r"/\*ITEMS-START\*/.*?/\*ITEMS-END\*/", lambda m: f"/*ITEMS-START*/{blob}/*ITEMS-END*/", page, flags=re.S)
+    if n != 1:
+        print("커스터마이징.html에 항목 자리(ITEMS-START … ITEMS-END)가 하나가 아니다")
+        sys.exit(1)
+    PAGE.write_text(new, encoding="utf-8")
+    counts = {}
+    for i in data["items"]:
+        counts[i["group"]] = counts.get(i["group"], 0) + 1
+    print(f"통과: 항목 {len(data['items'])}개를 넣었다 " + ", ".join(f"{g} {c}" for g, c in counts.items()))
+
+
+if __name__ == "__main__":
+    main()
