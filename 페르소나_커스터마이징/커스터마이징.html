@@ -54,13 +54,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 @media (max-width:760px){.ladder{grid-template-columns:minmax(0,1fr)}}
 .notches{display:grid;position:relative;padding-top:2px}
 .notches:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
-.notches::after{content:"";position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));bottom:9px;height:2px;background:var(--line);z-index:0}
-.notch{background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0;position:relative;z-index:1}
-.notch .t{font-size:12px;line-height:1.25;color:var(--muted);text-align:center;word-break:keep-all;min-height:2.5em;display:flex;align-items:flex-end}
-.notch .d{width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--line);margin-bottom:4px}
-.notch:hover .t{color:var(--ink)}.notch:hover .d{border-color:var(--muted)}
-.notch[aria-current=true] .t{color:var(--accent);font-weight:600}
-.notch[aria-current=true] .d{width:20px;height:20px;margin-bottom:0;background:var(--accent);border-color:var(--accent)}
+.notches::after{content:"";position:absolute;left:calc(50% / var(--n));right:calc(50% / var(--n));bottom:29px;height:2px;background:var(--line);z-index:0}
+.notch{background:none;border:0;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0;position:relative;z-index:1}
+.notch .t{font-size:12px;line-height:1.25;height:2.5em;color:var(--muted);text-align:center;word-break:keep-all;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.notch .dw{height:20px;width:20px;display:flex;align-items:center;justify-content:center}
+.notch .d{width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--line);transition:transform .12s}
+.notch .k{font-size:12px;line-height:1;height:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.notch:hover .t,.notch:hover .k{color:var(--ink)}.notch:hover .d{border-color:var(--muted)}
+.notch[aria-current=true] .t,.notch[aria-current=true] .k{color:var(--accent)}
+.notch[aria-current=true] .d{transform:scale(1.6);background:var(--accent);border-color:var(--accent)}
+.desc{display:grid}
+.desc>.opt{grid-area:1/1;visibility:hidden}
+.desc>.opt.on{visibility:visible}
+@media (prefers-reduced-motion:reduce){.notch .d{transition:none}}
 .clear{font-size:12px;padding:2px 10px}
 .desc{border-left:1px solid var(--line);padding-left:20px;min-height:100%}
 @media (max-width:760px){.desc{border-left:0;padding-left:0}}
@@ -137,12 +143,12 @@ function head(i,extra,act){
 }
 function ladderHTML(i){
   const n=i.stops.length,v=S[i.id],set=v!=null;
-  const notches=i.stops.map((st,k)=>`<button type="button" class="notch" tabindex="-1" data-v="${k+i.start}" aria-current="${set&&k+i.start===v}"><span class="t">${esc(st[0])}</span><span class="d"></span></button>`).join("");
+  const notches=i.stops.map((st,k)=>`<button type="button" class="notch" tabindex="-1" data-v="${k+i.start}" aria-current="${set&&k+i.start===v}"><span class="t">${esc(st[0])}</span><span class="dw"><span class="d"></span></span><span class="k">${k+i.start}</span></button>`).join("");
   const r=set?i.stops[v-i.start]:null;
-  const desc=set?`<div class="rung">${esc(r[0])}</div><dl class="pair"><div><dt>${esc(i.cols[0])}</dt><dd>${esc(r[1])}</dd></div><div><dt>${esc(i.cols[1])}</dt><dd>${esc(r[2])}</dd></div></dl>`
-    :`<p class="hint">아직 정하지 않았다. 칸을 누르면 정해지고, 인물 초안에 들어간다.</p>`;
+  const opts=i.stops.map((st,k)=>`<div class="opt${set&&k+i.start===v?" on":""}" aria-hidden="${!(set&&k+i.start===v)}"><div class="rung">${esc(st[0])}</div><dl class="pair"><div><dt>${esc(i.cols[0])}</dt><dd>${esc(st[1])}</dd></div><div><dt>${esc(i.cols[1])}</dt><dd>${esc(st[2])}</dd></div></dl></div>`).join("");
+  const desc=opts+`<div class="opt${set?"":" on"}" aria-hidden="${set}"><p class="hint">아직 정하지 않았다. 칸을 누르면 정해지고, 인물 초안에 들어간다.</p></div>`;
   const extra=(i.ruler?`<p class="ruler">잣대: ${esc(i.ruler.replace(/\.$/,""))}</p>`:"")+(i.world&&!i.world.startsWith("모든 세계")?`<p class="ruler">열리는 세계: ${esc(i.world)}</p>`:"");
-  return head(i,extra,set?'<button type="button" class="ghost clear">비우기</button>':"")+`<div class="ladder"><div class="notches" role="slider" tabindex="0" style="grid-template-columns:repeat(${n},minmax(0,1fr));--n:${n}" aria-label="${esc(i.name)}" aria-valuemin="${i.start}" aria-valuemax="${i.start+n-1}" aria-valuenow="${set?v:""}" aria-valuetext="${set?esc(r[0]):"정하지 않음"}">${notches}</div>
+  return head(i,extra,`<button type="button" class="ghost clear"${set?"":' style="visibility:hidden" tabindex="-1" aria-hidden="true"'}>비우기</button>`)+`<div class="ladder"><div class="notches" role="slider" tabindex="0" style="grid-template-columns:repeat(${n},minmax(0,1fr));--n:${n}" aria-label="${esc(i.name)}" aria-valuemin="${i.start}" aria-valuemax="${i.start+n-1}" aria-valuenow="${set?v:""}" aria-valuetext="${set?esc(r[0]):"정하지 않음"}">${notches}</div>
     <div class="desc">${desc}</div></div>`;
 }
 function balanceHTML(i){const v=S[i.id];
