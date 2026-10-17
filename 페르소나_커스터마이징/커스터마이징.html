@@ -4,19 +4,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&family=Gothic+A1:wght@400;500;600&display=swap">
 <style>
-/* layout: 위쪽에 대분류 바로가기, 왼쪽에 대분류가 세로로 이어지는 항목 열, 오른쪽에 붙어 있는 인물 초안. PC 기준 */
+/* layout(늘 어두운 화면, 호박색 강조): 위쪽에 대분류 바로가기, 왼쪽에 대분류가 세로로 이어지는 항목 열, 오른쪽에 붙어 있는 인물 초안. PC 기준 */
 :root{
-  --bg:#e9eef0; --panel:#fbfcfc; --sunk:#dfe6e9; --ink:#15212a; --muted:#566874; --line:#ccd6db;
-  --accent:#2445b0; --accent-soft:#dde4fa; --accent-ink:#ffffff;
+  --bg:#141312; --panel:#1c1a17; --sunk:#26231e; --ink:#ece5d8; --muted:#a2988a; --line:#363129;
+  --accent:#e2a63c; --accent-soft:#3b2e17; --accent-ink:#1b1407;
   --display:"Hahmlet","Noto Serif KR",serif; --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --r:10px;
+  --r:10px; color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0f161b; --panel:#162028; --sunk:#1d2a33; --ink:#e2e9ed; --muted:#94a4ae; --line:#2b3a44;
-  --accent:#93abff; --accent-soft:#22305c; --accent-ink:#0f161b; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0f161b; --panel:#162028; --sunk:#1d2a33; --ink:#e2e9ed; --muted:#94a4ae; --line:#2b3a44;
-  --accent:#93abff; --accent-soft:#22305c; --accent-ink:#0f161b; color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -33,7 +27,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:4px;padding-block:10px;margin-top:12px;border-bottom:1px solid var(--line)}
 .nav button{background:none;border:0;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .nav button:hover{color:var(--ink)}
-.nav button[aria-current=true]{background:var(--ink);color:var(--bg)}
+.nav button[aria-current=true]{background:var(--accent-soft);color:var(--accent)}
 .nav .n{font-size:11px;font-variant-numeric:tabular-nums}
 .main{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .group{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px);padding-top:18px}
@@ -100,7 +94,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .line.quiet{color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .fields{display:grid;gap:10px}
 .fields label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
 textarea,.fields input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;resize:vertical;min-height:60px}
