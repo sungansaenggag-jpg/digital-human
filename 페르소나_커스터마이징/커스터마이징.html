@@ -44,7 +44,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .empty{color:var(--muted);font-size:14px;margin:0;padding:12px 16px;border:1px dashed var(--line);border-radius:14px}
 .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px 18px;min-width:0;display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:28px;align-items:center}
 .card>*:not(.side){grid-column:2}
-.side{grid-column:1;grid-row:1 / span 6;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding-right:24px;border-right:1px solid var(--line)}
+.side{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding-right:24px;border-right:1px solid var(--line)}
 @media (max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.card>*:not(.side){grid-column:1}.side{grid-row:auto;border-right:0;padding-right:0;margin-bottom:12px}}
 .name{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.25;text-wrap:balance}
 .ruler{font-size:12px;color:var(--muted);margin:0;line-height:1.45}
@@ -95,7 +95,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .fields{display:grid;gap:10px}
 .fields label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
 textarea,.fields input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;resize:vertical;min-height:60px}
-.fields input[type=text]{min-height:0;max-width:420px}
+.fields input[type=text]{min-height:0}
 textarea::placeholder,.fields input::placeholder{color:var(--muted);opacity:.75}
 .draft{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:28px}
 .draft .grp p{max-width:72ch}
@@ -159,11 +159,11 @@ function ladderHTML(i){
     <div class="desc">${desc}</div></div>`;
 }
 function balanceHTML(i){const v=S[i.id];
-  return head(i)+`<div class="seg" role="group" aria-label="${esc(i.name)}">${i.steps.map((s,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===v}">${esc(s)}</button>`).join("")}</div>
-  <p class="line ${v==null||v===2?"quiet":""}">${v==null?"아직 정하지 않았다. 보통이면 초안에 적지 않는다.":esc(i.lines[v])}</p>`;}
+  return head(i)+`<div class="body"><div class="seg" role="group" aria-label="${esc(i.name)}">${i.steps.map((s,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===v}">${esc(s)}</button>`).join("")}</div>
+  <p class="line ${v==null||v===2?"quiet":""}">${v==null?"아직 정하지 않았다. 보통이면 초안에 적지 않는다.":esc(i.lines[v])}</p></div>`;}
 function pickHTML(i){const v=S[i.id],sel=i.multi?(v||[]):(v?[v]:[]);
-  return head(i,i.question?`<p class="ruler">${esc(i.question)}</p>`:"")+`<div class="chips" role="group" aria-label="${esc(i.name)}">${i.options.map(o=>`<button type="button" class="chip" data-o="${esc(o[0])}" aria-pressed="${sel.includes(o[0])}">${esc(o[0])}</button>`).join("")}</div>
-  <p class="line ${sel.length?"":"quiet"}">${sel.length?esc(sentence(i)):(i.multi?"여러 개 고를 수 있다.":"하나 고른다.")}</p>`;}
+  return head(i,i.question?`<p class="ruler">${esc(i.question)}</p>`:"")+`<div class="body"><div class="chips" role="group" aria-label="${esc(i.name)}">${i.options.map(o=>`<button type="button" class="chip" data-o="${esc(o[0])}" aria-pressed="${sel.includes(o[0])}">${esc(o[0])}</button>`).join("")}</div>
+  <p class="line ${sel.length?"":"quiet"}">${sel.length?esc(sentence(i)):(i.multi?"여러 개 고를 수 있다.":"하나 고른다.")}</p></div>`;}
 function storyHTML(i){const v=S[i.id]||{};
   return head(i)+`<div class="fields">${i.fields.map((f,k)=>`<div><label for="s-${i.id}-${k}">${esc(f[0])}</label><textarea id="s-${i.id}-${k}" data-f="${esc(f[0])}" placeholder="${esc(f[1])}">${esc(v[f[0]]||"")}</textarea></div>`).join("")}</div>`;}
 function writeHTML(i){
