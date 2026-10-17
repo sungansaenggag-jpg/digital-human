@@ -111,8 +111,13 @@ def build():
                     err("고르는 수가 '하나' 또는 '여러 개'가 아니다")
                 if len(rows) < 2 or any(len(r) < 2 for r in rows):
                     err("선택지가 둘보다 적거나 '| 선택지 | 문장 |' 모양이 아니다")
+                grouped = bool(header) and len(header) >= 3 and header[2] == "무리"
+                if header and header[:2] != ["선택지", "문장"]:
+                    err("표 머리가 '| 선택지 | 문장 |' 또는 '| 선택지 | 문장 | 무리 |'가 아니다")
+                if grouped and any(len(r) < 3 or not r[2] for r in rows):
+                    err("무리 칸이 비어 있는 선택지가 있다")
                 it.update(multi=(n == "여러 개"), question=h.get("질문", ""),
-                          options=[[r[0], r[1]] for r in rows if len(r) >= 2])
+                          options=[[r[0], r[1], (r[2] if grouped and len(r) > 2 else "")] for r in rows if len(r) >= 2])
             elif shape == "story":
                 if not rows:
                     err("'| 칸 | 안내 |' 표가 없다")
