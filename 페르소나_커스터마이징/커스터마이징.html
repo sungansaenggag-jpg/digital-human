@@ -1,0 +1,259 @@
+<title>페르소나 커스터마이징</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&family=Gothic+A1:wght@400;500;600&display=swap">
+<style>
+/* layout: 위쪽 대분류 탭 + 항목 카드 열. 넓은 화면은 오른쪽에 초안이 붙고, 휴대폰은 아래 초안 막대를 펼친다 */
+:root{
+  --bg:#e9eef0; --panel:#fbfcfc; --sunk:#dfe6e9; --ink:#15212a; --muted:#566874; --line:#ccd6db;
+  --accent:#2445b0; --accent-soft:#dde4fa; --accent-ink:#ffffff;
+  --display:"Hahmlet","Noto Serif KR",serif; --body:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161b; --panel:#162028; --sunk:#1d2a33; --ink:#e2e9ed; --muted:#94a4ae; --line:#2b3a44;
+  --accent:#93abff; --accent-soft:#22305c; --accent-ink:#0f161b; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161b; --panel:#162028; --sunk:#1d2a33; --ink:#e2e9ed; --muted:#94a4ae; --line:#2b3a44;
+  --accent:#93abff; --accent-soft:#22305c; --accent-ink:#0f161b; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 120px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-family:var(--display);font-weight:600;font-size:24px;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:13px;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ghost{background:none;border:1px solid var(--line);border-radius:var(--r);padding:6px 12px;font-size:13px;color:var(--muted)}
+.ghost:hover{border-color:var(--muted);color:var(--ink)}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin:16px 0 12px}
+@media (max-width:620px){.who{grid-template-columns:minmax(0,1fr)}}
+.field label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 4px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px}
+textarea{resize:vertical;min-height:64px}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:4px;overflow-x:auto;padding-block:10px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;background:none;border:0;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab .n{font-size:11px;font-variant-numeric:tabular-nums;opacity:.8}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:16px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 10px}
+.name{font-weight:600;font-size:15px}
+.meta{display:flex;gap:6px;align-items:center}
+.shape{font-size:11px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.shape.ladder{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.draftmark{font-size:11px;color:var(--muted)}
+.ticks{position:relative;height:42px}
+.tk{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;line-height:1.15;text-align:center;background:none;border:0;padding:0}
+.tk.up{top:0}.tk.dn{top:19px}
+.tk.edgeL{transform:translateX(-10px);text-align:left}.tk.edgeR{transform:translateX(calc(-100% + 10px));text-align:right}
+.tk[aria-current=true]{color:var(--accent);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0 0}
+.rung{font-family:var(--display);font-size:20px;font-weight:600;margin:8px 0 6px;display:flex;gap:10px;align-items:baseline}
+.rung .num{font-family:var(--body);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pair{display:grid;gap:6px;margin:0}
+.pair div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;font-size:14px}
+.pair dt{color:var(--muted);font-size:12px;padding-top:2px}
+.pair dd{margin:0}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.seg button{background:var(--sunk);border:1px solid transparent;border-radius:8px;min-height:48px;padding:4px 2px;font-size:12px;line-height:1.25;color:var(--muted)}
+.seg button:nth-child(3){background:none;border:1px dashed var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:0 0 6px}
+.line{font-size:14px;margin:10px 0 0;min-height:1.6em}
+.line.quiet{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.locked{color:var(--muted);font-size:14px;margin:0}
+.storyf{display:grid;gap:8px}
+.empty{color:var(--muted);font-size:14px;padding:24px 4px}
+.opens{font-size:12px;color:var(--muted);margin:2px 0 0}
+.draft{position:sticky;top:calc(env(safe-area-inset-top,0px) + 70px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:calc(100vh - 100px);overflow:auto}
+.draft h2{font-family:var(--display);font-size:17px;font-weight:600;margin:0}
+.draft .grp{margin:12px 0 0}
+.draft .lbl{font-size:11px;letter-spacing:.06em;color:var(--muted);margin:0 0 2px}
+.draft p{margin:0;font-size:14px}
+.dtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheetbar{display:none}
+@media (max-width:900px){
+  .draft{display:none}
+  .sheetbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);
+    padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    flex-direction:column;gap:8px}
+  .sheetbar .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .sheetbar .body{max-height:55vh;overflow:auto}
+}
+@media (prefers-reduced-motion:no-preference){.tab,.chip,.seg button{transition:background .15s,color .15s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>페르소나 커스터마이징</h1>
+      <p class="sub">견본 항목으로 짠 화면이다. 모양마다 조작이 다르다.</p>
+    </div>
+    <button class="ghost" id="reset" type="button">처음 상태로</button>
+  </header>
+
+  <div class="who">
+    <div class="field"><label for="f-name"><span>이름</span><span>직접 쓰기</span></label><input type="text" id="f-name" value="한서윤"></div>
+    <div class="field"><label for="f-concept"><span>한 줄 콘셉트</span><span>직접 쓰기</span></label><input type="text" id="f-concept" placeholder="무엇을 하는 누구이고, 남과 무엇이 다른가"></div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="대분류"></nav>
+
+  <div class="main">
+    <section class="list" id="list" aria-live="polite"></section>
+    <aside class="draft" id="draft" aria-label="인물 초안"></aside>
+  </div>
+</div>
+
+<div class="sheetbar" id="sheet">
+  <div class="row">
+    <span class="sub" id="sheet-count"></span>
+    <div class="meta"><button class="ghost" id="copy2" type="button">복사</button><button class="ghost" id="toggle" type="button" aria-expanded="false">초안 펼치기</button></div>
+  </div>
+  <div class="body" id="sheet-body" hidden></div>
+</div>
+
+<script>
+const TABS=[["world","세계"],["rank","위계"],["body","몸"],["speech","말"],["mind","마음"],["rel","관계"],["life","삶"],["past","지난 일"]];
+const SHAPE={ladder:"사다리",balance:"저울",pick:"고르기",story:"사연",write:"직접 쓰기"};
+const WORLD_OPT=[
+ ["현대 한국 도시","인물은 현대 한국의 대도시에 산다."],
+ ["현대 한국 소도시","인물은 현대 한국의 소도시에 산다."],
+ ["조선풍 사극","인물은 조선과 비슷한 신분제 왕조 시대에 산다."],
+ ["가상 동양 왕조·무협","인물은 무공이 존재하는 가상의 동양 왕조에 산다."],
+ ["중세풍 판타지","인물은 왕국과 영주가 땅을 다스리고 마법이 있는 세계에 산다."],
+ ["서양 근세 궁정","인물은 귀족 가문과 사교계가 권력을 나눠 가진 왕국에 산다."],
+ ["포스트아포칼립스","인물은 문명이 무너진 뒤 흩어진 거점에서 산다."]];
+const STATUS_WORLDS=["조선풍 사극","가상 동양 왕조·무협","중세풍 판타지","서양 근세 궁정"];
+const FORCE_WORLDS=["가상 동양 왕조·무협","중세풍 판타지","포스트아포칼립스"];
+const ITEMS=[
+ {id:"era",tab:"world",shape:"pick",name:"시대·장르",multi:false,options:WORLD_OPT,def:"현대 한국 도시"},
+ {id:"looks",tab:"rank",shape:"ladder",name:"외모",start:5,cols:["일어나는 일","남자들"],def:7,note:"칸 5~10만 있다",stops:[
+  ["평범한 얼굴","외모로 따로 말을 듣는 일이 없다.","남자들이 외모만 보고 끌리지는 않는다."],
+  ["예쁘장한 편","꾸민 날엔 주변에서 예쁘다는 말을 듣는다.","남자들이 그런 날 문득 눈길을 준다."],
+  ["호감형 미인","꾸미지 않아도 주변에서 호감 표현이나 고백을 종종 받는다.","남자들이 끌리면서도 부담 없이 말을 걸어, 인기가 가장 많다."],
+  ["눈에 띄는 미인","처음 보는 사람도 외모만 보고 먼저 다가온다.","남자들이 끌리지만 망설여, 자신 있는 남자부터 다가간다."],
+  ["보기 드문 미인","지위나 재력이 있는 사람이 외모만 보고 곁에 두려 한다.","다가가기 부담스러워, 힘 있는 남자만 다가간다."],
+  ["세기의 미인","만나 본 적 없는 사람도 소문으로 그녀의 미모를 안다.","대부분 감히 엄두를 못 내고 멀리서 동경만 한다."]]},
+ {id:"wealth",tab:"rank",shape:"ladder",name:"재력",start:1,cols:["형편","남들이 해 오는 일"],def:4,stops:[
+  ["극빈","먹고 잘 곳이 그날 번 돈이나 남의 도움에 달려 있다.","쉽게 돈을 벌게 해 주겠다는 수상한 일자리와 불법 대출이 그녀를 노리고 찾아온다."],
+  ["빈곤","일해도 생활비가 모자라, 밀린 돈이나 빚이 늘 있다.","빌려준 쪽이 빚을 받으러 연락해 오고, 주변은 돈 얘기가 나올까 봐 거리를 둔다."],
+  ["서민","빚 없이 버는 만큼 쓰지만, 수입이 끊기면 다음 달이 막막하다.","돈 드는 모임에서 지인들이 그녀 몫을 대신 내 주거나, 아예 덜 부른다."],
+  ["중산층","대출을 끼고 집과 차를 마련했고, 일을 그만두면 한두 해 버틴다.","돈 때문에 그녀를 따로 대하는 사람이 없다."],
+  ["중상층","빚 없는 집이 있고, 일을 쉬어도 여러 해 돈 걱정이 없다.","친구와 동료가 밥값이나 경조사에서 그녀가 더 내기를 기대한다."],
+  ["부유층","일해서 버는 돈 말고도 재산에서 돈이 따로 들어온다.","친척과 지인이 돈을 빌리러 오고, 은행이 자산을 따로 관리해 주겠다고 나선다."],
+  ["자산가","일을 그만둬도 재산에서 나오는 돈으로 사는 방식이 그대로다.","처음 보는 사람이 투자나 사업 제안을 들고 찾아온다."],
+  ["거부","재산이 대를 이어 불어나, 그 지역이나 업계에서 집안 이름으로 통한다.","지역 정치인과 사업가가 후원과 협조를 청하러 온다."],
+  ["재벌","나라 경제를 움직이는 회사를 거느린 집안이다.","정부와 다른 재벌가가 거래와 혼담을 넣고, 집안 일이 뉴스가 된다."],
+  ["세계적 부호","세계 부호 순위에 이름이 오른다.","나라 밖의 정상과 기업이 먼저 만남을 청하고, 만난 적 없는 사람도 그 재산을 안다."]]},
+ {id:"status",tab:"rank",shape:"ladder",name:"신분",stops:[],opens:s=>STATUS_WORLDS.includes(s.era),openNote:"신분제가 있는 세계에서 열린다"},
+ {id:"force",tab:"rank",shape:"ladder",name:"무력",stops:[],opens:s=>FORCE_WORLDS.includes(s.era),openNote:"싸움으로 줄 세우는 세계에서 열린다"},
+ {id:"eye",tab:"body",shape:"pick",name:"눈 색",multi:false,def:"짙은 갈색 눈",options:[["검은 눈","눈은 검다."],["짙은 갈색 눈","눈은 짙은 갈색이다."],["밝은 갈색 눈","눈은 밝은 갈색이다."],["회색 눈","눈은 회색이다."],["푸른 눈","눈은 푸르다."]]},
+ {id:"marks",tab:"body",shape:"pick",name:"얼굴의 작은 특징",multi:true,def:["한쪽 보조개"],options:[["주근깨","콧등과 뺨에 주근깨가 있다."],["눈가의 점","한쪽 눈가에 작은 점이 있다."],["한쪽 보조개","웃으면 한쪽 뺨에만 보조개가 팬다."],["웃음 주름","눈가에 웃음 주름이 있다."]]},
+ {id:"direct",tab:"speech",shape:"balance",name:"직접성",trial:true,def:3,left:"돌려 말함",right:"노골적",steps:["돌려 말함","완곡한 편","보통","직설적인 편","노골적"],lines:["하고 싶은 말을 바로 하지 않고 돌려서, 상대가 알아듣기를 기다린다.","불편한 말은 부드럽게 감싸서 한다.","따로 드러나지 않는다.","생각한 것을 대체로 그대로 말한다.","듣는 사람 기분보다 할 말이 먼저라, 꾸밈없이 찌른다."]},
+ {id:"social",tab:"mind",shape:"balance",name:"사람들 속에 있을 때",trial:true,def:1,left:"혼자서 충전",right:"사람에게서 충전",steps:["혼자서 충전","혼자가 편한 편","보통","사람이 좋은 편","사람에게서 충전"],lines:["모임에 다녀오면 혼자 있는 시간으로 기운을 채워야 해서, 모임은 골라서 간다.","여럿이 있으면 금방 지쳐 중간에 빠져나올 자리를 찾는다.","따로 드러나지 않는다.","혼자 있는 날이 이어지면 누군가에게 먼저 연락을 건다.","혼자 있는 시간이 길어지면 기운이 처져, 할 일이 없어도 사람 많은 곳으로 나간다."]},
+ {id:"secret",tab:"past",shape:"story",name:"비밀",trial:true,fields:[["what","무슨 일이 있었나","그녀에게 일어난 일 한두 문장"],["weight","얼마나 무거운가","누가 알면 그녀가 무엇을 잃나"],["out","드러나면","드러나는 순간 무슨 일이 생기나"]]}
+];
+const KEY="persona-customizer-v1";
+function fresh(){const s={name:"한서윤",concept:""};ITEMS.forEach(i=>{if(i.def!==undefined)s[i.id]=Array.isArray(i.def)?[...i.def]:i.def;if(i.shape==="story")s[i.id]={};});return s;}
+let S=fresh(),tab="rank",open=false;
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(fresh(),JSON.parse(r));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isOpen=i=>!i.opens||i.opens(S);
+function sentence(i){
+  const v=S[i.id];
+  if(i.shape==="ladder"){if(!i.stops.length||v===undefined)return"";const r=i.stops[v-i.start];return r[1]+" "+r[2];}
+  if(i.shape==="balance"){return v===2||v===undefined?"":i.lines[v];}
+  if(i.shape==="pick"){const sel=i.multi?(v||[]):(v?[v]:[]);return i.options.filter(o=>sel.includes(o[0])).map(o=>o[1]).join(" ");}
+  if(i.shape==="story"){return i.fields.map(f=>(v&&v[f[0]]||"").trim()).filter(Boolean).join(" ");}
+  return"";
+}
+function filled(t){return ITEMS.filter(i=>i.tab===t&&isOpen(i)&&sentence(i)).length;}
+function renderTabs(){
+  $("tabs").innerHTML=TABS.map(([id,n])=>{const c=filled(id);return `<button class="tab" role="tab" id="tab-${id}" aria-selected="${id===tab}" data-t="${id}">${n}${c?`<span class="n">${c}</span>`:""}</button>`}).join("");
+  $("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderAll();});
+}
+function tag(i){return `<span class="meta">${i.trial?'<span class="draftmark">시험 전</span>':""}<span class="shape ${i.shape}">${SHAPE[i.shape]}</span></span>`;}
+function ladderHTML(i){
+  if(!i.stops.length)return `<p class="locked">${isOpen(i)?"이 세계에서 열렸다. 칸은 아직 만들지 않았다.":"닫혀 있다. "+i.openNote+"."}</p>`;
+  const n=i.stops.length,v=S[i.id],r=i.stops[v-i.start];
+  const ticks=i.stops.map((s,k)=>{const cls=["tk",n>6?(k%2?"dn":"up"):"up"];if(k===0)cls.push("edgeL");if(k===n-1)cls.push("edgeR");
+    return `<button type="button" class="${cls.join(" ")}" style="left:calc(10px + (100% - 20px) * ${k/(n-1)})" data-v="${k+i.start}" aria-current="${k+i.start===v}">${esc(s[0])}</button>`}).join("");
+  return `<div class="ticks" style="height:${n>6?42:24}px">${ticks}</div>
+  <input type="range" id="r-${i.id}" min="${i.start}" max="${i.start+n-1}" step="1" value="${v}" aria-label="${esc(i.name)}">
+  <div class="rung"><span class="num">${v}</span>${esc(r[0])}</div>
+  <dl class="pair"><div><dt>${esc(i.cols[0])}</dt><dd>${esc(r[1])}</dd></div><div><dt>${esc(i.cols[1])}</dt><dd>${esc(r[2])}</dd></div></dl>
+  ${i.note?`<p class="opens">${esc(i.note)}</p>`:""}`;
+}
+function balanceHTML(i){const v=S[i.id];
+  return `<div class="seg" role="group" aria-label="${esc(i.name)}">${i.steps.map((s,k)=>`<button type="button" data-k="${k}" aria-pressed="${k===v}">${esc(s)}</button>`).join("")}</div>
+  <p class="line ${v===2?"quiet":""}">${esc(i.lines[v])}</p>`;}
+function pickHTML(i){const v=S[i.id];const sel=i.multi?(v||[]):(v?[v]:[]);
+  return `<div class="chips" role="group" aria-label="${esc(i.name)}">${i.options.map(o=>`<button type="button" class="chip" data-o="${esc(o[0])}" aria-pressed="${sel.includes(o[0])}">${esc(o[0])}</button>`).join("")}</div>
+  <p class="line ${sel.length?"":"quiet"}">${sel.length?esc(sentence(i)):(i.multi?"여러 개 고를 수 있다. 안 고르면 적지 않는다.":"하나 고른다. 안 고르면 적지 않는다.")}</p>`;}
+function storyHTML(i){const v=S[i.id]||{};
+  return `<div class="storyf">${i.fields.map(f=>`<div class="field"><label for="s-${i.id}-${f[0]}"><span>${esc(f[1])}</span></label><textarea id="s-${i.id}-${f[0]}" data-f="${f[0]}" placeholder="${esc(f[2])}">${esc(v[f[0]]||"")}</textarea></div>`).join("")}</div>`;}
+function renderList(){
+  const items=ITEMS.filter(i=>i.tab===tab);
+  if(!items.length){$("list").innerHTML=`<p class="empty">이 대분류에는 아직 항목이 없다. 항목을 정하면 모양 규칙대로 여기에 들어온다.</p>`;return;}
+  $("list").innerHTML=items.map(i=>{
+    const body=i.shape==="ladder"?ladderHTML(i):i.shape==="balance"?balanceHTML(i):i.shape==="pick"?pickHTML(i):storyHTML(i);
+    const opensLine=i.opens?`<p class="opens">${esc(i.openNote)}</p>`:"";
+    return `<article class="card" data-id="${i.id}"><div class="head"><div><div class="name">${esc(i.name)}</div>${i.stops&&!i.stops.length?"":opensLine}</div>${tag(i)}</div>${body}</article>`}).join("");
+  items.forEach(i=>{
+    const el=document.querySelector(`[data-id="${i.id}"]`);
+    if(i.shape==="ladder"&&i.stops.length){
+      const upd=v=>{S[i.id]=v;save();const r=i.stops[v-i.start];
+        el.querySelector("input").value=v;
+        el.querySelector(".rung").innerHTML=`<span class="num">${v}</span>${esc(r[0])}`;
+        const dd=el.querySelectorAll(".pair dd");dd[0].textContent=r[1];dd[1].textContent=r[2];
+        el.querySelectorAll(".tk").forEach(b=>b.setAttribute("aria-current",+b.dataset.v===v));
+        renderDraft();renderTabs();};
+      el.querySelector("input").oninput=e=>upd(+e.target.value);
+      el.querySelectorAll(".tk").forEach(b=>b.onclick=()=>upd(+b.dataset.v));
+    }
+    if(i.shape==="balance")el.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{S[i.id]=+b.dataset.k;save();renderAll();});
+    if(i.shape==="pick")el.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const o=b.dataset.o;
+      if(i.multi){const a=S[i.id]||[];S[i.id]=a.includes(o)?a.filter(x=>x!==o):[...a,o];}else{S[i.id]=S[i.id]===o?null:o;}
+      save();renderAll();});
+    if(i.shape==="story")el.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{S[i.id]=S[i.id]||{};S[i.id][t.dataset.f]=t.value;save();renderDraft();renderTabs();});
+  });
+}
+function draftGroups(){
+  const g=[];const intro=[S.name&&S.name.trim()?`이름은 ${S.name.trim()}이다.`:"",(S.concept||"").trim()].filter(Boolean).join(" ");
+  if(intro)g.push(["인물",intro]);
+  TABS.forEach(([id,n])=>{const t=ITEMS.filter(i=>i.tab===id&&isOpen(i)).map(sentence).filter(Boolean).join(" ");if(t)g.push([n,t]);});
+  return g;
+}
+function draftText(){return draftGroups().map(([n,t])=>`[${n}]\n${t}`).join("\n\n");}
+function draftHTML(){const g=draftGroups();return g.length?g.map(([n,t])=>`<div class="grp"><p class="lbl">${esc(n)}</p><p>${esc(t)}</p></div>`).join(""):`<p class="sub" style="margin-top:12px">고른 항목이 여기에 문장으로 쌓인다.</p>`;}
+function renderDraft(){
+  $("draft").innerHTML=`<div class="dtop"><h2>인물 초안</h2><button class="ghost" id="copy1" type="button">복사</button></div><p class="sub">보통이거나 안 고른 항목은 적지 않는다.</p>${draftHTML()}`;
+  $("copy1").onclick=e=>copy(e.target);
+  $("sheet-body").innerHTML=draftHTML();
+  const c=draftGroups().length;$("sheet-count").textContent=c?`인물 초안 · ${c}묶음`:"인물 초안 · 비어 있음";
+}
+function copy(btn){const t=draftText();const done=()=>{const o=btn.textContent;btn.textContent="복사됨";setTimeout(()=>btn.textContent=o,1200);};
+  try{navigator.clipboard.writeText(t).then(done,()=>fallback(t,done));}catch(e){fallback(t,done);}}
+function fallback(t,done){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){}a.remove();}
+function renderAll(){renderTabs();renderList();renderDraft();}
+$("f-name").value=S.name||"";$("f-concept").value=S.concept||"";
+$("f-name").oninput=e=>{S.name=e.target.value;save();renderDraft();};
+$("f-concept").oninput=e=>{S.concept=e.target.value;save();renderDraft();};
+$("reset").onclick=()=>{S=fresh();save();$("f-name").value=S.name;$("f-concept").value="";renderAll();};
+$("toggle").onclick=()=>{open=!open;$("sheet-body").hidden=!open;$("toggle").textContent=open?"초안 접기":"초안 펼치기";$("toggle").setAttribute("aria-expanded",open);};
+$("copy2").onclick=e=>copy(e.target);
+renderAll();
+</script>
