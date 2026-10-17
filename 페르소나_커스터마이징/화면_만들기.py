@@ -129,9 +129,18 @@ def build():
                 if tpl and "___" not in tpl:
                     err("초안 문장에 답이 들어갈 자리(___)가 없다")
                 box = h.get("칸", "여러 줄")
-                if box not in ("한 줄", "여러 줄"):
-                    err("칸이 '한 줄' 또는 '여러 줄'이 아니다")
-                it.update(question=h.get("질문", ""), hint=h.get("안내", ""), tpl=tpl, oneline=(box == "한 줄"))
+                if box not in ("한 줄", "여러 줄", "숫자"):
+                    err("칸이 '한 줄', '여러 줄', '숫자' 가운데 하나가 아니다")
+                low = None
+                if h.get("최솟값"):
+                    try:
+                        low = int(h["최솟값"])
+                    except ValueError:
+                        err(f"최솟값 '{h['최솟값']}'가 정수가 아니다")
+                if "나이" in (title or "") and box == "숫자" and (low is None or low < 18):
+                    err("나이를 묻는 숫자 칸은 최솟값이 18 이상이어야 한다")
+                it.update(question=h.get("질문", ""), hint=h.get("안내", ""), tpl=tpl,
+                          oneline=(box in ("한 줄", "숫자")), number=(box == "숫자"), min=low)
             items.append(it)
     items.sort(key=lambda i: (G.index(i["group"]) if i["group"] in G else 99, i["order"], i["file"]))
     return {"groups": G, "questions": dict(QUESTIONS), "items": items}, bad
