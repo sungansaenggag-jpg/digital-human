@@ -68,6 +68,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .notch[aria-current=true] .t,.notch[aria-current=true] .k{color:var(--accent)}
 .notch[aria-current=true] .d{transform:scale(1.6);background:var(--accent);border-color:var(--accent)}
 .desc{display:grid}
+.wout .rung{margin:0}
+.wtext{font-size:14px;white-space:pre-wrap}
 .desc>.opt{grid-area:1/1;visibility:hidden;align-self:center}
 .desc>.opt.on{visibility:visible}
 @media (prefers-reduced-motion:reduce){.notch .d{transition:none}}
@@ -166,7 +168,9 @@ function storyHTML(i){const v=S[i.id]||{};
   return head(i)+`<div class="fields">${i.fields.map((f,k)=>`<div><label for="s-${i.id}-${k}">${esc(f[0])}</label><textarea id="s-${i.id}-${k}" data-f="${esc(f[0])}" placeholder="${esc(f[1])}">${esc(v[f[0]]||"")}</textarea></div>`).join("")}</div>`;}
 function writeHTML(i){
   const box=i.oneline?`<input type="text" id="w-${i.id}" placeholder="${esc(i.hint||"")}" aria-label="${esc(i.name)}" value="${esc(S[i.id]||"")}">`:`<textarea id="w-${i.id}" placeholder="${esc(i.hint||"")}" aria-label="${esc(i.name)}">${esc(S[i.id]||"")}</textarea>`;
-  return head(i,`<p class="ruler">${esc(i.question)}</p>`)+`<div class="fields">${box}</div>`;}
+  const t=(S[i.id]||"").trim();
+  return head(i,`<p class="ruler">${esc(i.question)}</p>`)+`<div class="ladder"><div class="fields">${box}</div>
+    <div class="desc"><div class="wout">${t?`<div class="${i.oneline?"rung":"wtext"}">${esc(t)}</div>`:`<p class="hint">아직 쓰지 않았다. 쓰면 인물 초안에 들어간다.</p>`}</div></div></div>`;}
 const RENDER={ladder:ladderHTML,balance:balanceHTML,pick:pickHTML,story:storyHTML,write:writeHTML};
 
 function bind(i){
@@ -187,7 +191,8 @@ function bind(i){
     if(i.multi){const a=S[i.id]||[];S[i.id]=a.includes(o)?a.filter(x=>x!==o):[...a,o];}else S[i.id]=S[i.id]===o?null:o;
     save();refreshCard(i);});
   if(i.shape==="story")el.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{S[i.id]=S[i.id]||{};S[i.id][t.dataset.f]=t.value;save();refreshSide();});
-  if(i.shape==="write")el.querySelector("textarea,input").oninput=e=>{S[i.id]=e.target.value;save();refreshSide();};
+  if(i.shape==="write")el.querySelector("textarea,input").oninput=e=>{S[i.id]=e.target.value;save();
+    const t=e.target.value.trim();el.querySelector(".wout").innerHTML=t?`<div class="${i.oneline?"rung":"wtext"}">${esc(t)}</div>`:`<p class="hint">아직 쓰지 않았다. 쓰면 인물 초안에 들어간다.</p>`;refreshSide();};
 }
 function refreshCard(i){const el=document.querySelector(`[data-id="${i.id}"]`);el.innerHTML=RENDER[i.shape](i);bind(i);refreshSide();}
 
