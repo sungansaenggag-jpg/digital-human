@@ -80,8 +80,8 @@ def build():
             it = {"id": f"{folder}-{p.stem}", "name": title or p.stem, "shape": shape, "group": g, "order": order,
                   "file": p.name, "status": h.get("상태", ""), "trial": h.get("상태", "").startswith("시험 전")}
             if shape == "ladder":
-                if not header or len(header) < 4:
-                    err("표 머리가 '| 칸 | 이름 | 첫째 칸 | 둘째 칸 |' 모양이 아니다")
+                if not header or header[:4] != ["칸", "이름", "뜻", "영향"]:
+                    err("표 머리가 '| 칸 | 이름 | 뜻 | 영향 |'이 아니다")
                 else:
                     nums = []
                     for r in rows:
