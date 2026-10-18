@@ -327,7 +327,7 @@ function band(){if(STAGE==="A"){bandA();return;}const P=curProv();setTitle();if(
 /* ---------- 빛 ---------- */
 let lightRays=null,lightEl=null,lightLab=null,trailA=null,trailB=null,splitEls=[],flight=0;
 function buildLight(){const g=$("#gLight");g.textContent="";$("#gTrail").textContent="";lightEl=mk("g",{},g);const i=mk("g",{style:"pointer-events:none"},lightEl);
-  const br=mk("g",{class:"lbreath"},i);mk("circle",{r:110,fill:"url(#g2)",opacity:.14},br);mk("circle",{r:30,fill:"url(#g3)",opacity:.95},br);lightRays=mk("g",{style:"transition:transform .35s ease;transform-origin:0 0"},i);rays(lightRays,22,96,.85,.7);mk("circle",{r:4.6,fill:"#fff"},i);
+  const br=mk("g",{class:"lbreath"},i);mk("circle",{r:110,fill:"url(#g2)",opacity:.14},br);mk("circle",{r:30,fill:"url(#g3)",opacity:.95},br);lightRays=mk("g",{style:"transition:transform .35s ease;transform-origin:0 0"},i);/* 빛살 없음: 길이 빛에서 끝나 보이도록(관통해 보이지 않게) */mk("circle",{r:4.6,fill:"#fff"},i);
   lightLab=mk("text",{x:0,y:34,"text-anchor":"middle",class:"sm","font-size":11,fill:"#fff",opacity:0,"letter-spacing":".24em",style:"transition:opacity .4s ease"},lightEl);lightLab.textContent="내려가기";
   const hit=mk("circle",{r:34,fill:"transparent"},lightEl);
   hit.addEventListener("mouseenter",()=>{hover="LIGHT";hit.style.cursor=STAGE==="B"&&ST.sel.length?"pointer":"default";if(!ST.sel.length)showQ(true,true);band();});
