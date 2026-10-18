@@ -4,7 +4,7 @@
 python3 페르소나_커스터마이징/화면_만들기.py
 
 - 사다리/, 저울/, 고르기/, 사연/, 직접쓰기/ 폴더의 .md 파일을 모두 읽는다.
-- 파일 틀(모양_규칙.md 3.1, 4.1, 5.1, 6.1, 7.1)과 대분류(항목_초안.md 0장 표)를 점검한다.
+- 머리 줄과 영역(규칙/판정.md 2장), 모양별 틀(규칙/모양 파일의 1장), 대분류(항목_초안.md 0장 표)를 점검한다.
 - 걸린 것이 있으면 출력하고 1로 끝난다. 화면은 바꾸지 않는다.
 - 모두 통과하면 커스터마이징.html의 항목 자리(ITEMS-START와 ITEMS-END 사이)를 새로 채운다.
 """
@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 PAGE = HERE / "커스터마이징.html"
 FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write"}
 QUESTIONS = {}
+AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기"}
 
 
@@ -76,13 +77,19 @@ def build():
             g = h.get("대분류", "")
             if g not in G:
                 err(f"대분류 '{g}'가 항목_초안.md 0장 표에 없다 ({', '.join(G)})")
+            area = h.get("영역", "")
+            if shape != "story" and area not in AREAS:
+                err(f"영역 '{area}'가 네 영역({', '.join(AREAS)}) 가운데 하나가 아니다")
+            for k in ("모양", "대분류", "영역", "차례", "상태"):
+                if not h.get(k):
+                    err(f"머리 줄 '{k}'가 없다")
             try:
                 order = float(h["차례"]) if h.get("차례") else 999
             except ValueError:
                 err(f"차례 '{h.get('차례')}'가 숫자가 아니다")
                 order = 999
             it = {"id": f"{folder}-{p.stem}", "name": title or p.stem, "shape": shape, "group": g, "order": order,
-                  "file": p.name, "status": h.get("상태", ""), "trial": h.get("상태", "").startswith("시험 전")}
+                  "file": p.name, "area": area, "status": h.get("상태", ""), "trial": h.get("상태", "").startswith("시험 전")}
             if shape == "ladder":
                 if not header or header[:4] != ["칸", "이름", "뜻", "영향"]:
                     err("표 머리가 '| 칸 | 이름 | 뜻 | 영향 |'이 아니다")
@@ -124,9 +131,22 @@ def build():
                 it.update(multi=(n == "여러 개"), question=h.get("질문", ""),
                           options=[[r[0], r[1], (r[2] if grouped and len(r) > 2 else "")] for r in rows if len(r) >= 2])
             elif shape == "story":
-                if not rows:
-                    err("'| 칸 | 안내 |' 표가 없다")
-                it.update(fields=[[r[0], r[1] if len(r) > 1 else ""] for r in rows])
+                if not header or header[:3] != ["칸", "영역", "안내"]:
+                    err("표 머리가 '| 칸 | 영역 | 안내 |'이 아니다")
+                for r in rows:
+                    if len(r) < 3 or r[1] not in AREAS:
+                        err(f"사연 칸 '{r[0] if r else ''}'의 영역이 네 영역 가운데 하나가 아니다")
+                names = [r[0] for r in rows]
+                for need in ("무슨 일이 있었나", "지금과 이어지는 고리", "누가 아나"):
+                    if need not in names:
+                        err(f"사연 칸 '{need}'가 없다")
+                if h.get("숨기는 일") == "예":
+                    for need in ("숨기는 방식", "털어놓게 되는 계기"):
+                        if need not in names:
+                            err(f"숨기는 일인데 '{need}' 칸이 없다")
+                elif h.get("숨기는 일") != "아니요":
+                    err("'숨기는 일: 예 / 아니요' 줄이 없다")
+                it.update(fields=[[r[0], r[2] if len(r) > 2 else "", r[1] if len(r) > 1 else ""] for r in rows])
             elif shape == "write":
                 if not h.get("질문"):
                     err("질문이 없다")
@@ -142,13 +162,21 @@ def build():
                         low = int(h["최솟값"])
                     except ValueError:
                         err(f"최솟값 '{h['최솟값']}'가 정수가 아니다")
+                high = None
+                if h.get("최댓값"):
+                    try:
+                        high = int(h["최댓값"])
+                    except ValueError:
+                        err(f"최댓값 '{h['최댓값']}'가 정수가 아니다")
+                if box == "숫자" and not h.get("단위"):
+                    err("숫자 칸인데 단위 줄이 없다")
                 if "나이" in (title or "") and box == "숫자" and (low is None or low < 18):
                     err("나이를 묻는 숫자 칸은 최솟값이 18 이상이어야 한다")
                 it.update(question=h.get("질문", ""), hint=h.get("안내", ""), tpl=tpl,
-                          oneline=(box in ("한 줄", "숫자")), number=(box == "숫자"), min=low)
+                          oneline=(box in ("한 줄", "숫자")), number=(box == "숫자"), min=low, max=high, unit=h.get("단위", ""))
             items.append(it)
     items.sort(key=lambda i: (G.index(i["group"]) if i["group"] in G else 99, i["order"], i["file"]))
-    return {"groups": G, "questions": dict(QUESTIONS), "items": items}, bad
+    return {"groups": G, "questions": dict(QUESTIONS), "areas": AREAS, "items": items}, bad
 
 
 def main():
