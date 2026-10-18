@@ -35,7 +35,7 @@ REQUIRED = {
     "tree": ("질문",),
 }
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기", "나무": "나무"}
-TREE_PARTS = {"1층 문명": ["갈래", "문장", "보기"], "2층 결": ["갈래", "문장", "보기"], "3·4층 잎": ["잎", "무리", "결", "퍽", "문장"],
+TREE_PARTS = {"층 질문": ["층", "이름", "질문"], "3층 무리": ["무리", "보기"], "1층 문명": ["갈래", "문장", "보기"], "2층 결": ["갈래", "문장", "보기"], "3·4층 잎": ["잎", "무리", "결", "퍽", "문장"],
               "퍽": ["값", "문장"], "말": ["문장"], "존재": ["존재", "나오는 잎", "문장"], "밖으로 간 것": ["것", "가는 곳"]}
 
 
@@ -116,6 +116,14 @@ def tree_check(parts, err):
         if not e[1]:
             err(f"1층 갈래 '{e[0]}'에 문장이 없다")
     names = [l[0] for l in leaves]
+    groups = [pad(r, 2) for r in parts["3층 무리"]["rows"]]
+    gnames = [g[0] for g in groups]
+    for l in leaves:
+        if l[1] and l[1] not in gnames:
+            err(f"잎 '{l[0]}'의 무리 '{l[1]}'가 '## 3층 무리' 표에 없다")
+    layers = [pad(r, 3) for r in parts["층 질문"]["rows"]]
+    if [x[0] for x in layers] != ["1층", "2층", "3층", "4층", "5층", "6층"]:
+        err("층 질문 표는 1층부터 6층까지 여섯 줄이어야 한다")
     for l in leaves:
         if not l[1] or not l[4]:
             err(f"잎 '{l[0]}'에 무리나 문장이 없다")
@@ -131,7 +139,7 @@ def tree_check(parts, err):
     for b in beings:
         if b[1] != "늘" and b[1] not in names:
             err(f"존재 '{b[0]}'의 나오는 잎 '{b[1]}'이 잎 표에 없다")
-    return dict(question="", eras=eras, feels=feels,
+    return dict(question="", layers=layers, groups=groups, eras=eras, feels=feels,
                 leaves=[[l[0], l[1], l[2].split(), l[3] == "있음", l[4]] for l in leaves],
                 perks=perks, talk=[r[0] for r in parts["말"]["rows"] if r and r[0]], beings=beings,
                 away=[pad(r, 2) for r in parts["밖으로 간 것"]["rows"]])
