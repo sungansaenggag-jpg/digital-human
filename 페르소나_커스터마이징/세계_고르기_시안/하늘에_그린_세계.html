@@ -8,8 +8,7 @@
 html,body{margin:0;height:100%;background:#030304;color:#ececec;font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
 canvas{position:absolute;inset:0;width:100vw;height:100vh;display:block}
 .st{position:fixed;inset:0;will-change:transform,opacity}
-#stA.moving{-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 50%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0%,#000 50%,transparent 100%)}
-#stB.moving{-webkit-mask-image:linear-gradient(to top,#000 0%,#000 50%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,#000 50%,transparent 100%)}
+
 #cvGasA,#cvGasB,#cvStars{transition:opacity .9s ease}
 svg#sky{position:fixed;inset:0;width:100vw;height:100vh;overflow:visible}
 .sm{font-family:var(--body)}.nm{font-family:var(--display)}
@@ -324,17 +323,17 @@ function band(){if(STAGE==="A"){bandA();return;}const P=curProv();setTitle();if(
   else bb.classList.remove("on");}
 
 /* ---------- 빛 ---------- */
-let lightEl=null,lightLab=null,trailA=null,trailB=null,splitEls=[],flight=0;
+let lightRays=null,lightEl=null,lightLab=null,trailA=null,trailB=null,splitEls=[],flight=0;
 function buildLight(){const g=$("#gLight");g.textContent="";$("#gTrail").textContent="";lightEl=mk("g",{},g);const i=mk("g",{style:"pointer-events:none"},lightEl);
-  mk("circle",{r:110,fill:"url(#g2)",opacity:.12},i);mk("circle",{r:30,fill:"url(#g3)",opacity:.95},i);rays(i,100,88,.9,.72,46);mk("circle",{r:4.6,fill:"#fff"},i);
+  mk("circle",{r:110,fill:"url(#g2)",opacity:.12},i);mk("circle",{r:30,fill:"url(#g3)",opacity:.95},i);lightRays=mk("g",{style:"transition:transform .35s ease;transform-origin:0 0"},i);rays(lightRays,100,88,.9,.72,46);mk("circle",{r:4.6,fill:"#fff"},i);
   lightLab=mk("text",{x:24,y:5,"text-anchor":"start",class:"sm","font-size":13,fill:"#fff",opacity:0},lightEl);lightLab.textContent="내려가기";
   const hit=mk("circle",{r:34,fill:"transparent"},lightEl);
   hit.addEventListener("mouseenter",()=>{hover="LIGHT";hit.style.cursor=STAGE==="B"&&ST.sel.length?"pointer":"default";if(!ST.sel.length)showQ(true,true);band();});
   hit.addEventListener("mouseleave",()=>{if(hover==="LIGHT"){hover=null;band();}});
-  hit.addEventListener("click",e=>{e.stopPropagation();descend();});
+  hit.addEventListener("click",e=>{e.stopPropagation();if(STAGE==="A"){if(ST.prov&&!busy)chooseProv(ST.prov);return;}descend();});
   trailA=newTrail();trailB=newTrail();}
 const newTrail=()=>mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round"},$("#gTrail"));
-function placeLight(){lightEl.setAttribute("transform",`translate(${lightP.x.toFixed(1)},${lightP.y.toFixed(1)})`);
+function placeLight(){lightEl.setAttribute("transform",`translate(${lightP.x.toFixed(1)},${lightP.y.toFixed(1)})`);if(lightRays){const rs=busy?.42:1;if(lightRays._rs!==rs){lightRays._rs=rs;lightRays.style.transform=`scale(${rs})`;}}
   lightLab.setAttribute("opacity",STAGE==="B"&&ST.sel.length&&!busy?.6:0);}
 function trailPath(pts){if(pts.length<2)return"";let d=`M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
   d+=`C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;}return d;}
@@ -438,7 +437,10 @@ function bandA(){const bb=$("#bb");$("#bw").innerHTML="";lastTitle="";if(hover&&
     $("#bn").textContent=k;$("#bd").textContent=p[1]||ex[0];$("#bh").textContent=ST.prov===k?(ST.sel.length?"누르면 고른 별자리로 다시 내려갑니다":"누르면 이 질서의 하늘로 내려갑니다"):(ST.prov&&ST.sel.length?`바꾸면 고른 별 ${ST.sel.length}개가 비워집니다`:(p[1]?ex.join(" · "):ex.slice(1).join(" · "))||"누르면 이 질서의 하늘로 내려갑니다");bb.classList.add("on");}
   else bb.classList.remove("on");}
 function setE(e){const ov=H*.35,mv=e>0&&e<1;$("#stA").style.transform=`translateY(${(-(H-ov)*e).toFixed(1)}px)`;$("#stB").style.transform=`translateY(${((H-ov)*(1-e)).toFixed(1)}px)`;
-  $("#stA").style.opacity=(1-sm(.5,1,e)).toFixed(3);$("#stB").style.opacity=sm(0,.5,e).toFixed(3);$("#stA").classList.toggle("moving",mv);$("#stB").classList.toggle("moving",mv);
+  $("#stA").style.opacity=(1-sm(.5,1,e)).toFixed(3);$("#stB").style.opacity=sm(0,.5,e).toFixed(3);
+  /* 겹치는 쪽 끝을 흐리게: 흐림의 폭이 움직이는 동안만 서서히 생겼다 사라져, 끝나는 순간 밝기가 튀지 않는다 */
+  const fa=Math.round(100-50*sm(0,.35,e)),fb=Math.round(100-50*(1-sm(.65,1,e)));const mA=mv?`linear-gradient(to bottom,#000 ${fa}%,transparent 100%)`:"none",mB=mv?`linear-gradient(to top,#000 ${fb}%,transparent 100%)`:"none";
+  ["#stA","#stB"].forEach((id,i)=>{const st=$(id).style,m=i?mB:mA;st.webkitMaskImage=m;st.maskImage=m;});
   $("#layA").setAttribute("transform",`translate(0 ${(-H*e).toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${(H*(1-e)).toFixed(1)})`);$("#layA").setAttribute("opacity",(1-sm(.75,1,e)).toFixed(3));$("#layB").setAttribute("opacity",sm(0,.25,e).toFixed(3));}
 function setLayers(a,b){const tA=`translateY(${a.toFixed(1)}px)`,tB=`translateY(${b.toFixed(1)}px)`;$("#stA").style.transform=tA;$("#stB").style.transform=tB;$("#layA").setAttribute("transform",`translate(0 ${a.toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${b.toFixed(1)})`);}
 const BGC={};
