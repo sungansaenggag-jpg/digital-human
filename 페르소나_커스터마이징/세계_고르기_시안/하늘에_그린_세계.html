@@ -356,7 +356,7 @@ function roundPath(P,r){r=r||22;const f=v=>v.toFixed(2);P=P.map(q=>({x:q.x,y:q.y
 /* 꺾임 없는 한 줄: 위에서 곧게 내려와(섭리 별을 지나) 빛 자리에서 부드럽게 휘어 핵심 별에 위에서 닿고,
    핵심 별에서 기다리는 자리까지는 별자리 선처럼 곧게 간다 */
 const SX=()=>Math.floor(W/2)+.5; /* 세로선이 픽셀 한가운데 오도록(선 밝기 고르게) */
-function trailsFor(c,to){const cx=SX(),iy=H*LIGHT_Y,f=v=>v.toFixed(1);const top=`M${cx} -40L${cx} ${f(iy)}`;if(!c)return{a:top,b:""};const p=POS[c],K=Math.max(40,p.y-iy);
+function trailsFor(c,to){const cx=SX(),iy=H*LIGHT_Y,f=v=>v.toFixed(1);const top=`M${cx} 0L${cx} ${f(iy)}`; /* 0에서 시작: 앞 화면 궤적 끝(H)과 딱 맞닿아 겹치지 않게 */if(!c)return{a:top,b:""};const p=POS[c],K=Math.max(40,p.y-iy);
   const D=Math.hypot(to.x-p.x,to.y-p.y)||1,ux=(to.x-p.x)/D,uy=(to.y-p.y)/D;
   const c1x=cx,c1y=iy+K*.55;let vx=p.x-c1x,vy=p.y-c1y;const vl=Math.hypot(vx,vy)||1;vx/=vl;vy/=vl;
   const a=`${top}C${cx} ${f(c1y)} ${f(p.x-vx*vl*.35)} ${f(p.y-vy*vl*.35)} ${f(p.x)} ${f(p.y)}`;
@@ -472,7 +472,7 @@ function prepareB(P){/* 섭리에 맞는 하늘: 별 배치와 배경 7겹을 �
   ["#cvBase","#cvGasA","#cvGasB","#cvStars"].forEach((id,i)=>{const c=$(id),src=BGC[key].cs[i];c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);});}
 function aPathTo(p){const cx=SX(),iy=A_IDLE().y,K=(p.y-iy);return`M${cx} -30L${cx} ${iy.toFixed(1)}C${cx} ${(iy+K*.55).toFixed(1)} ${p.x.toFixed(1)} ${(p.y-K*.45).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;}
 /* 섭리 별에서 아래로 빠져나가 휘어, 화면 아래쪽부터는 곧게 내려가 다음 화면 맨 위 세로선과 한 줄로 이어진다 */
-function aPathDown(p){const cx=SX(),y1=Math.max(p.y+80,H*.8),K=y1-p.y,f=v=>v.toFixed(1);return`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+K*.5)} ${cx} ${f(y1-K*.45)} ${cx} ${f(y1)}L${cx} ${H+2}`;}
+function aPathDown(p){const cx=SX(),y1=Math.max(p.y+80,H*.8),K=y1-p.y,f=v=>v.toFixed(1);return`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+K*.5)} ${cx} ${f(y1-K*.45)} ${cx} ${f(y1)}L${cx} ${H}`;}
 let aTrail2=null;
 async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!==k;if(changed){ST.sel=[];LASTOP={};LASTLB={};LASTSC={};}
   const p=PPOS.find(q=>q.k===k),id=++flight;busy=true;hover=null;bandA();
@@ -484,7 +484,7 @@ async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!=
   aTrail.removeAttribute("stroke-dasharray");ST.prov=k;drawA();
   /* 2) 빛이 별에서 화면 아래 가운데로 내려가고, 카메라가 따라 내려가 하늘 위 가운데에서 이어진다(한 줄의 궤적) */
   prepareB(k);STAGE="B";draw();flight++;const id2=flight;const w=waitPos(),T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);
-  aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));const LA=aTrail2.getTotalLength(),LB=H*LIGHT_Y+40,LT=trailA.getTotalLength();
+  aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));const LA=aTrail2.getTotalLength(),LB=H*LIGHT_Y,LT=trailA.getTotalLength();
   aTrail2.setAttribute("stroke-dasharray",`${LA} ${LA}`);aTrail2.setAttribute("stroke-dashoffset",LA);trailA.setAttribute("stroke-dasharray",`${LT} ${LT}`);trailA.setAttribute("stroke-dashoffset",LT);trailB.style.opacity="0";
   PAN=true;hover=null;await anim(calm?1:1700,k2=>{const e=eio(k2);setE(e);const u=(1-Math.pow(1-e,2))*(LA+LB); /* 빛이 카메라보다 조금 앞서 가서, 다음 화면 맨 위 선을 일찍 이어 그린다 */
     if(u<=LA){const q=aTrail2.getPointAtLength(u);lightP.x=q.x;lightP.y=q.y-H*e;aTrail2.setAttribute("stroke-dashoffset",(LA-u).toFixed(1));}
