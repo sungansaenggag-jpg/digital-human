@@ -295,7 +295,7 @@ function placeLabels(){LAB={};const boxes=[];const stars=Object.entries(POS).map
 /* ---------- 그리기 ---------- */
 let starEls={},LASTOP={},LASTLB={},LASTSC={};
 function regionLabels(g){return;/* 구역 이름은 별자리 이름처럼 보여 헷갈려서 쓰지 않는다(구역은 별 생김새와 하늘 결로 보인다) */if(BASES.length<2)return;BASES.forEach((b,i)=>{const R=REG["b"+i];if(!R||!LV.some(l=>catOf(l)==="b"+i))return;const t=mk("text",{x:R.x+R.w/2,y:H*.115,"text-anchor":"middle",class:"sm","font-size":13,fill:"#fff",opacity:.3,"letter-spacing":".3em"},g);t.textContent=b;});}
-function draw(){const gS=$("#gStars"),gL=$("#gLabels"),gN=$("#gLines");gS.textContent="";gL.textContent="";gN.textContent="";starEls={};
+function draw(){const gS=$("#gStars"),gL=$("#gLabels"),gN=$("#gLines");gS.textContent="";gL.textContent="";gN.textContent="";gN.style.transition="";gN.style.opacity="";starEls={};
   regionLabels(gL);placeLabels();const P=curProv(),solo=ST.sel.length===1&&soloNat(LEAF2[ST.sel[0]]),closed=solo||full();
   const inProv=n=>{if(!ST.sel.length)return true;if(solo)return catOf(LEAF2[n])==="clear";if(full())return ST.sel.includes(n);return true;};
   LV.forEach((l,i)=>{const p=POS[l.n],isC=l.n===core(),isX=!isC&&ST.sel.includes(l.n),hv=hover===l.n;const c=catOf(l);
@@ -537,7 +537,9 @@ async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!=
   busy=false;placeLight();band();if(!ST.sel.length)setTimeout(()=>showQ(true),250);}
 /* 섭리로 되돌아가기: 처음 상태로 완전히 돌아간다(고른 섭리·별자리 모두 비움).
    빛은 지나온 길을 거꾸로 거두며 올라간다: 하늘의 별자리 → 꼭대기 섭리 별 → 섭리 화면의 그 별 → 맨 위 처음 빛 자리 */
-async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;busy=true;$("#bb").classList.remove("on");const p=PPOS.find(q=>q.k===ST.prov)||A_IDLE();
+let RESETTING=false;/* 되돌아가는 중(창 크기가 바뀌어 끊겨도 처음 상태로 마무리) */
+function resetToStart(){ST={sel:[],prov:null,asked:null,down:false};BASES=[];LV=LV_ALL;LASTOP={};LASTLB={};LASTSC={};STAGE="A";RESETTING=false;aTrail2=null;$("#aTrail").textContent="";$("#gLines").textContent="";$("#bw").classList.remove("out");}
+async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;busy=true;RESETTING=true;$("#bb").classList.remove("on");const p=PPOS.find(q=>q.k===ST.prov)||A_IDLE();
   const gl=$("#gLines");gl.style.transition="opacity .5s ease";gl.style.opacity="0";$("#bw").classList.add("out");
   const LT=trailA?trailA.getTotalLength():0,LB=H*LIGHT_Y,c=core();
   /* 0) 하늘에서: 기다리던 자리 → 핵심 별 → 위 빛 자리 (길을 거두며) */
@@ -562,8 +564,7 @@ async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;bu
     if(P2){P2.g.setAttribute("transform",`scale(${lerp(1,1.65/1.95,e).toFixed(3)})`);P2.fade.slice(1).forEach(el=>{if(el){el.style.transition="none";el.style.opacity=(1-e).toFixed(3);}});}},id);
   if(r==="x")return;
   /* 처음 상태 */
-  ST={sel:[],prov:null,asked:null,down:false};BASES=[];LV=LV_ALL;LASTOP={};LASTLB={};LASTSC={};
-  $("#aTrail").textContent="";aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));
+  resetToStart();aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));
   $("#gTrail").textContent="";trailA=newTrail();trailB=newTrail();gl.textContent="";gl.style.transition="";gl.style.opacity="";
   drawA();lightP.x=ai.x;lightP.y=ai.y;busy=false;placeLight();bandA();$("#bw").classList.remove("out");setSoul();}
 
@@ -572,7 +573,7 @@ function warm(){if(STAGE!=="A"||busy){setTimeout(warm,800);return;}const P=PV.ma
   const keep=ST.prov;setProv(P);layoutRegions();layoutStars();const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[P+"|"+W+"x"+H]={cs};
   if(keep)setProv(keep);else{ST.prov=null;BASES=[];LV=LV_ALL;}setTimeout(warm,250);}
 /* ---------- 시작 ---------- */
-function build(){W=innerWidth;H=innerHeight;flight++;busy=false;buildLight();setSoul(true);drawGalaxy();drawA();TTL_STAGE=null;setTitle2(STAGE,true);
+function build(){W=innerWidth;H=innerHeight;flight++;busy=false;PAN=false;if(RESETTING)resetToStart();$("#bw").classList.remove("out");buildLight();setSoul(true);drawGalaxy();drawA();TTL_STAGE=null;setTitle2(STAGE,true);
   if(STAGE==="B"&&ST.prov){prepareB(ST.prov);setE(1);const w=waitPos();lightP.x=w.x;lightP.y=w.y;const T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);draw();}
   else{setE(0);const p=ST.prov&&PPOS.find(q=>q.k===ST.prov);const a=p||A_IDLE();lightP.x=a.x;lightP.y=a.y;if(p){aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathTo(p)},$("#aTrail"));aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));}else{aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));}bandA();}
   placeLight();}
