@@ -350,9 +350,12 @@ function roundPath(P,r){r=r||22;const f=v=>v.toFixed(2);P=P.map(q=>({x:q.x,y:q.y
   for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b.x-a.x,b.y-a.y)||1,l2=Math.hypot(c.x-b.x,c.y-b.y)||1,k=Math.min(r,l1/2,l2/2);
     const p1={x:b.x+(a.x-b.x)*k/l1,y:b.y+(a.y-b.y)*k/l1},p2={x:b.x+(c.x-b.x)*k/l2,y:b.y+(c.y-b.y)*k/l2};d+=`L${f(p1.x)} ${f(p1.y)}Q${f(b.x)} ${f(b.y)} ${f(p2.x)} ${f(p2.y)}`;}
   const z=P[P.length-1];return d+`L${f(z.x)} ${f(z.y)}`;}
-/* 하늘: 위에서 곧게(섭리 별을 지나) 빛 자리까지, 거기서 핵심 별로 곧게, 핵심 별에서 기다리는 자리로 곧게 */
-function trailsFor(c,to){const cx=W/2,iy=H*LIGHT_Y,top=[{x:cx,y:-40},{x:cx,y:iy}];if(!c)return{a:roundPath(top),b:""};const p=POS[c];
-  return{a:roundPath(top.concat([{x:p.x,y:p.y}])),b:roundPath([{x:p.x,y:p.y},{x:to.x,y:to.y}])};}
+/* 꺾임 없는 한 줄: 위에서 곧게 내려와(섭리 별을 지나) 빛 자리에서 부드럽게 휘어 핵심 별에 위에서 닿고,
+   핵심 별을 지날 때도 같은 방향(아래)으로 빠져나가 기다리는 자리에 위에서 닿는다 */
+const SX=()=>Math.floor(W/2)+.5; /* 세로선이 픽셀 한가운데 오도록(선 밝기 고르게) */
+function trailsFor(c,to){const cx=SX(),iy=H*LIGHT_Y,f=v=>v.toFixed(1);const top=`M${cx} -40L${cx} ${f(iy)}`;if(!c)return{a:top,b:""};const p=POS[c],K=Math.max(40,p.y-iy);
+  const a=`${top}C${cx} ${f(iy+K*.55)} ${f(p.x)} ${f(p.y-K*.45)} ${f(p.x)} ${f(p.y)}`;const D=Math.hypot(to.x-p.x,to.y-p.y);
+  const b=`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+D*.55)} ${f(to.x)} ${f(to.y-D*.4)} ${f(to.x)} ${f(to.y)}`;return{a,b};}
 function fadeOut(el){if(!el)return;el.style.transition="opacity .45s ease";el.style.opacity="0";setTimeout(()=>el.remove(),500);}
 const eio=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,eo=k=>1-Math.pow(1-k,3);
 function anim(ms,f,id){return new Promise(res=>{if(calm||ms<=0){f(1);res();return;}const t0=performance.now();(function st(now){if(id!==flight){res("x");return;}const k=clamp((now-t0)/ms,0,1);f(k);k<1?requestAnimationFrame(st):res();})(t0);});}
@@ -457,9 +460,8 @@ const BGC={};
 function prepareB(P){/* 섭리에 맞는 하늘: 별 배치와 배경 7겹을 한 번 그려 두고 다시 쓴다 */const key=P+"|"+W+"x"+H;
   setProv(P);layoutRegions();layoutStars();if(!BGC[key]){const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[key]={cs};}
   ["#cvBase","#cvGasA","#cvGasB","#cvStars"].forEach((id,i)=>{const c=$(id),src=BGC[key].cs[i];c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);});}
-function aPathTo(p){const cx=W/2;return roundPath([{x:cx,y:-30},{x:cx,y:A_IDLE().y},{x:p.x,y:p.y}]);}
-/* 고른 섭리 별에서 화면 아래 가운데로(마지막은 곧게 아래로 내려가 다음 화면 맨 위 가운데와 이어짐) */
-function aPathDown(p){const cx=W/2;return roundPath([{x:p.x,y:p.y},{x:cx,y:H*.86},{x:cx,y:H+2}]);}
+function aPathTo(p){const cx=SX(),iy=A_IDLE().y,K=(p.y-iy);return`M${cx} -30L${cx} ${iy.toFixed(1)}C${cx} ${(iy+K*.55).toFixed(1)} ${p.x.toFixed(1)} ${(p.y-K*.45).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;}
+function aPathDown(p){const cx=SX(),K=H-p.y;return`M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${p.x.toFixed(1)} ${(p.y+K*.5).toFixed(1)} ${cx} ${(H-K*.45).toFixed(1)} ${cx} ${H+2}`;}
 let aTrail2=null;
 async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!==k;if(changed){ST.sel=[];LASTOP={};LASTLB={};LASTSC={};}
   const p=PPOS.find(q=>q.k===k),id=++flight;busy=true;hover=null;bandA();
