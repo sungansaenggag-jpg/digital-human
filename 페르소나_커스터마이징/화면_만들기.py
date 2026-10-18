@@ -104,7 +104,12 @@ def build():
                 if len(rows) != 5 or any(len(r) < 3 for r in rows):
                     err("단계가 다섯 줄(| 단계 | 이름 | 행동 |)이 아니다")
                 else:
-                    it.update(steps=[r[1] for r in rows], lines=[r[2] for r in rows])
+                    for k in ("왼쪽", "오른쪽", "A(오른쪽이 필요한 자리)", "B(왼쪽이 필요한 자리)"):
+                        if not h.get(k):
+                            err(f"'{k}' 줄이 없다")
+                    if rows[2][1] != "보통":
+                        err("3단계 이름이 '보통'이 아니다")
+                    it.update(steps=[r[1] for r in rows], lines=[r[2] for r in rows], ruler=h.get("설명", ""))
             elif shape == "pick":
                 n = h.get("고르는 수", "")
                 if n not in ("하나", "여러 개"):
