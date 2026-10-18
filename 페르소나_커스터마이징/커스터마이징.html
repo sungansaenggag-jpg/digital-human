@@ -314,11 +314,12 @@ function treeHTML(i){
         <filter id="${P}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
         <linearGradient id="${P}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
       </defs>
+      <g class="wcaps">${cap("c1",700,40,"middle",1,"I","섭리")}${cap("c2",24,236,"start",0,"II","실재")}${cap("c3",700,666,"middle",.45,"III","문명")}</g>
+      <g class="wcam">
       <circle class="waura" cx="700" cy="140" r="520" fill="url(#${P}-aura)" opacity="0"/>
       <path class="wcone" fill="url(#${P}-cone)" opacity="0" filter="url(#${P}-soft)"/>
       <g class="wlines"></g>
-      <g class="wcaps">${cap("c1",700,40,"middle",1,"I","섭리")}${cap("c2",24,236,"start",0,"II","실재")}${cap("c3",700,666,"middle",.45,"III","문명")}</g>
-      <g class="wstars"></g><g class="wtogs"></g>
+      <g class="wstars"></g><g class="wtogs"></g></g>
       <text class="woracle" x="700" y="492" text-anchor="middle"></text>
     </svg></div>
   <section class="wres"><div class="wstem"></div><div class="whcap"><span class="num">IV</span><span class="nm">${esc(W[1])}</span><span class="ds">${esc(W[2].replace(/\s*\(.*\)\s*$/,""))}</span></div>
@@ -330,7 +331,7 @@ function treeHTML(i){
 function treeBind(i,root){
   const box=root.querySelector(".wsky");if(!box)return;
   const q=s=>box.querySelector(s),P="wsk"+DATA.items.indexOf(i),NS="http://www.w3.org/2000/svg";
-  const gStars=q(".wstars"),gLines=q(".wlines"),gTogs=q(".wtogs"),oracle=q(".woracle"),auraC=q(".waura"),coneP=q(".wcone"),cv=q(".wdust"),band=q(".wband"),res=q(".wres"),clr=q(".wclear");
+  const gStars=q(".wstars"),gLines=q(".wlines"),gTogs=q(".wtogs"),oracle=q(".woracle"),auraC=q(".waura"),coneP=q(".wcone"),cv=q(".wdust"),band=q(".wband"),res=q(".wres"),clr=q(".wclear"),camG=q(".wcam");
   const calm=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}})();
   const PROV=i.feels.map(f=>({k:f[0],ex:f[2].split(" · ")}));
   const CIV=i.eras.map(e=>({k:e[0],s:e[1],ex:e[2]}));
@@ -345,7 +346,11 @@ function treeBind(i,root){
   const shown=(r,p)=>{const k=PROV[p].k;return k==="신비와 과학"?(r.ps.includes("신비")||r.ps.includes("과학")):r.ps.includes(k);};
   const veiled=n=>tperk(i,V.st,n)==="숨음";
   /* 배치 */
-  const NP=PROV.length,NC=CIV.length,APEX={x:700,y:140},PY0=232,PX0=k=>700+(k-(NP-1)/2)*350;
+  const NP=PROV.length,NC=CIV.length,APEX={x:700,y:140};
+  /* 카메라(스카이림처럼): 처음엔 하늘을 멀리서 보고(ZO), 고른 별로 다가가며 그 별을 화면 가운데(FS)에 둔다. 누를 때만 움직인다 */
+  const ZO=.82,FS={x:700,y:330},OX=k=>FS.x+(k-(NP-1)/2)*350/ZO,OY=FS.y+(232-FS.y)/ZO;
+  let focus=null,tmr=0;const cam={cur:null,tgt:{fx:FS.x,fy:FS.y,z:ZO}};
+  const later=(fn,ms)=>{clearTimeout(tmr);tmr=setTimeout(fn,calm?0:ms);};
   function fanLayout(p){
     const lst=REAL.filter(r=>shown(r,p)),doms=DOMS.filter(d=>lst.some(r=>r.d===d));
     const w=doms.map(d=>Math.max(lst.filter(r=>r.d===d).length,2.4)),sum=w.reduce((a,b)=>a+b,0);
@@ -402,18 +407,18 @@ function treeBind(i,root){
   function targets(){
     const sel=V.prov,H=hover,ch=V.ch,T={};
     PROV.forEach((_,p)=>{const hv=H==="P"+p;let t;
-      if(sel===null)t={x:PX0(p),y:PY0,r:hv?9.5:8,b:hv?1:.78,spark:hv?1:.55,ring:hv?.6:0,lo:1,ldy:-50,ls:36,lb:hv?1:.88,eo:hv?1:.75,edy:52};
+      if(sel===null)t={x:OX(p),y:OY,r:(hv?9.5:8)/ZO,b:hv?1:.78,spark:hv?1:.55,ring:hv?.6:0,lo:1,ldy:-50/ZO,ls:36/ZO,lb:hv?1:.88,eo:hv?1:.75,edy:52/ZO};
       else if(sel===p)t={x:APEX.x,y:APEX.y,r:9,b:1,ring:1,spark:1,lo:1,ldy:-46,ls:32,lb:1,eo:0,edy:182};
       else t={x:APEX.x+(p-sel)*600,y:APEX.y,r:hv?8:6.5,b:hv?.95:.6,spark:hv?.7:.3,ring:hv?.5:0,lo:1,ldy:-34,ls:hv?28:26,lb:hv?1:.72,eo:0,edy:40};
       t.act=1;T["P"+p]=t;
       const f=FAN[p];
       f.doms.forEach(d=>{const id=`H${p}:${d}`,big=f.hubs[d];
-        if(sel===null){T[id]={x:PX0(p),y:PY0,r:1,b:0,o:0,lo:0,ls:17};}
+        if(sel===null){T[id]={x:OX(p),y:OY,r:1,b:0,o:0,lo:0,ls:17};}
         else if(sel===p){const lit=ch.some(n=>R[n].d===d),isCoreD=V.core&&R[V.core].d===d,hh=H===id,op=isOpen(d);
           T[id]={x:big.x,y:big.y,r:isCoreD?5.2:(op?4.6:4.2),b:lit?.95:(op?.85:(hh?.8:.55)),ring:op&&!lit?.35:0,o:1,lo:1,ls:op?19:18,lb:lit||hh||op?1:.7,lx:f.side[d]*15,ldy:6,anc:f.side[d]<0?"end":"start",hov:1,act:1,fw:op?"600":"400"};}
         else T[id]={x:big.x+(p-sel)*1400,y:big.y,r:3.4,b:.3,o:0,lo:0,ls:17};});
       f.lst.forEach(r=>{const id=`N${p}:${r.n}`,big=f.nodes[r.n];
-        if(sel===null){T[id]={x:PX0(p),y:PY0,r:1,b:0,o:0,lo:0};}
+        if(sel===null){T[id]={x:OX(p),y:OY,r:1,b:0,o:0,lo:0};}
         else if(sel===p&&!isOpen(r.d)){const hb=f.hubs[r.d];T[id]={x:hb.x,y:hb.y,r:1,b:.2,o:0,lo:0};}
         else if(sel===p){const hh=H===id,isCore=V.core===r.n,isComp=V.comp.includes(r.n);
           let t={x:big.x,y:big.y,r:hh?5.6:4.4,b:hh?.8:.36,o:1,lo:1,ls:14,lb:hh?1:.52,ldy:23,fw:"400",act:1};
@@ -445,7 +450,11 @@ function treeBind(i,root){
       else if(id==="R2")t={o:V.civ!==null?.9:0,w:1.4,b:1};
       Ln.tgt=t;}
     if(V.core&&sel!==null)LINES.R1.a="N"+sel+":"+V.core;
-    if(V.civ!==null){LINES.R1.b="C"+V.civ;LINES.R2.a={ref:"C"+V.civ,dy:66};}}
+    if(V.civ!==null){LINES.R1.b="C"+V.civ;LINES.R2.a={ref:"C"+V.civ,dy:66};}
+    const fs=focus&&STARS[focus]&&STARS[focus].tgt;if(focus&&!(fs&&fs.o>.5))focus=null;
+    cam.tgt=sel===null?{fx:FS.x,fy:FS.y,z:ZO}:!focus?{fx:FS.x,fy:FS.y,z:1}
+      :focus[0]==="H"?{fx:fs.x,fy:fs.y+60,z:1.3}:focus[0]==="N"?{fx:fs.x,fy:fs.y,z:1.45}:{fx:fs.x,fy:fs.y,z:1.3};
+    if(!cam.cur)cam.cur=Object.assign({},cam.tgt);}
   /* 움직임 */
   let running=false,oracleY=V.prov===null?492:616;const aura={o:V.prov===null?0:1,w:V.prov===null?200:FAN[V.prov].W+60};
   function frame(){
@@ -460,10 +469,12 @@ function treeBind(i,root){
     for(const id in LINES){const Ln=LINES[id];
       for(const key of ["o","w","b"]){const d=Ln.tgt[key]-Ln.cur[key];if(Math.abs(d)>.002){Ln.cur[key]+=d*k;moving=true;}else Ln.cur[key]=Ln.tgt[key];}
       drawLine(Ln);}
+    {const kc=calm?1:.085;for(const key of ["fx","fy","z"]){const d=cam.tgt[key]-cam.cur[key];if(Math.abs(d)>(key==="z"?.0005:.05)){cam.cur[key]+=d*kc;moving=true;}else cam.cur[key]=cam.tgt[key];}
+      const c=cam.cur;camG.setAttribute("transform",`translate(${FS.x} ${FS.y}) scale(${c.z.toFixed(4)}) translate(${(-c.fx).toFixed(2)} ${(-c.fy).toFixed(2)})`);}
     const sel=V.prov,ao=sel===null?0:1,W=sel===null?200:FAN[sel].W+60;
     aura.o+=(ao-aura.o)*k;aura.w+=(W-aura.w)*k;if(Math.abs(ao-aura.o)>.002||Math.abs(W-aura.w)>.5)moving=true;
     auraC.setAttribute("opacity",aura.o);coneP.setAttribute("opacity",aura.o);coneP.setAttribute("d",`M700 140L${700+aura.w/2} 560L${700-aura.w/2} 560Z`);
-    const oy=sel===null?492:616;oracleY+=(oy-oracleY)*k;if(Math.abs(oy-oracleY)>.3)moving=true;oracle.setAttribute("y",oracleY);
+    const oy=sel===null?492:focus?664:616;oracleY+=(oy-oracleY)*k;if(Math.abs(oy-oracleY)>.3)moving=true;oracle.setAttribute("y",oracleY);
     if(moving)requestAnimationFrame(frame);else running=false;}
   function drawStar(s){const c=s.cur;
     s.g.setAttribute("transform",`translate(${c.x.toFixed(2)},${c.y.toFixed(2)})`);
@@ -495,7 +506,8 @@ function treeBind(i,root){
   function oracleText(){const H=hover,sel=V.prov;
     if(H){
       if(H[0]==="P"){const p=PROV[+H.slice(1)];return [["on",p.k+"  "],["of",p.ex.join(" · ")],["tip",sel===+H.slice(1)?"   다시 누르면 섭리 고르기로 돌아간다":"   누르면 이 섭리의 별자리가 펼쳐진다"]];}
-      if(H[0]==="H"){const d=H.split(":")[1];return [["on",d+"  "],["of",DOMEX[d]||""],["tip",isOpen(d)?"":"   누르면 펼쳐진다"]];}
+      if(H[0]==="H"){const d=H.split(":")[1];const tip=focus===H?(V.ch.some(n=>R[n].d===d)?"   다시 누르면 물러난다":"   다시 누르면 접고 물러난다"):(isOpen(d)?"   누르면 다가간다":"   누르면 다가가며 펼쳐진다");
+        return [["on",d+"  "],["of",DOMEX[d]||""],["tip",tip]];}
       if(H[0]==="N"){const n=H.split(":")[1],r=R[n];let tip;
         if(V.core===n)tip="   핵심 · 다시 누르면 뺀다";else if(V.comp.includes(n))tip="   함께 있음 · 다시 누르면 뺀다";
         else if(sel===0)tip="   누르면 이것으로 고른다";else tip=V.core?"   누르면 함께 있는 것으로 더한다":"   누르면 핵심으로 고른다";
@@ -503,6 +515,7 @@ function treeBind(i,root){
       if(H[0]==="C"){const c=CIV[+H.slice(1)];return [["on",c.k+"  "],["of",c.s]];}
       if(H[0]==="K"){const [,n,v]=H.split(":");return [["on",n+"  "],["of",tperkLine(i,n,v)],["tip",tperk(i,V.st,n)===v?"   지금 이것":"   누르면 바꾼다"]];}}
     const pk=V.ch.some(n=>R[n].perk);
+    if(focus&&focus[0]==="N"){const n=focus.split(":")[1];return [["on",n+"  "],["of",R[n].s],["tip","   빈 하늘을 누르면 물러난다"]];}
     if(sel===null)return [["of","섭리 하나를 고르세요. 고른 섭리에서 이 세계의 별자리가 펼쳐집니다."]];
     if(!V.core){if(sel===0)return [["of","자연의 세계는 둘 중 "],["on","하나"],["of","를 고릅니다."]];
       if(!openD.size)return [["of","실재의 "],["on","묶음"],["of"," 하나를 누르세요. 그 안의 실재가 펼쳐집니다."]];
@@ -516,22 +529,30 @@ function treeBind(i,root){
     S[i.id]={f,l,g:l[0]&&R[l[0]]?[R[l[0]].d]:[],e,p:keep};commit();}
   function commit(){save();const pv=V.prov;V=view();if(V.prov!==pv)syncOpen();else V.ch.forEach(n=>openD.add(R[n].d));upd(true);refreshSide();}
   function onClick(id){const st=V.st;
+    clearTimeout(tmr);
     if(id[0]==="H"){const p=+id.slice(1,id.indexOf(":")),d=id.slice(id.indexOf(":")+1);if(p!==V.prov)return;
-      if(openD.has(d)){if(!V.ch.some(n=>R[n].d===d))openD.delete(d);}else openD.add(d);upd(true);return;}
+      if(focus===id){if(!V.ch.some(n=>R[n].d===d))openD.delete(d);focus=null;}else{openD.add(d);focus=id;}upd(true);return;}
     if(id[0]==="P"){const p=+id.slice(1),k=PROV[p].k;
-      hover=null;
+      hover=null;focus=null;
       if(V.prov===p)put(null,[],st.e,{});
       else{const ok=n=>shown(R[n],p);let l=V.ch.filter(ok);if(k==="자연")l=V.core&&ok(V.core)?[V.core]:[];put(k,l,st.e,st.p);}
       return;}
-    if(id[0]==="N"){if(V.prov===null)return;const n=id.split(":")[1];let l;
+    if(id[0]==="N"){if(V.prov===null)return;const n=id.split(":")[1],wasCore=V.core;let l;
       if(V.prov===0)l=V.core===n?[]:[n];
       else if(V.core===n)l=V.comp.slice();
       else if(V.comp.includes(n))l=V.ch.filter(x=>x!==n);
       else l=[...V.ch,n];
-      put(st.f,l,st.e,st.p);return;}
-    if(id[0]==="C"){const k=+id.slice(1);put(st.f,V.ch,V.civ===k?null:CIV[k].k,st.p);}}
+      focus=id;put(st.f,l,st.e,st.p);
+      /* 핵심을 처음 고르면 그 별에 잠깐 머문 뒤 물러나며 아래 문명이 보인다 */
+      if(!wasCore&&V.core===n&&V.civ===null)later(()=>{if(focus===id){focus=null;upd(false);}},1100);
+      return;}
+    if(id[0]==="C"){const k=+id.slice(1),on=V.civ!==k;focus=on?id:null;put(st.f,V.ch,on?CIV[k].k:null,st.p);
+      /* 길이 끝나면 물러나며 고른 길 전체가 한눈에 보인다 */
+      if(on&&V.core)later(()=>{if(focus===id){focus=null;upd(false);}},1300);}}
+  band.addEventListener("click",e=>{if(e.target.closest(".st,.tg"))return;if(focus){clearTimeout(tmr);focus=null;upd(false);}});
+  box.addEventListener("keydown",e=>{if(e.key==="Escape"&&focus){clearTimeout(tmr);focus=null;upd(false);}});
   function setPerk(n,v){const st=V.st;put(st.f,V.ch,st.e,{...st.p,[n]:v});}
-  clr.onclick=()=>{delete S[i.id];hover=null;commit();};
+  clr.onclick=()=>{delete S[i.id];hover=null;focus=null;clearTimeout(tmr);commit();};
   /* 아래 결과: 바뀐 칸만 바꾼다 */
   const setHTML=(sel,h)=>{const e=q(sel);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
   function renderRes(){
@@ -552,7 +573,9 @@ function treeBind(i,root){
     Object.values(STARS).forEach(s=>{if(!s.tog)return;const cur=tperk(i,V.st,s.tog.n);Object.entries(s.tog.b).forEach(([v,b])=>b.setAttribute("aria-pressed",String(cur===v)));});}
   function upd(full){
     targets();setOracle(oracleText());
-    q(".cap.c2").setAttribute("opacity",V.prov===null?0:1);q(".cap.c3").setAttribute("opacity",V.prov===null?.45:1);
+    const zm=V.prov!==null&&!!focus;
+    q(".cap.c1").setAttribute("opacity",zm?0:1);q(".cap.c2").setAttribute("opacity",V.prov===null||zm?0:1);q(".cap.c3").setAttribute("opacity",zm?0:(V.prov===null?.45:1));
+    PROV.forEach((_,p)=>{const e=STARS["P"+p].exEl;if(e)e.style.fontSize=(V.prov===null?13/ZO:13)+"px";});
     if(full)renderRes();
     if(!running){running=true;requestAnimationFrame(frame);}}
   /* 별 먼지 */
@@ -561,9 +584,13 @@ function treeBind(i,root){
     cv.width=w;cv.height=h;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
     dots=[];for(let k=0;k<Math.round(w*h/2600);k++)dots.push({x:rnd()*w,y:rnd()*h,r:rnd()<.93?rnd()*.8+.2:rnd()*1.1+.8,a:rnd()*.4+.08,ph:rnd()*6.28,sp:rnd()*.8+.2});
     if(calm)dust(0,true);}
+  /* 뒤 하늘도 카메라를 따라 조금씩 움직인다(멀수록 덜): 회색 안개는 0.3, 별 먼지는 0.14 */
+  const NEB=[[.28,.3,.34,.05],[.74,.22,.3,.04],[.55,.68,.46,.035],[.1,.78,.3,.03],[.92,.62,.28,.035],[.42,.05,.25,.03]];
   function dust(t,once){if(!box.isConnected)return;const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);
-    const ay=140*Math.min(w,1400)/1400,g=cx.createRadialGradient(w/2,ay,0,w/2,ay,Math.max(w,h)*.7);g.addColorStop(0,"rgba(255,255,255,0.035)");g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fillRect(0,0,w,h);
-    for(const d of dots){const a=d.a*(.65+.35*Math.sin(t/1000*d.sp+d.ph));cx.fillStyle=`rgba(236,236,236,${a})`;cx.beginPath();cx.arc(d.x,d.y,d.r,0,6.283);cx.fill();}
+    const c=cam.cur||cam.tgt,sc=w/1400,dx=-(c.fx-FS.x)*sc*c.z,dy=-(c.fy-FS.y)*sc*c.z,zs=1+(c.z-1)*.25,wrap=(v,m)=>((v%m)+m)%m;
+    const ay=140*Math.min(w,1400)/1400+dy*.3,g=cx.createRadialGradient(w/2+dx*.3,ay,0,w/2+dx*.3,ay,Math.max(w,h)*.7);g.addColorStop(0,"rgba(255,255,255,0.035)");g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fillRect(0,0,w,h);
+    for(const [bx,by,br,ba] of NEB){const x=(bx*w-w/2)*zs+w/2+dx*.3,y=(by*h-h/2)*zs+h/2+dy*.3,r=br*w*zs,gg=cx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,`rgba(200,200,200,${ba})`);gg.addColorStop(1,"rgba(200,200,200,0)");cx.fillStyle=gg;cx.fillRect(0,0,w,h);}
+    for(const d of dots){const a=d.a*(.65+.35*Math.sin(t/1000*d.sp+d.ph));cx.fillStyle=`rgba(236,236,236,${a})`;cx.beginPath();cx.arc(wrap((d.x-w/2)*zs+w/2+dx*.14,w),wrap((d.y-h/2)*zs+h/2+dy*.14,h),d.r,0,6.283);cx.fill();}
     if(!once&&!calm)requestAnimationFrame(dust);}
   try{new ResizeObserver(sizeDust).observe(band);}catch(e){window.addEventListener("resize",sizeDust);}
   upd(true);sizeDust();if(!calm)requestAnimationFrame(dust);
