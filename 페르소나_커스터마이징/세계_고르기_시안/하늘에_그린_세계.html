@@ -433,11 +433,15 @@ function drawGalaxy(){const c=$("#cvGal");c.width=Math.round(W*DPR);c.height=Mat
 let aTrail=null;
 function drawA(){const gA=$("#aStars");gA.textContent="";PPOS=provPos();
   PPOS.forEach((p,i)=>{const on=ST.prov===p.k,hv=hover==="P:"+p.k,g=mk("g",{transform:`translate(${p.x},${p.y})`},gA);if(on)mk("circle",{r:70,fill:"url(#g2)",opacity:.22},g);
-    const sc=mk("g",{class:"sc",style:`transform:scale(${hv?1.22:1})`},g);seedBody(sc,provShape(p.k),on?1.95:1.65,i,null,true);
-    const t=mk("text",{x:0,y:54,"text-anchor":"middle",class:"nm","font-size":on||hv?24:22,fill:"#fff",opacity:on||hv?1:.85,"font-weight":on?600:400},g);t.textContent=p.k;
+    /* 올렸을 때: 크기는 거의 그대로, 둘레 빛이 번지고 빛살이 길어진다(0.6초에 걸쳐 천천히) */
+    const EZ="cubic-bezier(.25,.6,.3,1)",hg=mk("g",{style:`pointer-events:none;opacity:${hv?1:0};transition:opacity .6s ${EZ}`},g);
+    mk("circle",{r:92,fill:"url(#g2)",opacity:.26},hg);mk("circle",{r:36,fill:"url(#g3)",opacity:.3},hg);rays(hg,150,118,.5,.85);
+    const sc=mk("g",{style:`transform:scale(${hv?1.05:1});transition:transform .6s ${EZ}`},g);seedBody(sc,provShape(p.k),on?1.95:1.65,i,null,true);
+    const t=mk("text",{x:0,y:54,"text-anchor":"middle",class:"nm","font-size":on?24:22,fill:"#fff",opacity:on||hv?1:.8,"font-weight":on?600:400,style:`transition:opacity .6s ${EZ}`},g);t.textContent=p.k;
     if(on){const s2=mk("text",{x:0,y:76,"text-anchor":"middle",class:"sm","font-size":12,fill:"#fff",opacity:.5,"letter-spacing":".12em"},g);s2.textContent="고른 섭리";}
     const hc=mk("circle",{r:40,fill:"transparent",style:"cursor:pointer"},g);
-    hc.addEventListener("mouseenter",()=>{hover="P:"+p.k;sc.style.transform="scale(1.22)";band();});hc.addEventListener("mouseleave",()=>{if(hover==="P:"+p.k){hover=null;sc.style.transform="scale(1)";band();}});
+    const lit=v=>{hg.style.opacity=v?1:0;sc.style.transform=`scale(${v?1.05:1})`;t.setAttribute("opacity",on||v?1:.8);};
+    hc.addEventListener("mouseenter",()=>{hover="P:"+p.k;lit(true);band();});hc.addEventListener("mouseleave",()=>{if(hover==="P:"+p.k){hover=null;lit(false);band();}});
     hc.addEventListener("click",e=>{e.stopPropagation();chooseProv(p.k);});});}
 function bandA(){const bb=$("#bb");$("#bw").innerHTML="";lastTitle="";if(hover&&hover.startsWith("P:")){const k=hover.slice(2),p=PV.find(q=>q[0]===k),ex=(p[2]||"").split(" · ");
     $("#bn").textContent=k;$("#bd").textContent=p[1]||ex[0];$("#bh").textContent=ST.prov===k?(ST.sel.length?"누르면 고른 별자리로 다시 내려갑니다":"누르면 이 질서의 하늘로 내려갑니다"):(ST.prov&&ST.sel.length?`바꾸면 고른 별 ${ST.sel.length}개가 비워집니다`:(p[1]?ex.join(" · "):ex.slice(1).join(" · "))||"누르면 이 질서의 하늘로 내려갑니다");bb.classList.add("on");}
