@@ -133,8 +133,8 @@ def tree_check(parts, err):
         if l[3] not in ("있음", "없음"):
             err(f"실재 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
     perks = {r[0]: (r + [""])[1] for r in parts["퍽"]["rows"]}
-    if set(perks) != {"안다", "모른다"} or any("○○" not in t for t in perks.values()):
-        err("퍽 표는 '안다'와 '모른다' 두 줄이고, 문장에 ○○ 자리가 있어야 한다")
+    if set(perks) != {"드러남", "숨음"} or any("○○" not in t for t in perks.values()):
+        err("퍽 표는 '드러남'과 '숨음' 두 줄이고, 문장에 ○○ 자리가 있어야 한다")
     return dict(question="", layers=layers, groups=groups, eras=eras, feels=feels,
                 leaves=[[l[0], l[1], l[2].split(), l[3] == "있음", l[4]] for l in leaves],
                 perks=perks, talk=[r[0] for r in parts["말"]["rows"] if r and r[0]],
