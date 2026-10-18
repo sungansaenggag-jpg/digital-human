@@ -358,7 +358,8 @@ function treeBind(i,root){
   const FAN=PROV.map((_,p)=>fanLayout(p));
   const mini=(p,pt)=>({x:PX0(p)+(pt.x-700)*.24,y:PY0+(pt.y-APEX.y)*.34});
   const civPos=k=>({x:700+(k-(NC-1)/2)*180,y:726-Math.sin(Math.PI*k/Math.max(1,NC-1))*20});
-  const edgeX=k=>k<V.prov?110+k*130:1290-(NP-1-k)*130;
+  const edgeX=k=>k<V.prov?130+k*210:1270-(NP-1-k)*210,EDGE_Y=112;
+  const mini2=(p,pt)=>({x:edgeX(p)+(pt.x-700)*.13,y:EDGE_Y+26+(pt.y-APEX.y)*.17});
   /* 그리기 도구 */
   const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
   const gray=v=>{v=Math.round(Math.max(0,Math.min(255,v)));return `rgb(${v},${v},${v})`;};
@@ -404,14 +405,14 @@ function treeBind(i,root){
     PROV.forEach((_,p)=>{const hv=H==="P"+p;let t;
       if(sel===null)t={x:PX0(p),y:PY0,r:hv?9.5:8,b:hv?1:.78,spark:hv?1:.55,ring:hv?.6:0,lo:1,ldy:-50,ls:36,lb:hv?1:.88,eo:hv?1:.75,edy:182};
       else if(sel===p)t={x:APEX.x,y:APEX.y,r:9,b:1,ring:1,spark:1,lo:1,ldy:-46,ls:32,lb:1,eo:0,edy:182};
-      else t={x:edgeX(p),y:94,r:hv?4.5:3.2,b:hv?.8:.3,lo:hv?1:.6,ldy:-15,ls:15,lb:hv?.9:.35,eo:0,edy:40};
+      else t={x:edgeX(p),y:EDGE_Y,r:hv?7.5:6,b:hv?.95:.62,spark:hv?.7:.3,ring:hv?.5:0,lo:1,ldy:-22,ls:hv?24:22,lb:hv?1:.78,eo:0,edy:40};
       t.act=1;T["P"+p]=t;
       const f=FAN[p];
       f.doms.forEach(d=>{const id=`H${p}:${d}`,big=f.hubs[d];
         if(sel===null){const m=mini(p,big);T[id]={x:m.x,y:m.y,r:2,b:hv?.7:.38,o:1,lo:0,ls:17};}
         else if(sel===p){const lit=ch.some(n=>R[n].d===d),isCoreD=V.core&&R[V.core].d===d,hh=H===id;
           T[id]={x:big.x,y:big.y,r:isCoreD?4.6:3.4,b:lit?.95:(hh?.7:.35),o:1,lo:1,ls:17,lb:lit||hh?1:.5,lx:f.side[d]*15,ldy:6,anc:f.side[d]<0?"end":"start",hov:1};}
-        else T[id]={x:APEX.x,y:APEX.y,r:1,o:0,lo:0};});
+        else{const m=mini2(p,big);T[id]={x:m.x,y:m.y,r:1.6,b:hv?.6:.32,o:1,lo:0,ls:17};}});
       f.lst.forEach(r=>{const id=`N${p}:${r.n}`,big=f.nodes[r.n];
         if(sel===null){const m=mini(p,big);T[id]={x:m.x,y:m.y,r:1.5,b:hv?.85:.42,o:1,lo:0};}
         else if(sel===p){const hh=H===id,isCore=V.core===r.n,isComp=V.comp.includes(r.n);
@@ -424,7 +425,7 @@ function treeBind(i,root){
             if(veiled(r.n))Object.assign(t,{b:.5,ring:0,spark:0,veil:1,lb:.74});
             else if(isComp)Object.assign(t,{b:.98,spark:.5});}
           T[id]=t;}
-        else T[id]={x:APEX.x,y:APEX.y,r:1,o:0,lo:0};});});
+        else{const m=mini2(p,big);T[id]={x:m.x,y:m.y,r:1.1,b:hv?.6:.3,o:1,lo:0};}});});
     CIV.forEach((c,k)=>{const id="C"+k,pt=civPos(k),hh=H===id,on=V.civ===k,base=sel===null?.2:(V.core?.55:.38);
       let t={x:pt.x,y:pt.y,r:hh?5.4:4.2,b:hh?.85:base,o:sel===null?.55:1,lo:1,ls:20,lb:hh?1:(sel===null?.3:.55),ldy:34,eo:sel===null?.5:(hh?1:.8),edy:54,fw:"400",act:1};
       if(on)Object.assign(t,{r:8.4,b:1,ring:1,spark:1,lb:1,o:1,eo:1,fw:"700"});
@@ -433,6 +434,7 @@ function treeBind(i,root){
     for(const id in LINES){const Ln=LINES[id];let t={o:0,w:.8,b:.2};Ln.dash=false;
       if(id[0]==="A"||id[0]==="B"){const p=+id.slice(1,id.indexOf(":")),key=id.slice(id.indexOf(":")+1);
         if(sel===null)t={o:H==="P"+p?.55:.24,w:.7,b:H==="P"+p?.6:.25};
+        else if(sel!==p)t={o:H==="P"+p?.5:.22,w:.6,b:H==="P"+p?.55:.22};
         else if(sel===p){
           if(id[0]==="A"){const isCore=V.core&&R[V.core].d===key,lit=ch.some(n=>R[n].d===key);t=isCore?{o:1,w:1.7,b:1}:lit?{o:.85,w:1.1,b:.7}:{o:.4,w:.8,b:.18};}
           else{const hh=H===`N${p}:${key}`;t=V.core===key?{o:1,w:1.9,b:1}:V.comp.includes(key)?{o:.85,w:1.15,b:.72}:hh?{o:.7,w:.9,b:.5}:{o:.32,w:.7,b:.14};
