@@ -119,9 +119,9 @@ textarea::placeholder,.fields input::placeholder{color:var(--muted);opacity:.75}
 .wcorner{display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted)}
 .wclear{background:none;border:0;padding:0;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
 .wclear:hover{color:var(--ink)}
-.wband{position:relative;margin-top:-34px}
+.wband{position:relative;margin-top:-34px;overflow:hidden}
 .wdust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wmap{display:block;position:relative;width:100%;max-width:1400px;height:auto;margin:0 auto;user-select:none;-webkit-user-select:none}
+.wmap{display:block;position:relative;width:100%;height:800px;user-select:none;-webkit-user-select:none}
 .wmap text{paint-order:stroke;stroke:#101010;stroke-width:5px;stroke-linejoin:round}
 .wmap .st{cursor:pointer;outline:none}
 .wmap .st .halo,.wmap .st .ring,.wmap .st .veil,.wmap .st .spark{pointer-events:none}
@@ -299,28 +299,27 @@ function tconcept(i,st){if(!st.l.length)return"";
   let s=pk.length?`${iga(joinKo(pk))} 있는`:"";
   if(st.l.includes("다른 역사"))s=s?`역사가 다르게 흐르고 ${s}`:"역사가 다르게 흐른";
   return `${s} ${W}`.trim();}
-const SKY_H=860;
 function treeHTML(i){
   const P="wsk"+DATA.items.indexOf(i),L=nm=>i.layers.find(x=>x[1]===nm)||["",nm,""];
-  const cap=(c,x,y,anc,op,num,nm)=>{const l=L(nm);return `<text class="cap ${c}" x="${x}" y="${y}" text-anchor="${anc}" opacity="${op}"><tspan class="num">${num}&#8195;</tspan><tspan class="nm">${esc(l[1])}</tspan><tspan class="ds">&#8195;${esc(l[2])}</tspan></text>`;};
+  const cap=(c,anc,num,nm)=>{const l=L(nm);return `<text class="cap ${c}" x="0" y="0" text-anchor="${anc}" opacity="0"><tspan class="num">${num}&#8195;</tspan><tspan class="nm">${esc(l[1])}</tspan><tspan class="ds">&#8195;${esc(l[2])}</tspan></text>`;};
   const W=L("세계");
   return `<div class="wsky">
   <div class="wtop"><span class="wq">${esc(i.question||"")}</span><span class="wcorner">${i.trial?"<span>시험 전</span>":""}<button type="button" class="wclear" hidden>비우기</button></span></div>
   <div class="wband"><canvas class="wdust" aria-hidden="true"></canvas>
-    <svg class="wmap" viewBox="0 0 1400 ${SKY_H}" role="group" aria-label="${esc(i.name)} 별자리">
+    <svg class="wmap" viewBox="0 0 1400 800" role="group" aria-label="${esc(i.name)} 별자리">
       <defs>
         <radialGradient id="${P}-hg"><stop offset="0" stop-color="#f2f2f2" stop-opacity=".9"/><stop offset=".25" stop-color="#f2f2f2" stop-opacity=".35"/><stop offset="1" stop-color="#f2f2f2" stop-opacity="0"/></radialGradient>
         <radialGradient id="${P}-aura"><stop offset="0" stop-color="#ffffff" stop-opacity=".09"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-        <filter id="${P}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
-        <linearGradient id="${P}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+        <filter id="${P}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="40"/></filter>
+        <linearGradient id="${P}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".075"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
       </defs>
-      <g class="wcaps">${cap("c1",700,40,"middle",1,"I","섭리")}${cap("c2",24,236,"start",0,"II","실재")}${cap("c3",700,666,"middle",.45,"III","문명")}</g>
       <g class="wcam">
-      <circle class="waura" cx="700" cy="140" r="520" fill="url(#${P}-aura)" opacity="0"/>
-      <path class="wcone" fill="url(#${P}-cone)" opacity="0" filter="url(#${P}-soft)"/>
-      <g class="wlines"></g>
-      <g class="wstars"></g><g class="wtogs"></g></g>
-      <text class="woracle" x="700" y="492" text-anchor="middle"></text>
+        <circle class="waura" cx="0" cy="0" r="900" fill="url(#${P}-aura)" opacity="0"/>
+        <path class="wcone" fill="url(#${P}-cone)" opacity="0" filter="url(#${P}-soft)"/>
+        <g class="wlines"></g><g class="wstars"></g>
+      </g>
+      <g class="wcaps">${cap("c1","middle","I","섭리")}${cap("c2","start","II","실재")}${cap("c3","middle","III","문명")}</g>
+      <text class="woracle" x="700" y="760" text-anchor="middle"></text>
     </svg></div>
   <section class="wres"><div class="wstem"></div><div class="whcap"><span class="num">IV</span><span class="nm">${esc(W[1])}</span><span class="ds">${esc(W[2].replace(/\s*\(.*\)\s*$/,""))}</span></div>
     <div class="wline"></div><div class="wgrid"><div><p class="wrh">고른 길</p><div class="wroute"></div></div><div><p class="wrh">인물 초안에 들어갈 문장</p><div class="wlist"></div></div></div>
@@ -331,12 +330,13 @@ function treeHTML(i){
 function treeBind(i,root){
   const box=root.querySelector(".wsky");if(!box)return;
   const q=s=>box.querySelector(s),P="wsk"+DATA.items.indexOf(i),NS="http://www.w3.org/2000/svg";
-  const gStars=q(".wstars"),gLines=q(".wlines"),gTogs=q(".wtogs"),oracle=q(".woracle"),auraC=q(".waura"),coneP=q(".wcone"),cv=q(".wdust"),band=q(".wband"),res=q(".wres"),clr=q(".wclear"),camG=q(".wcam");
+  const svg=q(".wmap"),camG=q(".wcam"),gStars=q(".wstars"),gLines=q(".wlines"),oracle=q(".woracle"),auraC=q(".waura"),coneP=q(".wcone"),cv=q(".wdust"),band=q(".wband"),res=q(".wres"),clr=q(".wclear");
+  const CAP={c1:q(".cap.c1"),c2:q(".cap.c2"),c3:q(".cap.c3")};
   const calm=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}})();
   const PROV=i.feels.map(f=>({k:f[0],ex:f[2].split(" · ")}));
   const CIV=i.eras.map(e=>({k:e[0],s:e[1],ex:e[2]}));
   const DOMS=i.groups.map(g=>g[0]),DOMEX=Object.fromEntries(i.groups);
-  const REAL=i.leaves.map(l=>({n:l[0],d:l[1],ps:l[2],perk:false,s:l[3]})),R=Object.fromEntries(REAL.map(r=>[r.n,r]));
+  const REAL=i.leaves.map(l=>({n:l[0],d:l[1],ps:l[2],s:l[3]})),R=Object.fromEntries(REAL.map(r=>[r.n,r]));
   const view=()=>{const st=tst(i),p=PROV.findIndex(x=>x.k===st.f),c=CIV.findIndex(x=>x.k===st.e),l=st.l.filter(n=>R[n]);
     return{st,prov:p<0?null:p,core:l[0]||null,comp:l.slice(1),civ:c<0?null:c,ch:l};};
   let V=view(),hover=null;
@@ -344,47 +344,41 @@ function treeBind(i,root){
   let openD=new Set();const syncOpen=()=>{openD=new Set(V.ch.map(n=>R[n].d));if(V.prov!==null&&PROV[V.prov].k==="자연")openD.add("역사");};syncOpen();
   const isOpen=d=>openD.has(d);
   const shown=(r,p)=>{const k=PROV[p].k;return k==="신비와 과학"?(r.ps.includes("신비")||r.ps.includes("과학")):r.ps.includes(k);};
-  const veiled=n=>tperk(i,V.st,n)==="숨음";
-  /* 배치 */
-  const NP=PROV.length,NC=CIV.length,APEX={x:700,y:140};
-  /* 카메라(스카이림처럼): 처음엔 하늘을 멀리서 보고(ZO), 고른 별로 다가가며 그 별을 화면 가운데(FS)에 둔다. 누를 때만 움직인다 */
-  const ZO=.82,FS={x:700,y:330},OX=k=>FS.x+(k-(NP-1)/2)*350/ZO,OY=FS.y+(232-FS.y)/ZO;
-  let focus=null,tmr=0;const cam={cur:null,tgt:{fx:FS.x,fy:FS.y,z:ZO}};
-  const later=(fn,ms)=>{clearTimeout(tmr);tmr=setTimeout(fn,calm?0:ms);};
+  /* 화면: 보기 칸을 띠의 실제 크기와 같게 둔다(1단위 = 1px). 별자리는 그보다 큰 하늘에 넓게 놓이고, 카메라가 그 위를 움직인다 */
+  let W=1400,H=800;const TOP=74,BOT=96,MX=60;
+  function sizeSky(){const w=Math.round(band.clientWidth)||1400,h=Math.round(Math.max(560,Math.min(880,w*.56,(window.innerHeight||900)-130)));
+    if(w===W&&h===H&&svg.__s)return false;W=w;H=h;svg.__s=1;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.style.height=H+"px";
+    oracle.setAttribute("x",W/2);oracle.setAttribute("y",H-40);return true;}
+  /* 배치(하늘 좌표): 꼭짓점(섭리) 아래로 묶음이 넓게 활처럼 퍼지고, 묶음마다 그 아래로 작은 꼬깔콘처럼 실재가 줄지어 넓어진다 */
+  const NP=PROV.length,NC=CIV.length,HUBDX=640,ROWDX=200,ROWDY=135,ROW0=175,PROVDX=1300;
+  const ROWS={1:[1],2:[2],3:[1,2],4:[2,2],5:[2,3],6:[1,2,3],7:[2,2,3],8:[2,3,3],9:[3,3,3]};
+  const rowsOf=n=>ROWS[n]||Array.from({length:Math.ceil(n/3)},(_,k)=>Math.min(3,n-k*3));
   function fanLayout(p){
-    const lst=REAL.filter(r=>shown(r,p)),doms=DOMS.filter(d=>lst.some(r=>r.d===d));
-    const w=doms.map(d=>Math.max(lst.filter(r=>r.d===d).length,2.4)),sum=w.reduce((a,b)=>a+b,0);
-    const W=Math.max(Math.min(1330,sum*66),520),unit=W/sum;let x=700-W/2;
-    const hubs={},nodes={},side={};
-    doms.forEach((d,k)=>{const bw=w[k]*unit,hx=x+bw/2,hy=300+((hx-700)/660)**2*70;
-      hubs[d]={x:hx,y:hy};side[d]=hx<690?-1:1;
-      const items=lst.filter(r=>r.d===d),n=items.length;
-      items.forEach((r,j)=>{const nx=n===1?hx:x+(j+.5)*bw/n;nodes[r.n]={x:nx,y:hy+112+(n>1?(j%2)*40:0)+Math.abs(nx-hx)*.08,up:n>1&&j%2===0};});
-      x+=bw;});
-    return{hubs,nodes,side,W,doms,lst};}
+    const lst=REAL.filter(r=>shown(r,p)),doms=DOMS.filter(d=>lst.some(r=>r.d===d)),nd=doms.length,half=Math.max(1,(nd-1)/2);
+    const hubs={},nodes={},side={};let bot=0;
+    doms.forEach((d,k)=>{const u=k-(nd-1)/2,hx=u*HUBDX,hy=300+(nd>1?(u/half)**2*70:0);
+      hubs[d]={x:hx,y:hy};side[d]=hx<-1?-1:1;
+      const items=lst.filter(r=>r.d===d);let j=0;
+      let odd=0;rowsOf(items.length).forEach((m,ri)=>{const sh=m%2?(odd++?ROWDX*.32*(odd%2?1:-1):0):0;for(let c=0;c<m;c++,j++){const o=c-(m-1)/2+sh/ROWDX;
+        nodes[items[j].n]={x:hx+o*ROWDX,y:hy+ROW0+ri*ROWDY+Math.abs(o)*16};bot=Math.max(bot,nodes[items[j].n].y);}});});
+    const xs=Object.values(hubs).map(h=>h.x);
+    return{hubs,nodes,side,doms,lst,bot,W:(Math.max(...xs)-Math.min(...xs))+ROWDX*2+200};}
   const FAN=PROV.map((_,p)=>fanLayout(p));
-  const civPos=k=>({x:700+(k-(NC-1)/2)*180,y:726-Math.sin(Math.PI*k/Math.max(1,NC-1))*20});
+  const civPos=(k,p)=>({x:(k-(NC-1)/2)*300,y:FAN[p].bot+250-Math.sin(Math.PI*k/Math.max(1,NC-1))*26});
+  /* 카메라(스카이림처럼): 누를 때만 움직인다. 처음엔 하늘을 멀리서 보고, 섭리를 고르면 다가가고, 묶음과 실재를 누르면 그 별로 파고든다 */
+  let focus=null,tmr=0;const cam={cur:null,tgt:null};
+  const later=(fn,ms)=>{clearTimeout(tmr);tmr=setTimeout(fn,calm?0:ms);};
   /* 그리기 도구 */
   const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
   const gray=v=>{v=Math.round(Math.max(0,Math.min(255,v)));return `rgb(${v},${v},${v})`;};
   const sparkD=s=>{const q=s*.16;return `M0 ${-s}L${q} ${-q}L${s} 0L${q} ${q}L0 ${s}L${-q} ${q}L${-s} 0L${-q} ${-q}Z`;};
-  const KEYS=["x","y","r","o","b","ring","spark","lo","lx","ldy","ls","lb","eo","edy","veil","tg","tgy"];
-  const DEF={x:0,y:0,r:3,o:1,b:.3,ring:0,spark:0,lo:1,lx:0,ldy:20,ls:14,lb:.5,eo:0,edy:40,veil:0,tg:0,tgy:0,act:0};
+  const KEYS=["x","y","r","o","b","ring","spark","lo","lx","ldy","ls","lb","eo","edy"];
+  const DEF={x:0,y:0,r:3,o:1,b:.3,ring:0,spark:0,lo:1,lx:0,ldy:20,ls:14,lb:.5,eo:0,edy:40,act:0};
   const STARS={},LINES={};
   const press=(g,fn)=>{g.addEventListener("click",fn);g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}});};
-  function mkTog(id,n){
-    const g=mk("g",{class:"tg",role:"group","aria-label":n},gTogs);
-    mk("rect",{class:"tbg",x:-41,y:0,width:82,height:42,rx:12},g);
-    const b={};
-    [["드러남",3],["숨음",22]].forEach(([v,y])=>{const t=mk("g",{class:"tb",role:"button","aria-pressed":"false","aria-label":`${n} ${TPERK_SAY[v]}`,transform:`translate(0,${y})`},g);
-      mk("rect",{x:-38,y:0,width:76,height:17,rx:8.5},t);const tx=mk("text",{x:0,y:12.5,"text-anchor":"middle"},t);tx.textContent=TPERK_SAY[v];
-      t.addEventListener("mouseenter",()=>{hover="K:"+n+":"+v;upd(false);});t.addEventListener("mouseleave",()=>{if(hover==="K:"+n+":"+v){hover=null;upd(false);}});
-      press(t,()=>setPerk(n,v));b[v]=t;});
-    STARS[id].tog={g,b,n,on:false};}
-  function mkStar(id,kind,label,ex,perkName){
+  function mkStar(id,kind,label,ex){
     const g=mk("g",{class:"st "+kind,role:"button","aria-label":label},gStars);
     const halo=mk("circle",{class:"halo",fill:`url(#${P}-hg)`},g),ring=mk("circle",{class:"ring",fill:"none",stroke:"#f2f2f2","stroke-width":1},g);
-    const veil=mk("circle",{class:"veil",fill:"none",stroke:"#a0a0a0","stroke-width":1,"stroke-dasharray":"2.5 3"},g);
     const spark=mk("path",{class:"spark",fill:"#f2f2f2"},g),core=mk("circle",{class:"core"},g);
     const lab=mk("text",{class:"lab","text-anchor":"middle"},g);lab.textContent=label;
     let exEl=null;if(ex){exEl=mk("text",{class:"ex","text-anchor":"middle"},g);ex.forEach((t,k)=>{const ts=mk("tspan",{x:0,dy:k?20:0},exEl);ts.textContent=t;});}
@@ -392,207 +386,216 @@ function treeBind(i,root){
     g.addEventListener("mouseenter",()=>{hover=id;upd(false);});g.addEventListener("mouseleave",()=>{if(hover===id){hover=null;upd(false);}});
     g.addEventListener("focus",()=>{hover=id;upd(false);});g.addEventListener("blur",()=>{if(hover===id){hover=null;upd(false);}});
     press(g,()=>onClick(id));
-    STARS[id]={g,halo,ring,veil,spark,core,lab,exEl,hit,cur:null,tgt:null,anc:"middle",fw:"",tab:null,tog:null};
-    if(perkName)mkTog(id,perkName);}
+    STARS[id]={g,halo,ring,spark,core,lab,exEl,hit,cur:null,tgt:null,sm:false,wx:0,wy:0,anc:"middle",fw:"",tab:null};}
   function mkLine(id,a,b,curve){
-    const glow=mk("path",{fill:"none",stroke:"#f2f2f2","stroke-linecap":"round"},gLines),core=mk("path",{fill:"none","stroke-linecap":"round"},gLines);
-    LINES[id]={a,b,curve,glow,core,dash:false,cur:{o:0,w:1,b:0},tgt:{o:0,w:1,b:0}};}
+    const glow=mk("path",{fill:"none",stroke:"#f2f2f2","stroke-linecap":"round","vector-effect":"non-scaling-stroke"},gLines),core=mk("path",{fill:"none","stroke-linecap":"round","vector-effect":"non-scaling-stroke"},gLines);
+    LINES[id]={a,b,curve,glow,core,cur:{o:0,w:1,b:0},tgt:{o:0,w:1,b:0}};}
   PROV.forEach((_,p)=>{const f=FAN[p];f.doms.forEach(d=>mkLine(`A${p}:${d}`,"P"+p,`H${p}:${d}`));f.lst.forEach(r=>mkLine(`B${p}:${r.n}`,`H${p}:${r.d}`,`N${p}:${r.n}`));});
   for(let k=0;k<NC-1;k++)mkLine("T"+k,"C"+k,"C"+(k+1));
-  mkLine("R1",null,null,true);mkLine("R2",null,{x:700,y:SKY_H},true);
-  PROV.forEach((_,p)=>{const f=FAN[p];f.doms.forEach(d=>mkStar(`H${p}:${d}`,"hub",d));f.lst.forEach(r=>mkStar(`N${p}:${r.n}`,"node",r.n,null,r.perk?r.n:null));});
+  mkLine("R1",null,null,true);mkLine("R2",null,{scr:"bottom"},true);
+  PROV.forEach((_,p)=>{const f=FAN[p];f.doms.forEach(d=>mkStar(`H${p}:${d}`,"hub",d));f.lst.forEach(r=>mkStar(`N${p}:${r.n}`,"node",r.n));});
   CIV.forEach((c,k)=>mkStar("C"+k,"civ",c.k,[c.ex]));
   PROV.forEach((pv,p)=>mkStar("P"+p,"prov",pv.k,pv.ex));
+  /* 카메라 맞추기: 보이는 별을 감싸는 상자를 화면에 맞춘다 */
+  /* 별 자리만으로 상자를 잡고, 이름과 보기 글자가 차지할 몫은 화면 픽셀(px, pt, pb)로 따로 둔다(글자는 확대해도 크기가 거의 같다) */
+  function bboxOf(ids,T,px=110){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,pt=34,pb=40;
+    ids.forEach(id=>{const t=T[id];if(!t||(t.o??1)<.5||t.scr)return;
+      x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);y0=Math.min(y0,t.y);y1=Math.max(y1,t.y);
+      pt=Math.max(pt,-(t.ldy||0)+(t.ls||14));pb=Math.max(pb,(t.eo||0)>.3?(t.edy||0)+30:(t.ldy||0)+12);});
+    return x0>x1?{x0:-100,x1:100,y0:-100,y1:100,px,pt,pb}:{x0,x1,y0,y1,px,pt,pb};}
+  function fit(b,fill,zmax){const aw=(W-2*MX-2*b.px)*fill,ah=(H-TOP-BOT-b.pt-b.pb)*fill,bw=Math.max(1,b.x1-b.x0),bh=Math.max(1,b.y1-b.y0);
+    const z=Math.max(.12,Math.min(zmax,aw/bw,ah/bh));
+    return{fx:(b.x0+b.x1)/2,fy:(b.y0+b.y1)/2,z,sx:W/2,sy:TOP+b.pt+(H-TOP-BOT-b.pt-b.pb)/2};}
+  function camFor(T,sel){const ids=Object.keys(T);
+    if(sel===null)return fit(bboxOf(ids.filter(id=>id[0]==="P"),T,120),1,1);
+    const base=fit(bboxOf(ids,T),1,1.1);if(!focus)return base;
+    const grp=d=>{const b=bboxOf([`H${sel}:${d}`,...FAN[sel].lst.filter(r=>r.d===d).map(r=>`N${sel}:${r.n}`)],T,130);const g=fit(b,.82,1.6);g.z=Math.max(g.z,base.z*1.35);return g;};
+    const t=T[focus];
+    if(focus[0]==="H")return grp(focus.split(":")[1]);
+    if(focus[0]==="N"){const g=grp(R[focus.split(":")[1]].d);return{fx:t.x,fy:t.y,z:Math.min(1.9,g.z*1.18),sx:W/2,sy:(TOP+H-BOT)/2-10};}
+    return{fx:t.x,fy:t.y-30,z:Math.max(base.z*1.7,1.05),sx:W/2,sy:(TOP+H-BOT)/2};}
+  const toScr=(x,y,c)=>({x:c.sx+(x-c.fx)*c.z,y:c.sy+(y-c.fy)*c.z});
+  const toWorld=(x,y,c)=>({x:c.fx+(x-c.sx)/c.z,y:c.fy+(y-c.sy)/c.z});
   /* 목표값 */
   function targets(){
-    const sel=V.prov,H=hover,ch=V.ch,T={};
-    PROV.forEach((_,p)=>{const hv=H==="P"+p;let t;
-      if(sel===null)t={x:OX(p),y:OY,r:(hv?9.5:8)/ZO,b:hv?1:.78,spark:hv?1:.55,ring:hv?.6:0,lo:1,ldy:-50/ZO,ls:36/ZO,lb:hv?1:.88,eo:hv?1:.75,edy:52/ZO};
-      else if(sel===p)t={x:APEX.x,y:APEX.y,r:9,b:1,ring:1,spark:1,lo:1,ldy:-46,ls:32,lb:1,eo:0,edy:182};
-      else t={x:APEX.x+(p-sel)*600,y:APEX.y,r:hv?8:6.5,b:hv?.95:.6,spark:hv?.7:.3,ring:hv?.5:0,lo:1,ldy:-34,ls:hv?28:26,lb:hv?1:.72,eo:0,edy:40};
+    const sel=V.prov,Hv=hover,ch=V.ch,T={};
+    PROV.forEach((_,p)=>{const hv=Hv==="P"+p;let t;
+      if(sel===null)t={x:(p-(NP-1)/2)*PROVDX,y:0,r:hv?9.5:8,b:hv?1:.78,spark:hv?1:.55,ring:hv?.6:0,ldy:-50,ls:36,lb:hv?1:.88,eo:hv?1:.75,edy:52};
+      else if(sel===p)t={x:0,y:0,r:9,b:1,ring:1,spark:1,ldy:-46,ls:32,lb:1,eo:0,edy:52};
+      else{const d=p-sel;t={scr:1,x:d===-1?56:d===1?W-56:d<0?-260:W+260,y:0,r:hv?8:6.5,b:hv?.95:.6,spark:hv?.7:.3,ring:hv?.5:0,ldy:-34,ls:hv?28:24,lb:hv?1:.72,eo:0,edy:40,o:focus?0:1};}
       t.act=1;T["P"+p]=t;
       const f=FAN[p];
-      f.doms.forEach(d=>{const id=`H${p}:${d}`,big=f.hubs[d];
-        if(sel===null){T[id]={x:OX(p),y:OY,r:1,b:0,o:0,lo:0,ls:17};}
-        else if(sel===p){const lit=ch.some(n=>R[n].d===d),isCoreD=V.core&&R[V.core].d===d,hh=H===id,op=isOpen(d);
-          T[id]={x:big.x,y:big.y,r:isCoreD?5.2:(op?4.6:4.2),b:lit?.95:(op?.85:(hh?.8:.55)),ring:op&&!lit?.35:0,o:1,lo:1,ls:op?19:18,lb:lit||hh||op?1:.7,lx:f.side[d]*15,ldy:6,anc:f.side[d]<0?"end":"start",hov:1,act:1,fw:op?"600":"400"};}
-        else T[id]={x:big.x+(p-sel)*1400,y:big.y,r:3.4,b:.3,o:0,lo:0,ls:17};});
-      f.lst.forEach(r=>{const id=`N${p}:${r.n}`,big=f.nodes[r.n];
-        if(sel===null){T[id]={x:OX(p),y:OY,r:1,b:0,o:0,lo:0};}
-        else if(sel===p&&!isOpen(r.d)){const hb=f.hubs[r.d];T[id]={x:hb.x,y:hb.y,r:1,b:.2,o:0,lo:0};}
-        else if(sel===p){const hh=H===id,isCore=V.core===r.n,isComp=V.comp.includes(r.n);
-          let t={x:big.x,y:big.y,r:hh?5.6:4.4,b:hh?.8:.36,o:1,lo:1,ls:14,lb:hh?1:.52,ldy:23,fw:"400",act:1};
-          if(isComp)Object.assign(t,{r:6.2,b:.88,lb:1,ldy:25,ring:.35,fw:"600"});
-          if(isCore)Object.assign(t,{r:8.6,b:1,ring:1,spark:1,lb:1,ldy:31,ls:16,fw:"700"});
-          if(V.core&&sel===0&&!isCore&&!hh)t.b=.25;
-          /* 드러나 있다/숨어 있다 단추: 윗줄 별은 별 위에, 아랫줄 별은 이름 아래에 둔다(이웃 별 이름을 가리지 않게) */
-          if((isCore||isComp)&&r.perk){t.tg=1;t.tgy=big.up?-(42+(isCore?24:14)):t.ldy+12;
-            if(veiled(r.n))Object.assign(t,{b:.5,ring:0,spark:0,veil:1,lb:.74});
-            else if(isComp)Object.assign(t,{b:.98,spark:.5});}
-          T[id]=t;}
-        else T[id]={x:big.x+(p-sel)*1400,y:big.y,r:4.4,b:.3,o:0,lo:0};});});
-    CIV.forEach((c,k)=>{const id="C"+k,pt=civPos(k),hh=H===id,on=V.civ===k,base=.55;
-      if(sel===null||!V.core){T[id]={x:pt.x,y:pt.y+30,r:3,b:.2,o:0,lo:0,eo:0};return;}
-      let t={x:pt.x,y:pt.y,r:hh?5.4:4.2,b:hh?.85:base,o:sel===null?.55:1,lo:1,ls:20,lb:hh?1:(sel===null?.3:.55),ldy:34,eo:sel===null?.5:(hh?1:.8),edy:54,fw:"400",act:1};
-      if(on)Object.assign(t,{r:8.4,b:1,ring:1,spark:1,lb:1,o:1,eo:1,fw:"700"});
+      f.doms.forEach(d=>{const id=`H${p}:${d}`,hb=f.hubs[d];
+        if(sel!==p){T[id]=sel===null?{x:t.x,y:t.y,r:1,b:0,o:0,lo:0}:{x:hb.x+(p-sel)*5000,y:hb.y,r:1,b:0,o:0,lo:0};return;}
+        const lit=ch.some(n=>R[n].d===d),isCoreD=V.core&&R[V.core].d===d,hh=Hv===id,op=isOpen(d);
+        T[id]={x:hb.x,y:hb.y,r:isCoreD?6:(op?5.4:5),b:lit?.95:(op?.9:(hh?.85:.62)),ring:op&&!lit?.4:0,ls:op?23:21,lb:lit||hh||op?1:.78,lx:f.side[d]*17,ldy:7,anc:f.side[d]<0?"end":"start",act:1,fw:op?"600":"400"};});
+      f.lst.forEach(r=>{const id=`N${p}:${r.n}`,nd=f.nodes[r.n],hb=T[`H${p}:${r.d}`];
+        if(sel!==p||!isOpen(r.d)){T[id]={x:hb.x,y:hb.y,r:1,b:.2,o:0,lo:0};return;}
+        const hh=Hv===id,isCore=V.core===r.n,isComp=V.comp.includes(r.n);
+        let t={x:nd.x,y:nd.y,r:hh?6:4.8,b:hh?.85:.45,ls:17,lb:hh?1:.62,ldy:26,fw:"400",act:1};
+        if(isComp)Object.assign(t,{r:6.6,b:.9,lb:1,ldy:28,ring:.35,fw:"600"});
+        if(isCore)Object.assign(t,{r:9,b:1,ring:1,spark:1,lb:1,ldy:34,ls:19,fw:"700"});
+        if(V.core&&PROV[sel].k==="자연"&&!isCore&&!hh)t.b=.25;
+        T[id]=t;});});
+    CIV.forEach((c,k)=>{const id="C"+k,pt=civPos(k,sel??0),hh=Hv===id,on=V.civ===k;
+      if(sel===null||!V.core){T[id]={x:pt.x,y:pt.y+40,r:3,b:.2,o:0,lo:0,eo:0};return;}
+      const t={x:pt.x,y:pt.y,r:hh?6:4.8,b:hh?.85:.58,ls:22,lb:hh?1:.62,ldy:36,eo:hh?1:.8,edy:57,fw:"400",act:1};
+      if(on)Object.assign(t,{r:9,b:1,ring:1,spark:1,lb:1,eo:1,fw:"700"});
       T[id]=t;});
+    const fs=focus&&T[focus];if(focus&&!(fs&&(fs.o??1)>.5))focus=null;
+    cam.tgt=camFor(T,sel);if(!cam.cur)cam.cur=Object.assign({},cam.tgt);
+    if(sel!==null){const ay=toScr(0,0,cam.tgt).y;PROV.forEach((_,p)=>{const t=T["P"+p];if(t.scr){t.y=Math.max(TOP+70,Math.min(H-BOT-40,ay));if(focus)t.o=0;}});}
     for(const id in T)STARS[id].tgt=Object.assign({},DEF,T[id]);
-    for(const id in LINES){const Ln=LINES[id];let t={o:0,w:.8,b:.2};Ln.dash=false;
+    for(const id in LINES){const Ln=LINES[id];let t={o:0,w:.8,b:.2};
       if(id[0]==="A"||id[0]==="B"){const p=+id.slice(1,id.indexOf(":")),key=id.slice(id.indexOf(":")+1);
-        if(sel===null||sel!==p)t={o:0,w:.7,b:.2};
-        else if(sel===p){
-          if(id[0]==="A"){const isCore=V.core&&R[V.core].d===key,lit=ch.some(n=>R[n].d===key);t=isCore?{o:1,w:1.7,b:1}:lit?{o:.85,w:1.1,b:.7}:{o:.4,w:.8,b:.18};}
-          else if(!isOpen(R[key].d))t={o:0,w:.7,b:.14};
-          else{const hh=H===`N${p}:${key}`;t=V.core===key?{o:1,w:1.9,b:1}:V.comp.includes(key)?{o:.85,w:1.15,b:.72}:hh?{o:.7,w:.9,b:.5}:{o:.32,w:.7,b:.14};
-            Ln.dash=ch.includes(key)&&R[key].perk&&veiled(key);}}}
-      else if(id[0]==="T")t={o:(sel!==null&&V.core)?.45:0,w:.8,b:.2};
-      else if(id==="R1")t={o:(V.core&&V.civ!==null&&sel!==null)?1:0,w:1.6,b:1};
-      else if(id==="R2")t={o:V.civ!==null?.9:0,w:1.4,b:1};
+        if(sel===p){
+          if(id[0]==="A"){const isCore=V.core&&R[V.core].d===key,lit=ch.some(n=>R[n].d===key);t=isCore?{o:1,w:1.8,b:1}:lit?{o:.85,w:1.2,b:.7}:{o:.45,w:.9,b:.22};}
+          else if(isOpen(R[key].d)){const hh=Hv===`N${p}:${key}`;t=V.core===key?{o:1,w:2,b:1}:V.comp.includes(key)?{o:.85,w:1.2,b:.72}:hh?{o:.75,w:1,b:.5}:{o:.38,w:.8,b:.16};}}}
+      else if(id[0]==="T")t={o:(sel!==null&&V.core)?.45:0,w:.9,b:.22};
+      else if(id==="R1")t={o:(V.core&&V.civ!==null&&sel!==null)?1:0,w:1.7,b:1};
+      else if(id==="R2")t={o:V.civ!==null&&!focus?.9:0,w:1.5,b:1};
       Ln.tgt=t;}
     if(V.core&&sel!==null)LINES.R1.a="N"+sel+":"+V.core;
-    if(V.civ!==null){LINES.R1.b="C"+V.civ;LINES.R2.a={ref:"C"+V.civ,dy:66};}
-    const fs=focus&&STARS[focus]&&STARS[focus].tgt;if(focus&&!(fs&&fs.o>.5))focus=null;
-    cam.tgt=sel===null?{fx:FS.x,fy:FS.y,z:ZO}:!focus?{fx:FS.x,fy:FS.y,z:1}
-      :focus[0]==="H"?{fx:fs.x,fy:fs.y+60,z:1.3}:focus[0]==="N"?{fx:fs.x,fy:fs.y,z:1.45}:{fx:fs.x,fy:fs.y,z:1.3};
-    if(!cam.cur)cam.cur=Object.assign({},cam.tgt);}
+    if(V.civ!==null){LINES.R1.b="C"+V.civ;LINES.R2.a={ref:"C"+V.civ,dy:70};}}
   /* 움직임 */
-  let running=false,oracleY=V.prov===null?492:616;const aura={o:V.prov===null?0:1,w:V.prov===null?200:FAN[V.prov].W+60};
+  let running=false;const aura={o:0,w:400};
   function frame(){
     if(!box.isConnected){running=false;return;}
-    let moving=false;const k=calm?1:.13;
-    for(const id in STARS){const s=STARS[id];
-      if(!s.cur){s.cur=Object.assign({},s.tgt);moving=true;}
+    let moving=false;const k=calm?1:.12,kc=calm?1:.075;
+    const c=cam.cur;
+    for(const key of ["fx","fy","z","sx","sy"]){const d=cam.tgt[key]-c[key];if(Math.abs(d)>(key==="z"?.0004:.05)){c[key]+=d*kc;moving=true;}else c[key]=cam.tgt[key];}
+    camG.setAttribute("transform",`translate(${c.sx.toFixed(2)} ${c.sy.toFixed(2)}) scale(${c.z.toFixed(4)}) translate(${(-c.fx).toFixed(2)} ${(-c.fy).toFixed(2)})`);
+    const sk=Math.pow(c.z,.3)/c.z;
+    for(const id in STARS){const s=STARS[id],sm=!!s.tgt.scr;
+      if(!s.cur){s.cur=Object.assign({},s.tgt);s.sm=sm;moving=true;}
+      if(s.sm!==sm){const p=sm?toScr(s.cur.x,s.cur.y,c):toWorld(s.cur.x,s.cur.y,c);s.cur.x=p.x;s.cur.y=p.y;s.sm=sm;}
       for(const key of KEYS){const d=s.tgt[key]-s.cur[key];if(Math.abs(d)>.002){s.cur[key]+=d*k;moving=true;}else s.cur[key]=s.tgt[key];}
       if(s.anc!==(s.tgt.anc||"middle")){s.anc=s.tgt.anc||"middle";s.lab.setAttribute("text-anchor",s.anc);}
       if(s.fw!==(s.tgt.fw||"")){s.fw=s.tgt.fw||"";s.lab.style.fontWeight=s.fw;}
-      drawStar(s);}
+      const w=sm?toWorld(s.cur.x,s.cur.y,c):s.cur;s.wx=w.x;s.wy=w.y;
+      drawStar(s,sk);}
     for(const id in LINES){const Ln=LINES[id];
       for(const key of ["o","w","b"]){const d=Ln.tgt[key]-Ln.cur[key];if(Math.abs(d)>.002){Ln.cur[key]+=d*k;moving=true;}else Ln.cur[key]=Ln.tgt[key];}
       drawLine(Ln);}
-    {const kc=calm?1:.085;for(const key of ["fx","fy","z"]){const d=cam.tgt[key]-cam.cur[key];if(Math.abs(d)>(key==="z"?.0005:.05)){cam.cur[key]+=d*kc;moving=true;}else cam.cur[key]=cam.tgt[key];}
-      const c=cam.cur;camG.setAttribute("transform",`translate(${FS.x} ${FS.y}) scale(${c.z.toFixed(4)}) translate(${(-c.fx).toFixed(2)} ${(-c.fy).toFixed(2)})`);}
-    const sel=V.prov,ao=sel===null?0:1,W=sel===null?200:FAN[sel].W+60;
-    aura.o+=(ao-aura.o)*k;aura.w+=(W-aura.w)*k;if(Math.abs(ao-aura.o)>.002||Math.abs(W-aura.w)>.5)moving=true;
-    auraC.setAttribute("opacity",aura.o);coneP.setAttribute("opacity",aura.o);coneP.setAttribute("d",`M700 140L${700+aura.w/2} 560L${700-aura.w/2} 560Z`);
-    const oy=sel===null?492:focus?664:616;oracleY+=(oy-oracleY)*k;if(Math.abs(oy-oracleY)>.3)moving=true;oracle.setAttribute("y",oracleY);
+    const sel=V.prov,ao=sel===null?0:1,AW=sel===null?400:FAN[sel].W;
+    aura.o+=(ao-aura.o)*k;aura.w+=(AW-aura.w)*k;if(Math.abs(ao-aura.o)>.002||Math.abs(AW-aura.w)>.5)moving=true;
+    const cb=(sel===null?600:FAN[sel].bot)+80;
+    auraC.setAttribute("opacity",aura.o);coneP.setAttribute("opacity",aura.o);coneP.setAttribute("d",`M0 0L${aura.w/2} ${cb}L${-aura.w/2} ${cb}Z`);
+    drawCaps(c);
     if(moving)requestAnimationFrame(frame);else running=false;}
-  function drawStar(s){const c=s.cur;
-    s.g.setAttribute("transform",`translate(${c.x.toFixed(2)},${c.y.toFixed(2)})`);
-    const live=c.o>.15&&!!(s.tgt.act||s.tgt.hov);
+  function drawCaps(c){const sel=V.prov,zm=sel!==null&&!!focus;
+    CAP.c1.setAttribute("x",W/2);CAP.c1.setAttribute("y",36);CAP.c1.setAttribute("opacity",sel===null?1:0);
+    if(sel!==null){const f=FAN[sel],hy=Math.min(...Object.values(f.hubs).map(h=>h.y)),y2=toScr(0,hy,c).y-52;
+      CAP.c2.setAttribute("x",24);CAP.c2.setAttribute("y",Math.max(TOP,y2).toFixed(1));
+      const y3=toScr(0,civPos(0,sel).y-26,c).y-34;CAP.c3.setAttribute("x",W/2);CAP.c3.setAttribute("y",y3.toFixed(1));}
+    CAP.c2.setAttribute("opacity",sel===null||zm?0:1);CAP.c3.setAttribute("opacity",sel!==null&&V.core&&!zm?1:0);}
+  function drawStar(s,sk){const c=s.cur;
+    s.g.setAttribute("transform",`translate(${s.wx.toFixed(2)},${s.wy.toFixed(2)}) scale(${sk.toFixed(4)})`);
+    const live=c.o>.15&&!!s.tgt.act;
     s.g.style.opacity=c.o;s.g.style.pointerEvents=live?"auto":"none";
-    const tab=live&&!!s.tgt.act;if(s.tab!==tab){s.tab=tab;if(tab)s.g.setAttribute("tabindex","0");else s.g.removeAttribute("tabindex");}
+    if(s.tab!==live){s.tab=live;if(live)s.g.setAttribute("tabindex","0");else s.g.removeAttribute("tabindex");}
     s.core.setAttribute("r",Math.max(.1,c.r));s.core.setAttribute("fill",gray(90+c.b*152));
-    s.halo.setAttribute("r",c.r*(2.2+c.b*3.6));s.halo.setAttribute("opacity",(c.b*c.b*.6*(1-.7*c.veil)).toFixed(3));
+    s.halo.setAttribute("r",c.r*(2.2+c.b*3.6));s.halo.setAttribute("opacity",(c.b*c.b*.6).toFixed(3));
     s.ring.setAttribute("r",c.r*2.1);s.ring.setAttribute("opacity",c.ring*.55);
-    s.veil.setAttribute("r",c.r*2.5+2);s.veil.setAttribute("opacity",(c.veil*.85).toFixed(3));
     s.spark.setAttribute("d",sparkD(c.r*2.9*c.spark+.01));s.spark.setAttribute("opacity",c.spark*.9);
-    s.hit.setAttribute("r",Math.max(15,c.r+11));
+    s.hit.setAttribute("r",Math.max(16,c.r+12));
     s.lab.setAttribute("x",c.lx);s.lab.setAttribute("y",c.ldy);s.lab.setAttribute("font-size",c.ls);
     s.lab.setAttribute("fill",gray(105+c.lb*137));s.lab.setAttribute("opacity",c.lo);
-    if(s.exEl){s.exEl.setAttribute("y",c.edy);s.exEl.setAttribute("opacity",c.eo);}
-    if(s.tog){const T=s.tog,on=c.tg>.5;
-      T.g.setAttribute("transform",`translate(${c.x.toFixed(2)},${(c.y+c.tgy).toFixed(2)})`);T.g.style.opacity=(c.tg*c.o).toFixed(3);T.g.style.pointerEvents=on?"auto":"none";
-      if(T.on!==on){T.on=on;Object.values(T.b).forEach(b=>on?b.setAttribute("tabindex","0"):b.removeAttribute("tabindex"));T.g.setAttribute("aria-hidden",String(!on));}}}
-  function pos(ref){if(!ref)return null;if(ref.ref){const c=STARS[ref.ref].cur;return c?{x:c.x,y:c.y+ref.dy,o:c.o}:null;}if(typeof ref==="object")return ref;const s=STARS[ref];return s&&s.cur?s.cur:null;}
+    if(s.exEl){s.exEl.setAttribute("y",c.edy);s.exEl.setAttribute("opacity",c.eo);}}
+  function pos(ref){if(!ref)return null;
+    if(ref.scr==="bottom"){const w=toWorld(W/2,H+20,cam.cur);return{x:w.x,y:w.y,o:1};}
+    if(ref.ref){const s=STARS[ref.ref];return s.cur?{x:s.wx,y:s.wy+ref.dy*Math.pow(cam.cur.z,.3)/cam.cur.z,o:s.cur.o}:null;}
+    const s=STARS[ref];return s&&s.cur?{x:s.wx,y:s.wy,o:s.cur.o}:null;}
   function drawLine(Ln){const a=pos(Ln.a),b=pos(Ln.b),c=Ln.cur;
     if(!a||!b||c.o<.01){Ln.glow.setAttribute("d","");Ln.core.setAttribute("d","");return;}
-    let d;if(Ln.curve){const m=Math.min(110,Math.abs(b.y-a.y)*.55);d=`M${a.x} ${a.y}C${a.x} ${a.y+m} ${b.x} ${b.y-m} ${b.x} ${b.y}`;}else d=`M${a.x} ${a.y}L${b.x} ${b.y}`;
+    let d;if(Ln.curve){const m=Math.min(260,Math.abs(b.y-a.y)*.55);d=`M${a.x} ${a.y}C${a.x} ${a.y+m} ${b.x} ${b.y-m} ${b.x} ${b.y}`;}else d=`M${a.x} ${a.y}L${b.x} ${b.y}`;
     const op=c.o*Math.min(a.o??1,b.o??1);
     Ln.core.setAttribute("d",d);Ln.core.setAttribute("stroke",gray(80+c.b*162));Ln.core.setAttribute("stroke-width",c.w);Ln.core.setAttribute("opacity",op);
-    if(Ln.dash)Ln.core.setAttribute("stroke-dasharray","3 4");else Ln.core.removeAttribute("stroke-dasharray");
-    Ln.glow.setAttribute("d",d);Ln.glow.setAttribute("stroke-width",c.w*6);Ln.glow.setAttribute("opacity",op*c.b*c.b*(Ln.dash?.04:.13));}
-  /* 안내 한 줄 */
+    Ln.glow.setAttribute("d",d);Ln.glow.setAttribute("stroke-width",c.w*6);Ln.glow.setAttribute("opacity",op*c.b*c.b*.13);}
+  /* 안내 한 줄(화면 맨 아래) */
   function setOracle(parts){oracle.textContent="";parts.forEach(([c,t])=>{const s=mk("tspan",{class:c},oracle);s.textContent=t;});}
-  function oracleText(){const H=hover,sel=V.prov;
-    if(H){
-      if(H[0]==="P"){const p=PROV[+H.slice(1)];return [["on",p.k+"  "],["of",p.ex.join(" · ")],["tip",sel===+H.slice(1)?"   다시 누르면 섭리 고르기로 돌아간다":"   누르면 이 섭리의 별자리가 펼쳐진다"]];}
-      if(H[0]==="H"){const d=H.split(":")[1];const tip=focus===H?(V.ch.some(n=>R[n].d===d)?"   다시 누르면 물러난다":"   다시 누르면 접고 물러난다"):(isOpen(d)?"   누르면 다가간다":"   누르면 다가가며 펼쳐진다");
+  function oracleText(){const Hv=hover,sel=V.prov;
+    if(Hv){
+      if(Hv[0]==="P"){const p=PROV[+Hv.slice(1)];return [["on",p.k+"  "],["of",p.ex.join(" · ")],["tip",sel===+Hv.slice(1)?"   다시 누르면 섭리 고르기로 돌아간다":"   누르면 이 섭리로 다가간다"]];}
+      if(Hv[0]==="H"){const d=Hv.split(":")[1];const tip=focus===Hv?(V.ch.some(n=>R[n].d===d)?"   다시 누르면 물러난다":"   다시 누르면 접고 물러난다"):(isOpen(d)?"   누르면 다가간다":"   누르면 다가가며 펼쳐진다");
         return [["on",d+"  "],["of",DOMEX[d]||""],["tip",tip]];}
-      if(H[0]==="N"){const n=H.split(":")[1],r=R[n];let tip;
+      if(Hv[0]==="N"){const n=Hv.split(":")[1],r=R[n];let tip;
         if(V.core===n)tip="   핵심 · 다시 누르면 뺀다";else if(V.comp.includes(n))tip="   함께 있음 · 다시 누르면 뺀다";
-        else if(sel===0)tip="   누르면 이것으로 고른다";else tip=V.core?"   누르면 함께 있는 것으로 더한다":"   누르면 핵심으로 고른다";
+        else if(PROV[sel].k==="자연")tip="   누르면 이것으로 고른다";else tip=V.core?"   누르면 함께 있는 것으로 더한다":"   누르면 핵심으로 고른다";
         return [["on",n+"  "],["of",r.s],["tip",tip]];}
-      if(H[0]==="C"){const c=CIV[+H.slice(1)];return [["on",c.k+"  "],["of",c.s]];}
-      if(H[0]==="K"){const [,n,v]=H.split(":");return [["on",n+"  "],["of",tperkLine(i,n,v)],["tip",tperk(i,V.st,n)===v?"   지금 이것":"   누르면 바꾼다"]];}}
-    const pk=V.ch.some(n=>R[n].perk);
+      if(Hv[0]==="C"){const c=CIV[+Hv.slice(1)];return [["on",c.k+"  "],["of",c.s]];}}
     if(focus&&focus[0]==="N"){const n=focus.split(":")[1];return [["on",n+"  "],["of",R[n].s],["tip","   빈 하늘을 누르면 물러난다"]];}
-    if(sel===null)return [["of","섭리 하나를 고르세요. 고른 섭리에서 이 세계의 별자리가 펼쳐집니다."]];
-    if(!V.core){if(sel===0)return [["of","자연의 세계는 둘 중 "],["on","하나"],["of","를 고릅니다."]];
+    if(sel===null)return [["of","섭리 하나를 고르세요. 고른 섭리로 다가가 이 세계의 별자리가 펼쳐집니다."]];
+    const nat=PROV[sel].k==="자연";
+    if(!V.core){if(nat)return [["of","자연의 세계는 둘 중 "],["on","하나"],["of","를 고릅니다."]];
       if(!openD.size)return [["of","실재의 "],["on","묶음"],["of"," 하나를 누르세요. 그 안의 실재가 펼쳐집니다."]];
       return [["of","이 세계의 "],["on","핵심"],["of"," 하나를 고르세요. 고르면 문명이 나타납니다."]];}
-    if(V.civ===null){if(sel===0)return [["of","이제 아래 "],["on","문명"],["of","을 고르세요."]];
-      return pk?[["on","함께 있는 것"],["of","을 더 고를 수 있어요. 별 곁에서 "],["on","드러나 있는지 숨어 있는지"],["of","도 정하고, 아래 "],["on","문명"],["of","을 고르세요."]]
-        :[["of","다른 묶음을 열어 "],["on","함께 있는 것"],["of","을 더 고르거나, 아래 "],["on","문명"],["of","을 고르세요."]];}
-    return pk?[["of","길이 이어졌습니다. 별 곁의 단추로 "],["on","드러남과 숨음"],["of","을 바꿀 수 있어요."]]:[["of","길이 이어졌습니다. 핵심을 바꾸려면 지금의 핵심을 다시 누르세요."]];}
+    if(V.civ===null){if(nat)return [["of","이제 아래 "],["on","문명"],["of","을 고르세요."]];
+      return [["of","다른 묶음을 열어 "],["on","함께 있는 것"],["of","을 더 고르거나, 아래 "],["on","문명"],["of","을 고르세요."]];}
+    return [["of","길이 이어졌습니다. 핵심을 바꾸려면 지금의 핵심을 다시 누르세요."]];}
   /* 누르기: S[i.id]를 고치고 저장한 뒤, 별과 아래 결과, 인물 초안만 고친다 */
   function put(f,l,e,p){const keep=Object.fromEntries(Object.entries(p||{}).filter(([n])=>l.includes(n)));
     S[i.id]={f,l,g:l[0]&&R[l[0]]?[R[l[0]].d]:[],e,p:keep};commit();}
   function commit(){save();const pv=V.prov;V=view();if(V.prov!==pv)syncOpen();else V.ch.forEach(n=>openD.add(R[n].d));upd(true);refreshSide();}
-  function onClick(id){const st=V.st;
-    clearTimeout(tmr);
+  function onClick(id){const st=V.st;clearTimeout(tmr);
     if(id[0]==="H"){const p=+id.slice(1,id.indexOf(":")),d=id.slice(id.indexOf(":")+1);if(p!==V.prov)return;
       if(focus===id){if(!V.ch.some(n=>R[n].d===d))openD.delete(d);focus=null;}else{openD.add(d);focus=id;}upd(true);return;}
-    if(id[0]==="P"){const p=+id.slice(1),k=PROV[p].k;
-      hover=null;focus=null;
+    if(id[0]==="P"){const p=+id.slice(1),k=PROV[p].k;hover=null;focus=null;
       if(V.prov===p)put(null,[],st.e,{});
       else{const ok=n=>shown(R[n],p);let l=V.ch.filter(ok);if(k==="자연")l=V.core&&ok(V.core)?[V.core]:[];put(k,l,st.e,st.p);}
       return;}
     if(id[0]==="N"){if(V.prov===null)return;const n=id.split(":")[1],wasCore=V.core;let l;
-      if(V.prov===0)l=V.core===n?[]:[n];
+      if(PROV[V.prov].k==="자연")l=V.core===n?[]:[n];
       else if(V.core===n)l=V.comp.slice();
       else if(V.comp.includes(n))l=V.ch.filter(x=>x!==n);
       else l=[...V.ch,n];
       focus=id;put(st.f,l,st.e,st.p);
       /* 핵심을 처음 고르면 그 별에 잠깐 머문 뒤 물러나며 아래 문명이 보인다 */
-      if(!wasCore&&V.core===n&&V.civ===null)later(()=>{if(focus===id){focus=null;upd(false);}},1100);
+      if(!wasCore&&V.core===n&&V.civ===null)later(()=>{if(focus===id){focus=null;upd(false);}},1200);
       return;}
     if(id[0]==="C"){const k=+id.slice(1),on=V.civ!==k;focus=on?id:null;put(st.f,V.ch,on?CIV[k].k:null,st.p);
       /* 길이 끝나면 물러나며 고른 길 전체가 한눈에 보인다 */
-      if(on&&V.core)later(()=>{if(focus===id){focus=null;upd(false);}},1300);}}
-  band.addEventListener("click",e=>{if(e.target.closest(".st,.tg"))return;if(focus){clearTimeout(tmr);focus=null;upd(false);}});
+      if(on&&V.core)later(()=>{if(focus===id){focus=null;upd(false);}},1400);}}
+  band.addEventListener("click",e=>{if(e.target.closest(".st"))return;if(focus){clearTimeout(tmr);focus=null;upd(false);}});
   box.addEventListener("keydown",e=>{if(e.key==="Escape"&&focus){clearTimeout(tmr);focus=null;upd(false);}});
-  function setPerk(n,v){const st=V.st;put(st.f,V.ch,st.e,{...st.p,[n]:v});}
   clr.onclick=()=>{delete S[i.id];hover=null;focus=null;clearTimeout(tmr);commit();};
   /* 아래 결과: 바뀐 칸만 바꾼다 */
   const setHTML=(sel,h)=>{const e=q(sel);if(e.__h!==h){e.__h=h;e.innerHTML=h;}};
   function renderRes(){
-    const done=V.prov!==null&&V.core&&V.civ!==null,perks=V.ch.filter(n=>R[n].perk);
+    const done=V.prov!==null&&V.core&&V.civ!==null;
     res.classList.toggle("live",V.civ!==null);
     const step=(k,v,ok)=>`<div class="rstep${ok?"":" no"}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
     setHTML(".wroute",step(esc((i.layers[0]||[])[1]||"섭리"),V.prov!==null?esc(PROV[V.prov].k):"아직",V.prov!==null)
       +step("실재",V.core?esc(V.core)+(V.comp.length?`<small>함께 ${esc(V.comp.join(", "))}</small>`:""):"아직",!!V.core)
-      +step("문명",V.civ!==null?esc(CIV[V.civ].k):"아직",V.civ!==null)
-      );
+      +step("문명",V.civ!==null?esc(CIV[V.civ].k):"아직",V.civ!==null));
     if(done)setHTML(".wline",`<p class="wone">${esc(tconcept(i,V.st))}</p>`);
     else{const miss=[V.prov===null&&"섭리",!V.core&&"실재의 핵심",V.civ===null&&"문명"].filter(Boolean);
       setHTML(".wline",`<p class="wone wait">${esc(eul(joinKo(miss)))} 고르면 세계가 드러납니다</p>`);}
     const I=treeRows(i),D=treeLines(i,"D");
     setHTML(".wlist",done?`<p class="wsec">사실 · <span>IDENTITY_AND_FACTS</span></p><ol>${I.map(([t,c])=>`<li class="${c}">${esc(t)}</li>`).join("")}</ol>${D.length?`<p class="wsec">말 · <span>DIALOGUE_STYLE</span></p><ol>${D.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`:""}`
       :`<p class="wempty">길이 끝나면 인물에게 줄 문장이 여기에 모입니다.</p>`);
-    clr.hidden=!(V.st.f||V.st.e||V.st.l.length);
-    Object.values(STARS).forEach(s=>{if(!s.tog)return;const cur=tperk(i,V.st,s.tog.n);Object.entries(s.tog.b).forEach(([v,b])=>b.setAttribute("aria-pressed",String(cur===v)));});}
+    clr.hidden=!(V.st.f||V.st.e||V.st.l.length);}
   function upd(full){
     targets();setOracle(oracleText());
-    const zm=V.prov!==null&&!!focus;
-    q(".cap.c1").setAttribute("opacity",zm?0:1);q(".cap.c2").setAttribute("opacity",V.prov===null||zm?0:1);q(".cap.c3").setAttribute("opacity",zm?0:(V.prov===null?.45:1));
-    PROV.forEach((_,p)=>{const e=STARS["P"+p].exEl;if(e)e.style.fontSize=(V.prov===null?13/ZO:13)+"px";});
     if(full)renderRes();
     if(!running){running=true;requestAnimationFrame(frame);}}
-  /* 별 먼지 */
+  /* 뒤 하늘: 회색 안개와 별 먼지. 카메라를 따라 조금씩 움직인다(멀수록 덜: 안개 0.3, 먼지 0.12) */
   const cx=cv.getContext("2d");let dots=[];
-  function sizeDust(){const w=band.clientWidth,h=band.clientHeight;if(!w||!h||(cv.width===w&&cv.height===h))return;
-    cv.width=w;cv.height=h;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-    dots=[];for(let k=0;k<Math.round(w*h/2600);k++)dots.push({x:rnd()*w,y:rnd()*h,r:rnd()<.93?rnd()*.8+.2:rnd()*1.1+.8,a:rnd()*.4+.08,ph:rnd()*6.28,sp:rnd()*.8+.2});
-    if(calm)dust(0,true);}
-  /* 뒤 하늘도 카메라를 따라 조금씩 움직인다(멀수록 덜): 회색 안개는 0.3, 별 먼지는 0.14 */
   const NEB=[[.28,.3,.34,.05],[.74,.22,.3,.04],[.55,.68,.46,.035],[.1,.78,.3,.03],[.92,.62,.28,.035],[.42,.05,.25,.03]];
+  function sizeDust(){const changed=sizeSky();const w=band.clientWidth,h=band.clientHeight;
+    if(changed&&cam.cur)upd(false);
+    if(!w||!h||(cv.width===w&&cv.height===h))return;
+    cv.width=w;cv.height=h;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    dots=[];for(let k=0;k<Math.round(w*h/2400);k++)dots.push({x:rnd()*w,y:rnd()*h,r:rnd()<.93?rnd()*.8+.2:rnd()*1.1+.8,a:rnd()*.4+.08,ph:rnd()*6.28,sp:rnd()*.8+.2});
+    if(calm)dust(0,true);}
   function dust(t,once){if(!box.isConnected)return;const w=cv.width,h=cv.height;cx.clearRect(0,0,w,h);
-    const c=cam.cur||cam.tgt,sc=w/1400,dx=-(c.fx-FS.x)*sc*c.z,dy=-(c.fy-FS.y)*sc*c.z,zs=1+(c.z-1)*.25,wrap=(v,m)=>((v%m)+m)%m;
-    const ay=140*Math.min(w,1400)/1400+dy*.3,g=cx.createRadialGradient(w/2+dx*.3,ay,0,w/2+dx*.3,ay,Math.max(w,h)*.7);g.addColorStop(0,"rgba(255,255,255,0.035)");g.addColorStop(1,"rgba(255,255,255,0)");cx.fillStyle=g;cx.fillRect(0,0,w,h);
-    for(const [bx,by,br,ba] of NEB){const x=(bx*w-w/2)*zs+w/2+dx*.3,y=(by*h-h/2)*zs+h/2+dy*.3,r=br*w*zs,gg=cx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,`rgba(200,200,200,${ba})`);gg.addColorStop(1,"rgba(200,200,200,0)");cx.fillStyle=gg;cx.fillRect(0,0,w,h);}
-    for(const d of dots){const a=d.a*(.65+.35*Math.sin(t/1000*d.sp+d.ph));cx.fillStyle=`rgba(236,236,236,${a})`;cx.beginPath();cx.arc(wrap((d.x-w/2)*zs+w/2+dx*.14,w),wrap((d.y-h/2)*zs+h/2+dy*.14,h),d.r,0,6.283);cx.fill();}
+    const c=cam.cur||{fx:0,fy:300,z:.5},dx=-c.fx*c.z,dy=-(c.fy-300)*c.z,zs=Math.max(.85,Math.min(1.35,1+(c.z-.6)*.3)),wrap=(v,m)=>((v%m)+m)%m;
+    for(const [bx,by,br,ba] of NEB){const r=br*w*zs,x=wrap((bx*w-w/2)*zs+w/2+dx*.3+r,w+2*r)-r,y=wrap((by*h-h/2)*zs+h/2+dy*.3+r,h+2*r)-r,g=cx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,`rgba(200,200,200,${ba})`);g.addColorStop(1,"rgba(200,200,200,0)");cx.fillStyle=g;cx.fillRect(0,0,w,h);}
+    for(const d of dots){const a=d.a*(.65+.35*Math.sin(t/1000*d.sp+d.ph));cx.fillStyle=`rgba(236,236,236,${a})`;cx.beginPath();cx.arc(wrap((d.x-w/2)*zs+w/2+dx*.12,w),wrap((d.y-h/2)*zs+h/2+dy*.12,h),d.r,0,6.283);cx.fill();}
     if(!once&&!calm)requestAnimationFrame(dust);}
-  try{new ResizeObserver(sizeDust).observe(band);}catch(e){window.addEventListener("resize",sizeDust);}
+  sizeSky();
+  try{new ResizeObserver(sizeDust).observe(band);}catch(e){}window.addEventListener("resize",sizeDust);
   upd(true);sizeDust();if(!calm)requestAnimationFrame(dust);
 }
 const RENDER={ladder:ladderHTML,balance:balanceHTML,pick:pickHTML,story:storyHTML,write:writeHTML,tree:treeHTML};
