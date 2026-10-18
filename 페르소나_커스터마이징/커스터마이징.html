@@ -135,6 +135,35 @@ textarea::placeholder,.fields input::placeholder{color:var(--muted);opacity:.75}
 .more{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
 .tsep{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:6px 0}
 .tsep::before,.tsep::after{content:"";flex:1;height:1px;background:var(--line)}
+.cone{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.apex{font-family:var(--display);font-size:15px;color:var(--muted);text-align:center;margin:0 0 4px;line-height:1.2}
+.apex::before{content:"▲";display:block;font-size:11px;margin-bottom:2px}
+.lay{position:relative;width:var(--w);min-width:min(100%,560px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px 18px;text-align:center;margin-top:14px}
+.lay.off{opacity:.45}
+.lay .lh{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--bg);padding:0 14px;display:flex;gap:10px;align-items:baseline;white-space:nowrap}
+.lay .lh b{font-family:var(--display);font-size:19px;font-weight:600}
+.lay .lh span{font-size:12px;color:var(--muted)}
+.lay .chips{justify-content:center}
+.lay .lclear{position:absolute;top:8px;right:14px;background:none;border:0;padding:0;font-size:11px;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.lay .lclear:hover{color:var(--ink)}
+.lpick{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.lhint{margin:0;font-size:13px;color:var(--muted)}
+.lgroups{display:inline-flex;flex-direction:column;gap:8px;text-align:left}
+.lgroups .pgroup{grid-template-columns:3.5em minmax(0,1fr)}
+.lay .lgroups .chips{justify-content:flex-start}
+.lay .mlabel{text-align:center}
+.lay .more{text-align:center}
+.lay .away{text-align:left;margin-top:14px}
+.lay .perkrow{justify-content:center}
+.link{width:2px;height:22px;background:var(--line);margin-top:0}
+.link.on{background:var(--accent)}
+.cres{width:100%;margin-top:22px;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:20px 24px}
+.cres .cpath{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.cres .concept{font-size:22px}
+.cres .sec{font-size:11px;letter-spacing:.06em;color:var(--muted);margin:16px 0 4px}
+.cres ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.cwait{margin-top:18px}
+@media (max-width:900px){.lay{width:100%!important}}
 </style>
 
 <div class="wrap">
@@ -225,7 +254,7 @@ function writeHTML(i){
   const t=(S[i.id]||"").trim();
   return head(i,`<p class="ruler">${esc(i.question)}</p>`)+`<div class="ladder"><div class="fields">${box}</div>
     <div class="desc"><div class="wout">${writeOut(i,t)}</div></div></div>`;}
-/* 나무 모양(세계): 섭리 > 실재 > 문명 > 세계(퍽과 세계 한 줄). 위층을 바꾸면 아래층은 비운다. */
+/* 나무 모양(세계): 꼬깔콘 섭리 > 실재 > 문명 > 세계(퍽), 끝나면 아래에 세계 한 줄과 초안 문장. 위층을 바꾸면 아래층은 비운다. */
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
 const eun=w=>w+(bat(w)?"은":"는"),eul=w=>w+(bat(w)?"을":"를"),iga=w=>w+(bat(w)?"이":"가");
 const joinKo=a=>a.length<2?(a[0]||""):a.slice(0,-2).map(x=>x+", ").join("")+a[a.length-2]+(bat(a[a.length-2])?"과 ":"와 ")+a[a.length-1];
@@ -247,34 +276,37 @@ function tconcept(i,st){if(!st.l.length)return"";
   if(st.l.includes("다른 역사"))s=s?`역사가 다르게 흐르고 ${s}`:"역사가 다르게 흐른";
   return `${s} ${W}`;}
 function tgroups(i,f){const gs=[];tleaves(i,f).forEach(l=>{let g=gs.find(x=>x[0]===l[1]);if(!g){g=[l[1],[]];gs.push(g);}g[1].push(l);});return gs;}
-/* 나무를 박스(카드) 넷으로 보인다: 섭리 → 실재 → 문명 → 세계. 큰 흐름에서 작은 흐름으로 들어간다. 박스마다 하나만 고른다.
-   섭리를 바꾸면 실재와 퍽을 비운다. 문명은 섭리·실재의 선택지를 바꾸지 않아 그대로 둔다. */
+/* 나무를 꼬깔콘으로 보인다: 가운데 맞춤으로 섭리 → 실재 → 문명 → 세계 층이 아래로 갈수록 넓어진다. 층마다 하나만 고른다(실재는 핵심 하나 + 함께 있는 것).
+   섭리를 바꾸면 실재와 퍽을 비운다. 문명은 그대로 둔다. 루트(섭리, 실재 핵심, 문명)가 끝나면 꼬깔콘 아래에 세계 한 줄과 초안 문장이 나온다. */
 function treeHTML(i){const st=tst(i),leaf=st.l[0]||null;
   const chip=(k,val,on,title)=>`<button type="button" class="chip" data-k="${k}" data-v="${esc(val)}" aria-pressed="${on}"${title?` title="${esc(title)}"`:""}>${esc(val)}</button>`;
-  const hint=t=>`<p class="hint">${t}</p>`;
+  const hint=t=>`<p class="lhint">${t}</p>`;
   const L=nm=>i.layers.find(x=>x[1]===nm)||["",nm,""];
-  const card=(nm,body,desc,clearK,on)=>{const l=L(nm);return `<article class="card tcard${on?"":" off"}"><div class="side"><div class="name">${esc(l[1])}</div><p class="ruler">${esc(l[2])}</p></div><div class="corner">${i.trial?"<span>시험 전</span>":""}${clearK?`<button type="button" class="clear" data-clear="${clearK}">비우기</button>`:""}</div><div class="ladder"><div>${body}</div><div class="tdesc">${desc}</div></div></article>`;};
-  const rung=(t,s2,more)=>`<div class="rung">${esc(t)}</div>${s2?`<p class="ptext">${esc(s2)}</p>`:""}${more||""}`;
-  const sub=t=>`<p class="hint" style="margin-top:6px;font-size:13px">${esc(t)}</p>`;
+  const lay=(nm,w,body,clearK,on)=>{const l=L(nm);return `<section class="lay${on?"":" off"}" style="--w:${w}%"><div class="lh"><b>${esc(l[1])}</b><span>${esc(l[2])}</span></div>${clearK?`<button type="button" class="lclear" data-clear="${clearK}">비우기</button>`:""}${body}</section>`;};
+  const link=on=>`<div class="link${on?" on":""}"></div>`;
+  const pick=t=>t?`<p class="lpick">${esc(t)}</p>`:"";
   const E=i.eras.find(x=>x[0]===st.e),F=i.feels.find(x=>x[0]===st.f),LF=i.leaves.find(x=>x[0]===leaf);
-  let out=card("섭리",`<div class="chips">${i.feels.map(f=>chip("f",f[0],st.f===f[0],f[2])).join("")}</div>`,
-    F?rung(F[0],F[1],sub(F[2]+(F[1]?"":" · 이 박스는 초안에 문장을 내지 않고, 아래 실재가 낸다."))):hint("아직 고르지 않았다. 고르면 실재가 열린다."),st.f?"f":"",true);
   const gs=st.f?tgroups(i,st.f):[];
-  const away=`<details class="away" style="margin-top:14px"><summary>목록에 없는 것은 어디로 가나</summary><ul>${i.away.map(a=>`<li>${esc(a[0])} → ${esc(a[1])}</li>`).join("")}</ul></details>`;
-  const grp=(k,on)=>`<div class="pgroups">${gs.map(([g,xs])=>{const ys=xs.filter(l=>k==="l"||l[0]!==leaf);return ys.length?`<div class="pgroup"><span class="glabel" title="${esc((i.groups.find(y=>y[0]===g)||[])[1]||"")}">${esc(g)}</span><div class="chips">${ys.map(l=>chip(k,l[0],on(l[0]))).join("")}</div></div>`:"";}).join("")}</div>`;
+  const grp=(k,on)=>`<div class="lgroups">${gs.map(([g,xs])=>{const ys=xs.filter(l=>k==="l"||l[0]!==leaf);return ys.length?`<div class="pgroup"><span class="glabel" title="${esc((i.groups.find(y=>y[0]===g)||[])[1]||"")}">${esc(g)}</span><div class="chips">${ys.map(l=>chip(k,l[0],on(l[0]))).join("")}</div></div>`:"";}).join("")}</div>`;
   const extras=st.l.slice(1),XS=extras.map(n=>i.leaves.find(x=>x[0]===n)).filter(Boolean);
+  const away=`<details class="away"><summary>목록에 없는 것은 어디로 가나</summary><ul>${i.away.map(a=>`<li>${esc(a[0])} → ${esc(a[1])}</li>`).join("")}</ul></details>`;
+  let out=`<div class="cone"><div class="apex">세계</div>`;
+  out+=lay("섭리",50,`<div class="chips">${i.feels.map(f=>chip("f",f[0],st.f===f[0],f[2])).join("")}</div>${F?pick(F[2]):""}`,st.f?"f":"",true);
+  out+=link(!!st.f);
   const more=leaf&&st.f!=="자연"?`<div class="more"><p class="mlabel">함께 있는 것 <span>· 더 있으면 고른다. 여러 개.</span></p>${grp("x",n=>extras.includes(n))}</div>`:"";
-  out+=card("실재",(st.f?`<p class="mlabel">핵심 <span>· 이 세계의 중심이 되는 것 하나</span></p>${grp("l",n=>leaf===n)}${more}${away}`:hint("섭리를 고르면 열린다.")),
-    LF?rung(LF[0],LF[4],sub("핵심 · "+LF[1])+XS.map(x=>`<p class="ptext" style="margin-top:10px"><b>${esc(x[0])}</b> · ${esc(x[4])}</p>`).join("")):hint(st.f?"아직 고르지 않았다.":""),leaf?"l":"",!!st.f);
-  out+=card("문명",`<div class="chips">${i.eras.map(e=>chip("e",e[0],st.e===e[0],e[2])).join("")}</div>`,
-    E?rung(E[0],E[1],E[2]?sub(E[2]):""):hint("아직 고르지 않았다."),st.e?"e":"",true);
+  out+=lay("실재",68,st.f?`<p class="mlabel">핵심 <span>· 이 세계의 중심이 되는 것 하나</span></p>${grp("l",n=>leaf===n)}${LF?pick(LF[4]):""}${more}${away}`:hint("섭리를 고르면 열린다."),leaf?"l":"",!!st.f);
+  out+=link(!!leaf);
+  out+=lay("문명",84,`<div class="chips">${i.eras.map(e=>chip("e",e[0],st.e===e[0],e[2])).join("")}</div>${E?pick(E[2]):""}`,st.e?"e":"",true);
+  out+=link(!!(leaf&&st.e));
   const PK=[LF,...XS].filter(x=>x&&x[3]);
   const perk=PK.map(x=>{const n=x[0],v=tperk(i,st,n);return `<div class="perkrow"><span class="pn">이 세계 사람들은 ${esc(eul(n))}</span><button type="button" class="mini" data-k="p" data-n="${esc(n)}" data-v="안다" aria-pressed="${v==="안다"}">안다</button><button type="button" class="mini" data-k="p" data-n="${esc(n)}" data-v="모른다" aria-pressed="${v==="모른다"}">모른다</button></div>`;}).join("");
-  const ps=PK.map(x=>i.perks[tperk(i,st,x[0])].replace("○○은",eun(x[0])).replace("○○을",eul(x[0]))).join(" ");
-  const cc=tconcept(i,st);
-  out+=card("세계",leaf?`${perk}<p class="concept" style="margin-top:${perk?"12px":"0"}">${esc(cc)}</p>`:hint("실재를 고르면 만들어진다. 문명도 고르면 함께 들어간다."),
-    leaf?`${ps?rung("누가 아나",ps):""}<p class="hint" style="font-size:13px;margin-top:8px">세계 한 줄은 임시로 고른 것을 이어 붙인 문장이다. 만드는 방식은 아직 정하는 중이고, 인물 초안에는 넣지 않는다.</p>`:"","",!!leaf);
-  return out;}
+  out+=lay("세계",100,leaf?(perk||hint("숨기거나 드러낼 것이 따로 없다.")):hint("실재를 고르면 열린다."),"",!!leaf);
+  const done=!!(st.f&&leaf&&st.e),I=treeLines(i,"I"),D=treeLines(i,"D");
+  out+=done?`<div class="cres"><p class="cpath">${esc([st.f,[leaf,...extras].join(" + "),st.e].join(" › "))}</p><p class="concept">${esc(tconcept(i,st))}</p>
+    <p class="sec">인물 초안에 들어갈 문장 · IDENTITY_AND_FACTS</p><ul>${I.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${D.length?`<p class="sec">DIALOGUE_STYLE</p><ul>${D.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}
+    <p class="lhint" style="margin-top:10px">세계 한 줄은 임시로 고른 것을 이어 붙인 문장이고, 인물 초안에는 넣지 않는다.</p></div>`
+    :`<p class="lhint cwait">섭리, 실재, 문명을 끝까지 고르면 여기에 세계가 나온다.</p>`;
+  return out+`</div>`;}
 function treeBind(i,el){
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const st=tst(i),k=b.dataset.k,v=b.dataset.v;
     if(k==="e"){S[i.id]={...st,e:st.e===v?null:v};}
