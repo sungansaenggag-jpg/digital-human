@@ -523,11 +523,37 @@ async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!=
   PAN=false;setE(1);trailA.removeAttribute("stroke-dasharray");trailA.removeAttribute("stroke-dashoffset");aTrail2.removeAttribute("stroke-dasharray");
   if(core()){lightP.x=w.x;lightP.y=w.y;trailB.style.transition="opacity .5s ease";trailB.style.opacity="1";}else{lightP.x=topX();lightP.y=H*LIGHT_Y;}
   busy=false;placeLight();band();if(!ST.sel.length)setTimeout(()=>showQ(true),250);}
-async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;busy=true;$("#bb").classList.remove("on");const p=PPOS.find(q=>q.k===ST.prov)||A_IDLE(),from={x:lightP.x,y:lightP.y};STAGE="A";setTitle2("A");drawA();
-  const LA=aTrail2?aTrail2.getTotalLength():0,LB=H*LIGHT_Y;
-  PAN=true;await anim(calm?1:1500,k2=>{const e=1-eio(k2);setE(e);const u=e*(LA+LB);
-    if(aTrail2&&u<=LA){const q=aTrail2.getPointAtLength(u);lightP.x=q.x;lightP.y=q.y-H*e;}else if(aTrail2){const q=trailA.getPointAtLength(Math.min(trailA.getTotalLength(),u-LA));lightP.x=q.x;lightP.y=q.y+H*(1-e);}else{lightP.x=lerp(p.x,from.x,e);lightP.y=lerp(p.y,from.y,e);}placeLight();},id);
-  PAN=false;setE(0);lightP.x=p.x;lightP.y=p.y;busy=false;placeLight();bandA();}
+/* 섭리로 되돌아가기: 처음 상태로 완전히 돌아간다(고른 섭리·별자리 모두 비움).
+   빛은 지나온 길을 거꾸로 거두며 올라간다: 하늘의 별자리 → 꼭대기 섭리 별 → 섭리 화면의 그 별 → 맨 위 처음 빛 자리 */
+async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;busy=true;$("#bb").classList.remove("on");const p=PPOS.find(q=>q.k===ST.prov)||A_IDLE();
+  const gl=$("#gLines");gl.style.transition="opacity .5s ease";gl.style.opacity="0";$("#bw").classList.add("out");
+  const LT=trailA?trailA.getTotalLength():0,LB=H*LIGHT_Y,c=core();
+  /* 0) 하늘에서: 기다리던 자리 → 핵심 별 → 위 빛 자리 (길을 거두며) */
+  if(c&&trailA&&trailB&&LT>LB){const LBb=trailB.getTotalLength();trailB.style.transition="none";trailB.style.opacity="1";trailA.setAttribute("stroke-dasharray",`${LT} ${LT}`);trailB.setAttribute("stroke-dasharray",`${LBb} ${LBb}`);
+    const tot=LBb+(LT-LB);const r0=await anim(clamp(tot*.7,350,700),k=>{const u=(1-eio(k))*tot;
+      if(u>LT-LB){const v=u-(LT-LB),q=trailB.getPointAtLength(v);lightP.x=q.x;lightP.y=q.y;trailB.setAttribute("stroke-dashoffset",(LBb-v).toFixed(1));trailA.setAttribute("stroke-dashoffset",0);}
+      else{trailB.setAttribute("stroke-dashoffset",LBb);const at=LB+u,q=trailA.getPointAtLength(at);lightP.x=q.x;lightP.y=q.y;trailA.setAttribute("stroke-dashoffset",(LT-at).toFixed(1));}placeLight();},id);if(r0==="x")return;}
+  /* 1) 카메라가 섭리 화면으로 올라간다. 빛은 섭리 별까지 거슬러 오르고, 꼭대기에 걸렸던 별은 제자리로 내려온다 */
+  const from={x:lightP.x,y:lightP.y};STAGE="A";setTitle2("A");drawA();const LA=aTrail2?aTrail2.getTotalLength():0;
+  if(trailA&&LT)trailA.setAttribute("stroke-dasharray",`${LT} ${LT}`);if(aTrail2)aTrail2.setAttribute("stroke-dasharray",`${LA} ${LA}`);
+  PAN=true;let r=await anim(calm?1:1350,k2=>{const e=1-eio(k2);setE(e);const u=e*(LA+LB);
+    if(aTrail2&&u<=LA){const q=aTrail2.getPointAtLength(u);lightP.x=q.x;lightP.y=q.y-H*e;aTrail2.setAttribute("stroke-dashoffset",(LA-u).toFixed(1));if(trailA&&LT)trailA.setAttribute("stroke-dashoffset",LT);}
+    else if(aTrail2){const v=u-LA,q=trailA.getPointAtLength(Math.min(LT,v));lightP.x=q.x;lightP.y=q.y+H*(1-e);if(LT)trailA.setAttribute("stroke-dashoffset",(LT-v).toFixed(1));aTrail2.setAttribute("stroke-dashoffset",0);}
+    else{lightP.x=lerp(p.x,from.x,e);lightP.y=lerp(p.y,from.y,e);}placeLight();},id);
+  PAN=false;if(r==="x")return;setE(0);
+  /* 2) 섭리 별에서 맨 위 처음 빛 자리로: 지나온 곡선을 거두며 오르고, '고른 섭리' 표시가 사라진다 */
+  if(aTrail2){aTrail2.remove();aTrail2=null;}
+  if(!aTrail)aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathTo(p)},$("#aTrail"));
+  const L=aTrail.getTotalLength(),ai=A_IDLE();let L0=0,bd=1e9;for(let l=0;l<L;l+=2){const q=aTrail.getPointAtLength(l),dd=Math.hypot(q.x-ai.x,q.y-ai.y);if(dd<bd){bd=dd;L0=l;}}
+  aTrail.setAttribute("stroke-dasharray",`${L} ${L}`);const P2=PIN;
+  r=await anim(clamp((L-L0)*1.1,400,750),k=>{const e=eio(k),ln=L-(L-L0)*e,q=aTrail.getPointAtLength(ln);lightP.x=q.x;lightP.y=q.y;aTrail.setAttribute("stroke-dashoffset",(L-ln).toFixed(1));placeLight();
+    if(P2){P2.g.setAttribute("transform",`scale(${lerp(1,1.65/1.95,e).toFixed(3)})`);P2.fade.slice(1).forEach(el=>{if(el){el.style.transition="none";el.style.opacity=(1-e).toFixed(3);}});}},id);
+  if(r==="x")return;
+  /* 처음 상태 */
+  ST={sel:[],prov:null,asked:null,down:false};BASES=[];LV=LV_ALL;LASTOP={};LASTLB={};LASTSC={};
+  $("#aTrail").textContent="";aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));
+  $("#gTrail").textContent="";trailA=newTrail();trailB=newTrail();gl.textContent="";gl.style.transition="";gl.style.opacity="";
+  drawA();lightP.x=ai.x;lightP.y=ai.y;busy=false;placeLight();bandA();$("#bw").classList.remove("out");}
 
 /* 섭리 화면에 있는 동안 네 하늘을 미리 그려 둔다(누르는 순간 멈칫하지 않게) */
 function warm(){if(STAGE!=="A"||busy){setTimeout(warm,800);return;}const P=PV.map(p=>p[0]).find(k=>!BGC[k+"|"+W+"x"+H]);if(!P)return;
