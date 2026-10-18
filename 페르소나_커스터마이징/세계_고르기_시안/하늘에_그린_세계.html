@@ -151,6 +151,8 @@ function layoutStars(){POS={};const items=LV.map(l=>{const c=catOf(l),r=rng(hash
       const R=s.R,p=24;s.x=clamp(s.x,R.x+p,R.x+R.w-p);s.y=clamp(s.y,R.y+p*.5,R.y+R.h-p*.5);
       /* 빛이 기다리는 자리(위 가운데)는 비워 둔다 */
       const lx=topX(),ly=H*LIGHT_Y;if(Math.abs(s.x-lx)<90&&s.y<ly+H*.13){s.y=ly+H*.13;}
+      /* 질문 글자 자리(위 가운데)도 비워 둔다 */
+      if(Math.abs(s.x-W/2)<190&&s.y<ly+H*.17){s.y=ly+H*.17;}
       /* 빈터 둘레도 비운다 */
       if(REG.clear.r){const R2=REG.clear,dx=s.x-R2.cx,dy=(s.y-R2.cy)/.55,d=Math.hypot(dx,dy),m=R2.r+50;if(d<m){s.x=R2.cx+dx/d*m;s.y=R2.cy+dy/d*m*.55;}}}}
   items.forEach(s=>POS[s.n]={x:s.x,y:s.y,c:s.c,g:s.g});}
@@ -383,7 +385,7 @@ function bez(a,b,c,t){return{x:(1-t)*(1-t)*a.x+2*(1-t)*t*b.x+t*t*c.x,y:(1-t)*(1-
 /* 빛의 질문: 단계마다 다르고, 앞 단계를 받아 이어진다(문명 단계는 다음 시안) */
 const QUESTION={A:"무엇이 이 세계를 움직입니까?",B:"그 질서 아래 무엇이 있습니까?",C:"사람들은 어떻게 살아갑니까?"};
 /* 질문은 나타난 자리에 머문다(빛을 따라 움직이지 않음). 고르는 순간 바로 사라진다 */
-function showQ(on,hoverOnly){const q=$("#q");if(on){if(busy||ST.sel.length)return;q.style.left=lightP.x+"px";q.style.top=(lightP.y+H*.07)+"px";q.style.transition="opacity .6s ease";q.textContent=ST.down?"":(QUESTION[STAGE]||"");{const w=q.offsetWidth||0;q.style.left=clamp(lightP.x,w/2+16,W-w/2-16)+"px";}q.classList.add("on");clearTimeout(qTimer);qTimer=setTimeout(()=>q.classList.remove("on"),hoverOnly?2500:6000);}else{q.style.transition="opacity .12s ease";q.classList.remove("on");clearTimeout(qTimer);}}
+function showQ(on,hoverOnly){const q=$("#q");if(on){if(busy||ST.sel.length)return;q.style.top=(lightP.y+H*.07)+"px";q.style.transition="opacity .6s ease";q.textContent=ST.down?"":(QUESTION[STAGE]||"");q.style.left=(W/2)+"px"; /* 질문은 늘 화면 가운데(빛이 어느 쪽에 있든 같은 자리) */q.classList.add("on");clearTimeout(qTimer);qTimer=setTimeout(()=>q.classList.remove("on"),hoverOnly?2500:6000);}else{q.style.transition="opacity .12s ease";q.classList.remove("on");clearTimeout(qTimer);}}
 
 /* ---------- 별자리 완성: 빛이 핵심에서 선을 따라 한 바퀴 흐른다 ---------- */
 let pulseId=0;
