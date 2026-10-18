@@ -456,14 +456,15 @@ function bandA(){const bb=$("#bb");$("#bw").innerHTML="";lastTitle="";if(hover&&
 function setE(e){const t=sm(.12,.88,e);$("#stA").style.transform="none";$("#stB").style.transform="none";
   ["#stA","#stB"].forEach(id=>{const st=$(id).style;st.webkitMaskImage="none";st.maskImage="none";});
   $("#stA").style.opacity=e>=1?"0":"1";$("#stB").style.opacity=e<=0?"0":t.toFixed(3);
-  $("#layA").setAttribute("transform",`translate(0 ${(-H*e).toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${(H*(1-e)).toFixed(1)})`);$("#layA").setAttribute("opacity",(1-sm(.75,1,e)).toFixed(3));$("#layB").setAttribute("opacity",sm(0,.25,e).toFixed(3));}
+  $("#layA").setAttribute("transform",`translate(0 ${(-H*e).toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${(H*(1-e)).toFixed(1)})`);$("#aStars").setAttribute("opacity",(1-sm(.75,1,e)).toFixed(3));$("#layA").removeAttribute("opacity");$("#layB").setAttribute("opacity",sm(0,.25,e).toFixed(3));}
 function setLayers(a,b){const tA=`translateY(${a.toFixed(1)}px)`,tB=`translateY(${b.toFixed(1)}px)`;$("#stA").style.transform=tA;$("#stB").style.transform=tB;$("#layA").setAttribute("transform",`translate(0 ${a.toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${b.toFixed(1)})`);}
 const BGC={};
 function prepareB(P){/* 섭리에 맞는 하늘: 별 배치와 배경 7겹을 한 번 그려 두고 다시 쓴다 */const key=P+"|"+W+"x"+H;
   setProv(P);layoutRegions();layoutStars();if(!BGC[key]){const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[key]={cs};}
   ["#cvBase","#cvGasA","#cvGasB","#cvStars"].forEach((id,i)=>{const c=$(id),src=BGC[key].cs[i];c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);});}
 function aPathTo(p){const cx=SX(),iy=A_IDLE().y,K=(p.y-iy);return`M${cx} -30L${cx} ${iy.toFixed(1)}C${cx} ${(iy+K*.55).toFixed(1)} ${p.x.toFixed(1)} ${(p.y-K*.45).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;}
-function aPathDown(p){const cx=SX(),K=H-p.y;return`M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${p.x.toFixed(1)} ${(p.y+K*.5).toFixed(1)} ${cx} ${(H-K*.45).toFixed(1)} ${cx} ${H+2}`;}
+/* 섭리 별에서 아래로 빠져나가 휘어, 화면 아래쪽부터는 곧게 내려가 다음 화면 맨 위 세로선과 한 줄로 이어진다 */
+function aPathDown(p){const cx=SX(),y1=Math.max(p.y+80,H*.8),K=y1-p.y,f=v=>v.toFixed(1);return`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+K*.5)} ${cx} ${f(y1-K*.45)} ${cx} ${f(y1)}L${cx} ${H+2}`;}
 let aTrail2=null;
 async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!==k;if(changed){ST.sel=[];LASTOP={};LASTLB={};LASTSC={};}
   const p=PPOS.find(q=>q.k===k),id=++flight;busy=true;hover=null;bandA();
@@ -477,7 +478,7 @@ async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!=
   prepareB(k);STAGE="B";draw();flight++;const id2=flight;const w=waitPos(),T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);
   aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));const LA=aTrail2.getTotalLength(),LB=H*LIGHT_Y+40,LT=trailA.getTotalLength();
   aTrail2.setAttribute("stroke-dasharray",`${LA} ${LA}`);aTrail2.setAttribute("stroke-dashoffset",LA);trailA.setAttribute("stroke-dasharray",`${LT} ${LT}`);trailA.setAttribute("stroke-dashoffset",LT);trailB.style.opacity="0";
-  PAN=true;hover=null;await anim(calm?1:1700,k2=>{const e=eio(k2);setE(e);const u=e*(LA+LB);
+  PAN=true;hover=null;await anim(calm?1:1700,k2=>{const e=eio(k2);setE(e);const u=(1-Math.pow(1-e,2))*(LA+LB); /* 빛이 카메라보다 조금 앞서 가서, 다음 화면 맨 위 선을 일찍 이어 그린다 */
     if(u<=LA){const q=aTrail2.getPointAtLength(u);lightP.x=q.x;lightP.y=q.y-H*e;aTrail2.setAttribute("stroke-dashoffset",(LA-u).toFixed(1));}
     else{aTrail2.setAttribute("stroke-dashoffset",0);const v=u-LA,q=trailA.getPointAtLength(Math.min(LT,v));lightP.x=q.x;lightP.y=q.y+H*(1-e);trailA.setAttribute("stroke-dashoffset",(LT-v).toFixed(1));}placeLight();},id2);
   PAN=false;setE(1);trailA.removeAttribute("stroke-dasharray");trailA.removeAttribute("stroke-dashoffset");aTrail2.removeAttribute("stroke-dasharray");
