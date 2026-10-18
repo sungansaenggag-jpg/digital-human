@@ -128,6 +128,8 @@ textarea::placeholder,.fields input::placeholder{color:var(--muted);opacity:.75}
 .tdesc .sec{font-size:11px;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
 .tdesc ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}
 .tdesc .path{font-size:13px;color:var(--muted);margin:0 0 4px}
+.vtog{display:flex;gap:6px;margin:0 0 14px}
+.tcone{margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}
 </style>
 
 <div class="wrap">
@@ -222,7 +224,7 @@ function writeHTML(i){
 const bat=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;};
 const eun=w=>w+(bat(w)?"은":"는"),eul=w=>w+(bat(w)?"을":"를"),iga=w=>w+(bat(w)?"이":"가");
 const joinKo=a=>a.length<2?(a[0]||""):a.slice(0,-2).map(x=>x+", ").join("")+a[a.length-2]+(bat(a[a.length-2])?"과 ":"와 ")+a[a.length-1];
-const tst=i=>{const v=S[i.id]||{};return{e:v.e||null,f:v.f||null,l:v.l||[],p:v.p||{},b:v.b||null};};
+const tst=i=>{const v=S[i.id]||{};return{e:v.e||null,f:v.f||null,g:v.g||[],l:v.l||[],p:v.p||{},b:v.b||null};};
 const tleaves=(i,f)=>!f?[]:i.leaves.filter(l=>f==="섞임"?(l[2].includes("판타지")||l[2].includes("SF")):l[2].includes(f));
 const tperk=(i,st,n)=>st.p[n]||(st.e==="현대"&&st.f==="판타지"?"모른다":"안다");
 const tbeings=(i,st)=>i.beings.filter(b=>b[1]==="늘"||st.l.includes(b[1]));
@@ -241,35 +243,80 @@ function tconcept(i,st){if(!st.l.length)return"";
   let s=A.length&&H.length?`${iga(joinKo(A))} 드러나 있고 ${iga(joinKo(H))} 숨어 있는`:A.length?`${iga(joinKo(A))} 있는`:H.length?`${iga(joinKo(H))} 숨어 있는`:"";
   if(st.l.includes("다른 역사"))s=s?`역사가 다르게 흐르고 ${s}`:"역사가 다르게 흐른";
   return `${s} ${W}`;}
-function treeHTML(i){const st=tst(i),any=!!st.e;
+function treeHTML(i){const st=tst(i),any=!!st.e,view=S["_v_"+i.id]==="cone"?"cone":"rows";
   const chip=(k,val,on,lbl,title)=>`<button type="button" class="chip" data-k="${k}" data-v="${esc(val)}" aria-pressed="${on}"${title?` title="${esc(title)}"`:""}>${esc(lbl||val)}</button>`;
   const row=(n,t,body)=>`<div class="trow"><div class="tl"><b>${n}</b>${t}</div><div>${body}</div></div>`;
   const hint=t=>`<p class="hint" style="font-size:13px;padding-top:6px">${t}</p>`;
-  let rows=row("1층","문명",`<div class="chips">${i.eras.map(e=>chip("e",e[0],st.e===e[0],"",e[2])).join("")}</div>`);
-  rows+=row("2층","결",st.e?`<div class="chips">${i.feels.map(f=>chip("f",f[0],st.f===f[0],"",f[2])).join("")}</div>`:hint("1층을 고르면 열린다."));
+  let upper=row("1층","문명",`<div class="chips">${i.eras.map(e=>chip("e",e[0],st.e===e[0],"",e[2])).join("")}</div>`);
+  upper+=row("2층","결",st.e?`<div class="chips">${i.feels.map(f=>chip("f",f[0],st.f===f[0],"",f[2])).join("")}</div>`:hint("1층을 고르면 열린다."));
   let leafBody=hint("2층을 고르면 열린다.");
-  if(st.f){const ls=tleaves(i,st.f),gs=[];ls.forEach(l=>{let g=gs.find(x=>x[0]===l[1]);if(!g){g=[l[1],[]];gs.push(g);}g[1].push(l);});
+  if(st.f){const gs=tgroups(i,st.f);
     leafBody=`<div class="pgroups">${gs.map(([g,xs])=>`<div class="pgroup"><span class="glabel">${esc(g)}</span><div class="chips">${xs.map(l=>chip("l",l[0],st.l.includes(l[0]))).join("")}</div></div>`).join("")}</div>`+
       (st.l.length?"":hint(st.f==="현실"?"하나를 고른다.":"하나 이상 고른다. 상한은 없다."));}
-  rows+=row("3·4층","무리 · 잎",leafBody);
-  const pk=i.leaves.filter(l=>l[3]&&st.l.includes(l[0]));
-  if(pk.length)rows+=row("퍽","누가 아나",pk.map(l=>{const v=tperk(i,st,l[0]);return `<div class="perkrow"><span class="pn">${esc(l[0])}</span><button type="button" class="mini" data-k="p" data-n="${esc(l[0])}" data-v="안다" aria-pressed="${v==="안다"}">안다</button><button type="button" class="mini" data-k="p" data-n="${esc(l[0])}" data-v="모른다" aria-pressed="${v==="모른다"}">모른다</button></div>`;}).join(""));
+  upper+=row("3·4층","무리 · 잎",leafBody);
+  let lower="";const pk=i.leaves.filter(l=>l[3]&&st.l.includes(l[0]));
+  if(pk.length)lower+=row("퍽","누가 아나",pk.map(l=>{const v=tperk(i,st,l[0]);return `<div class="perkrow"><span class="pn">${esc(l[0])}</span><button type="button" class="mini" data-k="p" data-n="${esc(l[0])}" data-v="안다" aria-pressed="${v==="안다"}">안다</button><button type="button" class="mini" data-k="p" data-n="${esc(l[0])}" data-v="모른다" aria-pressed="${v==="모른다"}">모른다</button></div>`;}).join(""));
   const cc=tconcept(i,st);
-  rows+=row("5층","콘셉트",cc?`<p class="concept">${esc(cc)}</p><p class="hint" style="font-size:12px">임시: 고른 것을 이어 붙인 문장이다. 만드는 방식은 아직 정하는 중이다.</p>`:hint("잎을 고르면 만들어진다."));
-  rows+=row("존재","이 세계에서 인물은",st.l.length?`<div class="chips">${tbeings(i,st).map(b=>chip("b",b[0],st.b===b[0])).join("")}</div>${st.b==="요괴·이종족"?hint("구미호, 엘프처럼 한 층 더 파고드는 칸은 다음에 만든다."):""}`:hint("잎을 고르면 고른 세계에 있는 존재가 나온다."));
-  rows+=`<details class="away"><summary>목록에 없는 것은 어디로 가나</summary><ul>${i.away.map(a=>`<li>${esc(a[0])} → ${esc(a[1])}</li>`).join("")}</ul></details>`;
+  lower+=row("5층","콘셉트",cc?`<p class="concept">${esc(cc)}</p><p class="hint" style="font-size:12px">임시: 고른 것을 이어 붙인 문장이다. 만드는 방식은 아직 정하는 중이다.</p>`:hint("잎을 고르면 만들어진다."));
+  lower+=row("존재","이 세계에서 인물은",st.l.length?`<div class="chips">${tbeings(i,st).map(b=>chip("b",b[0],st.b===b[0])).join("")}</div>${st.b==="요괴·이종족"?hint("구미호, 엘프처럼 한 층 더 파고드는 칸은 다음에 만든다."):""}`:hint("잎을 고르면 고른 세계에 있는 존재가 나온다."));
+  lower+=`<details class="away"><summary>목록에 없는 것은 어디로 가나</summary><ul>${i.away.map(a=>`<li>${esc(a[0])} → ${esc(a[1])}</li>`).join("")}</ul></details>`;
   const I=treeLines(i,"I"),D=treeLines(i,"D");
   const path=[st.e,st.f,st.l.join(" + ")||null].filter(Boolean).join(" › ");
   const desc=any?`<p class="path">${esc(path)}</p>${cc?`<div class="rung" style="font-size:18px">${esc(cc)}</div>`:""}<p class="sec">사실 · IDENTITY_AND_FACTS</p><ul>${I.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>${D.length?`<p class="sec">말 · DIALOGUE_STYLE (현대가 아니라서 붙음)</p><ul>${D.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}`
-    :`<p class="hint">아직 고르지 않았다. 1층부터 차례로 고르면 아래층이 열리고, 고른 것이 인물 초안에 들어간다.</p>`;
-  return head(i,i.question?`<p class="ruler">${esc(i.question)}</p><span class="shape">나무</span>`:"",any?'<button type="button" class="clear">비우기</button>':"")+`<div class="ladder"><div class="trows">${rows}</div><div class="tdesc">${desc}</div></div>`;}
+    :`<p class="hint">아직 고르지 않았다. 위에서부터 차례로 고르면 아래층이 열리고, 고른 것이 인물 초안에 들어간다.</p>`;
+  const tog=`<div class="vtog" role="group" aria-label="보기"><button type="button" class="mini" data-view="rows" aria-pressed="${view==="rows"}">줄로 보기</button><button type="button" class="mini" data-view="cone" aria-pressed="${view==="cone"}">꼬깔콘으로 보기</button></div>`;
+  const body=`<div>`+(view==="cone"?`${tog}<div class="tcone">${coneSVG(i,st)}</div><div class="ladder"><div class="trows">${lower}</div><div class="tdesc">${desc}</div></div>`
+    :`${tog}<div class="ladder"><div class="trows">${upper}${lower}</div><div class="tdesc">${desc}</div></div>`)+`</div>`;
+  return head(i,i.question?`<p class="ruler">${esc(i.question)}</p><span class="shape">나무</span>`:"",any?'<button type="button" class="clear">비우기</button>':"")+body;}
+function tgroups(i,f){const gs=[];tleaves(i,f).forEach(l=>{let g=gs.find(x=>x[0]===l[1]);if(!g){g=[l[1],[]];gs.push(g);}g[1].push(l);});return gs;}
+/* 꼬깔콘 그림: 층마다 가로줄이 아래로 갈수록 넓어진다. 꼭짓점(세계) → 1층 문명 6 → 2층 결 4씩 → 고른 결의 3층 무리 → 고른 무리의 4층 잎. 고른 길만 밝다. */
+function coneSVG(i,st){
+  const W=1200,CX=600,Y=[34,128,236,350,466],f1=v=>v.toFixed(1);
+  const ON="var(--accent)",OFF="var(--muted)",LN="var(--line)";
+  const row=(n,c,step,lo,hi)=>{const span=(n-1)*step;let x0=c-span/2;if(x0<lo)x0=lo;if(x0+span>hi)x0=hi-span;return Array.from({length:n},(_,k)=>x0+k*step);};
+  const node=(x,y,r,on,k,v,dim)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${on?r+2:r}" style="fill:${on?ON:"var(--panel)"};stroke:${on?ON:OFF}" stroke-width="2" opacity="${dim?.35:1}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${r+9}" fill="transparent" data-k="${k}" data-v="${esc(v)}" style="cursor:pointer"><title>${esc(v)}</title></circle>`;
+  const line=(a,b,on,dim)=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" style="stroke:${on?ON:LN}" stroke-width="${on?2.4:1.2}" opacity="${dim?.45:1}"/>`;
+  const label=(x,y,t,on,size,k,v)=>`<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" dominant-baseline="middle" font-size="${size}" ${k?`data-k="${k}" data-v="${esc(v)}" style="cursor:pointer;`:`pointer-events="none" style="`}fill:${on?"var(--ink)":"var(--muted)"};font-weight:${on?600:400}">${esc(t)}</text>`;
+  let L="",N="",T="";const apex=[CX,Y[0]];
+  T+=`<text x="${CX}" y="12" text-anchor="middle" dominant-baseline="middle" font-size="16" font-weight="600" style="fill:var(--ink);font-family:var(--display)">세계</text>`;
+  N+=`<circle cx="${CX}" cy="${Y[0]}" r="7" style="fill:${st.e?ON:"var(--panel)"};stroke:${ON}" stroke-width="2"/>`;
+  const ex=row(i.eras.length,CX,128,60,W-60);
+  i.eras.forEach((e,k)=>{const pt=[ex[k],Y[1]],on=st.e===e[0],dim=st.e&&!on;
+    L+=line(apex,pt,on,dim);
+    const cx2=CX+(k-(i.eras.length-1)/2)*188,fx=row(i.feels.length,cx2,46,20,W-20);
+    i.feels.forEach((f,j)=>{const fp=[fx[j],Y[2]],fon=on&&st.f===f[0];
+      L+=line(pt,fp,fon,dim||(on&&st.f&&!fon));N+=node(fp[0],fp[1],5,fon,"f",f[0],dim);
+      if(on)T+=label(fp[0],fp[1]+22,f[0],fon,14,"f",f[0]);
+      if(fon){const gs=tgroups(i,f[0]),gx=row(gs.length,fp[0],124,60,W-60);
+        gs.forEach(([g],gi)=>{const gp=[gx[gi],Y[3]],gon=st.g.includes(g);
+          L+=line(fp,gp,gon,!gon);N+=node(gp[0],gp[1],7,gon,"g",g,false);T+=label(gp[0],gp[1]+24,g,gon,15,"g",g);});
+        const sel=gs.map((x,gi)=>[x,gx[gi]]).filter(([x])=>st.g.includes(x[0]));
+        const leaves=sel.flatMap(([x,gxx])=>x[1].map(l=>[l,gxx]));
+        if(leaves.length){const step=Math.min(98,(W-80)/leaves.length),tilt=step<84,c=sel.reduce((s2,[,gxx])=>s2+gxx,0)/sel.length,lx=row(leaves.length,c,step,40,W-40);
+          leaves.forEach(([l,gxx],li)=>{const lp=[lx[li],Y[4]],lon=st.l.includes(l[0]);
+            L+=line([gxx,Y[3]],lp,lon,!lon);N+=node(lp[0],lp[1],5,lon,"l",l[0],false);
+            T+=tilt?`<text x="${f1(lp[0]+4)}" y="${f1(lp[1]+16)}" font-size="14" text-anchor="start" dominant-baseline="middle" transform="rotate(40 ${f1(lp[0]+4)} ${f1(lp[1]+16)})" data-k="l" data-v="${esc(l[0])}" style="cursor:pointer;fill:${lon?"var(--ink)":"var(--muted)"};font-weight:${lon?600:400}">${esc(l[0])}</text>`
+              :label(lp[0],lp[1]+22,l[0],lon,14,"l",l[0]);});}
+      }});
+    N+=node(pt[0],pt[1],9,on,"e",e[0],dim);
+    const w=e[0].length*16+20;
+    T+=`<rect x="${f1(pt[0]-w/2)}" y="${f1(pt[1]-40)}" width="${w}" height="24" rx="12" pointer-events="none" style="fill:var(--panel);stroke:${on?ON:LN}" opacity="${dim?.55:1}"/>`+label(pt[0],pt[1]-28,e[0],on,15);});
+  const steps=["1층 문명을 누른다.","2층 결을 누른다.","3층 무리를 누른다(여러 개).","4층 잎을 누른다(여러 개)."],at=!st.e?0:!st.f?1:!st.g.length?2:3;
+  const tiers=[["1층","문명"],["2층","결"],["3층","무리"],["4층","잎"]];
+  tiers.forEach(([n,t],k)=>{T+=`<text x="0" y="${Y[k+1]}" font-size="13" dominant-baseline="middle" style="fill:var(--muted)">${n} ${t}</text>`;});
+  T+=`<text x="${CX}" y="${Y[4]+78}" text-anchor="middle" font-size="13" style="fill:var(--muted)">${steps[at]}</text>`;
+  return `<svg viewBox="0 0 ${W} ${Y[4]+92}" role="img" aria-label="세계 꼬깔콘: 고른 길 ${esc([st.e,st.f,...st.g,...st.l].filter(Boolean).join(", ")||"없음")}" style="width:100%;height:auto;display:block;font-family:var(--body);overflow:visible">${L}${N}${T}</svg>`;}
 function treeBind(i,el){
+  el.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{S["_v_"+i.id]=b.dataset.view;save();refreshCard(i);});
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const st=tst(i),k=b.dataset.k,v=b.dataset.v;
+    const grp=n=>(i.leaves.find(l=>l[0]===n)||[])[1];
+    const fix=(l,g)=>{const p=Object.fromEntries(Object.entries(st.p).filter(([n])=>l.includes(n)));
+      const bb=st.b&&tbeings(i,{...st,l}).some(x=>x[0]===st.b)?st.b:null;S[i.id]={e:st.e,f:st.f,g,l,p,b:bb};};
     if(k==="e"){if(st.e===v){delete S[i.id];}else S[i.id]={e:v};}
-    else if(k==="f"){S[i.id]={e:st.e,f:st.f===v?null:v,l:[],p:{}};}
+    else if(k==="f"){const f=st.f===v?null:v;S[i.id]={e:st.e,f,g:f==="현실"?["역사"]:[],l:[],p:{}};}
+    else if(k==="g"){if(st.f==="현실")return;const on=st.g.includes(v);const g=on?st.g.filter(x=>x!==v):[...st.g,v];fix(on?st.l.filter(n=>grp(n)!==v):st.l,g);}
     else if(k==="l"){let l=st.f==="현실"?(st.l[0]===v?[]:[v]):(st.l.includes(v)?st.l.filter(x=>x!==v):[...st.l,v]);
-      const p=Object.fromEntries(Object.entries(st.p).filter(([n])=>l.includes(n)));
-      const b=st.b&&tbeings(i,{...st,l}).some(x=>x[0]===st.b)?st.b:null;S[i.id]={e:st.e,f:st.f,l,p,b};}
+      const g=st.g.includes(grp(v))?st.g:[...st.g,grp(v)];fix(l,g);}
     else if(k==="p"){S[i.id]={...st,p:{...st.p,[b.dataset.n]:v}};}
     else if(k==="b"){S[i.id]={...st,b:st.b===v?null:v};}
     save();refreshCard(i);});
