@@ -132,10 +132,15 @@ textarea::placeholder,.fields input::placeholder{color:var(--muted);opacity:.75}
 .wmap .cap .num{font-family:var(--display);font-size:13px;fill:#979797;letter-spacing:.3em}
 .wmap .cap .nm{font-family:var(--display);font-size:17px;font-weight:600;fill:#f2f2f2;letter-spacing:.25em}
 .wmap .cap .ds{font-family:var(--body);font-size:13px;fill:#979797}
-.wmap .woracle{font-family:var(--display);font-size:19px;stroke-width:14px}
-.wmap .woracle .on{fill:#f2f2f2;font-weight:600}
-.wmap .woracle .of{fill:#bdbdbd;font-weight:300}
-.wmap .woracle .tip{fill:#7c7c7c;font-family:var(--body);font-size:13px}
+.wmap .woracle{font-family:var(--body);font-size:14px;stroke-width:0}
+.wmap .ri{transition:opacity .5s}
+.wmap .ri .rnum{font-family:var(--display);font-size:14px;fill:#979797;letter-spacing:.2em}
+.wmap .ri .rnm{font-family:var(--display);font-size:24px;font-weight:600;fill:#f2f2f2;letter-spacing:.2em}
+.wmap .ri .rds{font-family:var(--body);font-size:14px;fill:#979797}
+.wmap .wrail text{stroke-width:0}
+.wmap .woracle .on{fill:#f2f2f2;font-weight:700}
+.wmap .woracle .of{fill:#d0d0d0;font-weight:400}
+.wmap .woracle .tip{fill:#8a8a8a;font-size:13px}
 .wmap .tg{transition:opacity .2s}
 .wmap .tg text{stroke:none;font-family:var(--body);font-size:11px;fill:#979797}
 .wmap .tbg{fill:#151515;stroke:#353535}
@@ -299,27 +304,30 @@ function tconcept(i,st){if(!st.l.length)return"";
   let s=pk.length?`${iga(joinKo(pk))} 있는`:"";
   if(st.l.includes("다른 역사"))s=s?`역사가 다르게 흐르고 ${s}`:"역사가 다르게 흐른";
   return `${s} ${W}`.trim();}
-const SKY_H=860;
+const SKY_H=950;
+const RY=[110,312,706,818];
+const wrapKo=(t,n)=>{const out=[];let cur="";String(t).split(/\s+/).filter(Boolean).forEach(w=>{if(cur&&(cur+" "+w).length>n){out.push(cur);cur=w;}else cur=cur?cur+" "+w:w;});if(cur)out.push(cur);return out;};
 function treeHTML(i){
   const P="wsk"+DATA.items.indexOf(i),L=nm=>i.layers.find(x=>x[1]===nm)||["",nm,""];
-  const cap=(c,x,y,anc,op,num,nm)=>{const l=L(nm);return `<text class="cap ${c}" x="${x}" y="${y}" text-anchor="${anc}" opacity="${op}"><tspan class="num">${num}&#8195;</tspan><tspan class="nm">${esc(l[1])}</tspan><tspan class="ds">&#8195;${esc(l[2])}</tspan></text>`;};
+  const rail=(c,num,nm,y)=>{const l=L(nm),ds=l[2].replace(/\s*\(.*\)\s*$/,"");return `<g class="ri ${c}" opacity=".4"><text class="rnum" x="28" y="${y}">${num}</text><text class="rnm" x="64" y="${y}">${esc(l[1])}</text>${wrapKo(ds,13).map((t,k)=>`<text class="rds" x="64" y="${y+28+k*19}">${esc(t)}</text>`).join("")}</g>`;};
   const W=L("세계");
   return `<div class="wsky">
   <div class="wtop"><span class="wq">${esc(i.question||"")}</span><span class="wcorner">${i.trial?"<span>시험 전</span>":""}<button type="button" class="wclear" hidden>비우기</button></span></div>
   <div class="wband"><canvas class="wdust" aria-hidden="true"></canvas>
-    <svg class="wmap" viewBox="0 0 1400 ${SKY_H}" role="group" aria-label="${esc(i.name)} 별자리">
+    <svg class="wmap" viewBox="0 0 1640 ${SKY_H}" role="group" aria-label="${esc(i.name)} 별자리">
       <defs>
         <radialGradient id="${P}-hg"><stop offset="0" stop-color="#f2f2f2" stop-opacity=".9"/><stop offset=".25" stop-color="#f2f2f2" stop-opacity=".35"/><stop offset="1" stop-color="#f2f2f2" stop-opacity="0"/></radialGradient>
         <radialGradient id="${P}-aura"><stop offset="0" stop-color="#ffffff" stop-opacity=".09"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <filter id="${P}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="28"/></filter>
         <linearGradient id="${P}-cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".07"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
       </defs>
+      <g class="wrail">${rail("r1","I","섭리",RY[0])}${rail("r2","II","실재",RY[1])}${rail("r3","III","문명",RY[2])}${rail("r4","IV","세계",RY[3])}<text class="woracle" x="64" y="0"></text></g>
+      <g transform="translate(240,0)">
       <circle class="waura" cx="700" cy="140" r="520" fill="url(#${P}-aura)" opacity="0"/>
       <path class="wcone" fill="url(#${P}-cone)" opacity="0" filter="url(#${P}-soft)"/>
       <g class="wlines"></g>
-      <g class="wcaps">${cap("c1",700,40,"middle",1,"I","섭리")}${cap("c2",24,236,"start",0,"II","실재")}${cap("c3",700,666,"middle",.45,"III","문명")}</g>
       <g class="wstars"></g><g class="wtogs"></g>
-      <text class="woracle" x="700" y="492" text-anchor="middle"></text>
+      </g>
     </svg></div>
   <section class="wres"><div class="wstem"></div><div class="whcap"><span class="num">IV</span><span class="nm">${esc(W[1])}</span><span class="ds">${esc(W[2].replace(/\s*\(.*\)\s*$/,""))}</span></div>
     <div class="wline"></div><div class="wgrid"><div><p class="wrh">고른 길</p><div class="wroute"></div></div><div><p class="wrh">인물 초안에 들어갈 문장</p><div class="wlist"></div></div></div>
@@ -457,7 +465,7 @@ function treeBind(i,root){
     const sel=V.prov,ao=sel===null?0:1,W=sel===null?200:FAN[sel].W+60;
     aura.o+=(ao-aura.o)*k;aura.w+=(W-aura.w)*k;if(Math.abs(ao-aura.o)>.002||Math.abs(W-aura.w)>.5)moving=true;
     auraC.setAttribute("opacity",aura.o);coneP.setAttribute("opacity",aura.o);coneP.setAttribute("d",`M700 140L${700+aura.w/2} 560L${700-aura.w/2} 560Z`);
-    const oy=sel===null?492:616;oracleY+=(oy-oracleY)*k;if(Math.abs(oy-oracleY)>.3)moving=true;oracle.setAttribute("y",oracleY);
+    /* 안내 한 줄은 왼쪽 줄의 지금 단계 밑에 고정한다 */
     if(moving)requestAnimationFrame(frame);else running=false;}
   function drawStar(s){const c=s.cur;
     s.g.setAttribute("transform",`translate(${c.x.toFixed(2)},${c.y.toFixed(2)})`);
@@ -485,7 +493,8 @@ function treeBind(i,root){
     if(Ln.dash)Ln.core.setAttribute("stroke-dasharray","3 4");else Ln.core.removeAttribute("stroke-dasharray");
     Ln.glow.setAttribute("d",d);Ln.glow.setAttribute("stroke-width",c.w*6);Ln.glow.setAttribute("opacity",op*c.b*c.b*(Ln.dash?.04:.13));}
   /* 안내 한 줄 */
-  function setOracle(parts){oracle.textContent="";parts.forEach(([c,t])=>{const s=mk("tspan",{class:c},oracle);s.textContent=t;});}
+  function setOracle(parts){oracle.textContent="";const W=[];parts.forEach(([c,t])=>String(t).trim().split(/\s+/).filter(Boolean).forEach(w=>W.push([c,w])));
+    let len=0,first=true;W.forEach(([c,w])=>{const brk=!first&&len+w.length>12;const a={class:c};if(first||brk){a.x=64;a.dy=first?0:21;len=0;}const s=mk("tspan",a,oracle);s.textContent=(len&&!brk?" ":"")+w;len+=w.length+1;first=false;});}
   function oracleText(){const H=hover,sel=V.prov;
     if(H){
       if(H[0]==="P"){const p=PROV[+H.slice(1)];return [["on",p.k+"  "],["of",p.ex.join(" · ")],["tip",sel===+H.slice(1)?"   다시 누르면 섭리 고르기로 돌아간다":"   누르면 이 섭리의 별자리가 펼쳐진다"]];}
@@ -542,7 +551,8 @@ function treeBind(i,root){
     Object.values(STARS).forEach(s=>{if(!s.tog)return;const cur=tperk(i,V.st,s.tog.n);Object.entries(s.tog.b).forEach(([v,b])=>b.setAttribute("aria-pressed",String(cur===v)));});}
   function upd(full){
     targets();setOracle(oracleText());
-    q(".cap.c2").setAttribute("opacity",V.prov===null?0:1);q(".cap.c3").setAttribute("opacity",V.prov===null?.45:1);
+    {const a=V.prov===null?0:!V.core?1:V.civ===null?2:3;["r1","r2","r3","r4"].forEach((c,k)=>{const g=q(".ri."+c);g.setAttribute("opacity",k===a?1:(k<a?.7:.35));g.classList.toggle("on",k===a);});
+      const dsN=wrapKo(((i.layers.find(x=>x[1]===["섭리","실재","문명","세계"][a])||["","",""])[2]).replace(/\s*\(.*\)\s*$/,""),13).length;oracle.setAttribute("y",RY[a]+28+dsN*19+18);}
     if(full)renderRes();
     if(!running){running=true;requestAnimationFrame(frame);}}
   /* 별 먼지 */
