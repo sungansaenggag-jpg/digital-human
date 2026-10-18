@@ -4,7 +4,7 @@
 python3 페르소나_커스터마이징/화면_만들기.py
 
 - 사다리/, 저울/, 고르기/, 사연/, 직접쓰기/ 폴더의 .md 파일을 모두 읽는다.
-- 머리 줄과 영역(규칙/판정.md 2장), 모양별 틀(규칙/모양 파일의 1장), 대분류(항목_초안.md 0장 표)를 점검한다.
+- 머리 줄과 영역(규칙/판정.md 2장), 모양별 틀(규칙/모양 파일의 1장), 대분류(규칙/대분류.md 1장 표)를 점검한다.
 - 걸린 것이 있으면 출력하고 1로 끝난다. 화면은 바꾸지 않는다.
 - 모두 통과하면 커스터마이징.html의 항목 자리(ITEMS-START와 ITEMS-END 사이)를 새로 채운다.
 """
@@ -20,7 +20,7 @@ SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르
 
 
 def groups():
-    text = (HERE / "항목_초안.md").read_text(encoding="utf-8")
+    text = (HERE / "규칙" / "대분류.md").read_text(encoding="utf-8")
     names, inside = [], False
     QUESTIONS.clear()
     for line in text.splitlines():
@@ -76,7 +76,7 @@ def build():
                 err(f"모양이 '{h.get('모양')}'이다. 이 폴더에서는 '{SHAPE_NAME[folder]}'여야 한다")
             g = h.get("대분류", "")
             if g not in G:
-                err(f"대분류 '{g}'가 항목_초안.md 0장 표에 없다 ({', '.join(G)})")
+                err(f"대분류 '{g}'가 규칙/대분류.md 표에 없다 ({', '.join(G)})")
             area = h.get("영역", "")
             if shape != "story" and area not in AREAS:
                 err(f"영역 '{area}'가 네 영역({', '.join(AREAS)}) 가운데 하나가 아니다")
