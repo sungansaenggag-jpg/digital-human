@@ -562,6 +562,10 @@ function build(){W=innerWidth;H=innerHeight;flight++;busy=false;PAN=false;if(RES
   else{setE(0);const p=ST.prov&&PPOS.find(q=>q.k===ST.prov);const a=p||A_IDLE();lightP.x=a.x;lightP.y=a.y;if(p){aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathTo(p)},$("#aTrail"));aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));}else{aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));}bandA();}
   placeLight();}
 $("#clr").addEventListener("click",()=>{resetToStart();hover=null;build();});
+/* 마우스가 떠났는데 별이 다시 그려져 '떠남'을 못 받은 경우: 실제 거리로 확인해 설명을 닫는다 */
+addEventListener("pointermove",ev=>{if(!hover||PAN)return;let p=null,r=30;
+  if(hover==="LIGHT")p=lightP;else if(hover==="PROVTOP"){const q=provXY();p=q&&{x:q.x,y:H*PROV_Y};}else if(hover.startsWith("P:")){p=PPOS.find(q=>q.k===hover.slice(2));r=44;}else if(POS[hover]&&STAGE==="B")p=POS[hover];
+  if(!p||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>r){const h=hover;hover=null;if(h.startsWith("P:")){drawA();bandA();}else band();}});
 let rz=null;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{$("#aTrail").textContent="";build();setTimeout(warm,800);},200);});
 /* 시험용: ?prov=신비&sel=귀신,마법 로 하늘 단계에서 시작 */
 try{const q=new URLSearchParams(location.search),pv=q.get("prov"),s=q.get("sel");if(pv&&PV.some(p=>p[0]===pv)){setProv(pv);STAGE="B";if(s)ST.sel=s.split(",").filter(n=>LEAF2[n]&&allowedIn(LEAF2[n],pv));}}catch(e){}
