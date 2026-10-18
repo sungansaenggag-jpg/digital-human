@@ -35,7 +35,7 @@ REQUIRED = {
     "tree": ("질문",),
 }
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기", "나무": "나무"}
-TREE_PARTS = {"박스": ["자리", "이름", "설명"], "영역": ["영역", "보기"], "문명": ["갈래", "문장", "보기"], "법칙": ["갈래", "문장", "보기"], "소재": ["소재", "영역", "법칙", "퍽", "문장"],
+TREE_PARTS = {"박스": ["자리", "이름", "설명"], "영역": ["영역", "보기"], "문명": ["갈래", "문장", "보기"], "섭리": ["갈래", "문장", "보기"], "실재": ["실재", "영역", "섭리", "퍽", "문장"],
               "퍽": ["값", "문장"], "말": ["문장"], "밖으로 간 것": ["것", "가는 곳"]}
 
 
@@ -107,11 +107,11 @@ def tree_check(parts, err):
         return None
     pad = lambda r, n: (r + [""] * n)[:n]
     eras = [pad(r, 3) for r in parts["문명"]["rows"]]
-    feels = [pad(r, 3) for r in parts["법칙"]["rows"]]
-    leaves = [pad(r, 5) for r in parts["소재"]["rows"]]
+    feels = [pad(r, 3) for r in parts["섭리"]["rows"]]
+    leaves = [pad(r, 5) for r in parts["실재"]["rows"]]
     feel_names = [f[0] for f in feels]
-    if feel_names != ["현실", "판타지", "SF", "섞임"]:
-        err("법칙 갈래가 '현실, 판타지, SF, 섞임' 순서가 아니다")
+    if feel_names != ["자연", "신비", "과학", "신비와 과학"]:
+        err("섭리 갈래가 '자연, 신비, 과학, 신비와 과학' 순서가 아니다")
     for e in eras:
         if not e[1]:
             err(f"문명 갈래 '{e[0]}'에 문장이 없다")
@@ -120,18 +120,18 @@ def tree_check(parts, err):
     gnames = [g[0] for g in groups]
     for l in leaves:
         if l[1] and l[1] not in gnames:
-            err(f"소재 '{l[0]}'의 영역 '{l[1]}'가 '## 영역' 표에 없다")
+            err(f"실재 '{l[0]}'의 영역 '{l[1]}'가 '## 영역' 표에 없다")
     layers = [pad(r, 3) for r in parts["박스"]["rows"]]
-    if [x[1] for x in layers] != ["법칙", "영역", "소재", "문명", "콘셉트"]:
-        err("박스 표의 이름은 법칙, 영역, 소재, 문명, 콘셉트 차례여야 한다")
+    if [x[1] for x in layers] != ["섭리", "실재", "문명", "세계"]:
+        err("박스 표의 이름은 섭리, 실재, 문명, 세계 차례여야 한다")
     for l in leaves:
         if not l[1] or not l[4]:
-            err(f"소재 '{l[0]}'에 영역이나 문장이 없다")
+            err(f"실재 '{l[0]}'에 영역이나 문장이 없다")
         ks = l[2].split()
-        if not ks or any(k not in ("현실", "판타지", "SF") for k in ks):
-            err(f"소재 '{l[0]}'의 법칙 칸은 현실, 판타지, SF 가운데서 띄어 써야 한다(섞임은 판타지와 SF를 모두 보인다)")
+        if not ks or any(k not in ("자연", "신비", "과학") for k in ks):
+            err(f"실재 '{l[0]}'의 섭리 칸은 자연, 신비, 과학 가운데서 띄어 써야 한다(신비와 과학은 둘을 모두 보인다)")
         if l[3] not in ("있음", "없음"):
-            err(f"소재 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
+            err(f"실재 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
     perks = {r[0]: (r + [""])[1] for r in parts["퍽"]["rows"]}
     if set(perks) != {"안다", "모른다"} or any("○○" not in t for t in perks.values()):
         err("퍽 표는 '안다'와 '모른다' 두 줄이고, 문장에 ○○ 자리가 있어야 한다")
