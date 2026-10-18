@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>세계 고르기 하늘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@300;400;600;700&family=Hahmlet:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040405;--display:"Hahmlet","Noto Serif KR","Noto Serif CJK KR",serif;--body:"Gothic A1","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html,body{margin:0;height:100%;background:#030304;color:#ececec;font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+canvas{position:absolute;inset:0;width:100vw;height:100vh;display:block}
+.st{position:fixed;inset:0;will-change:transform}
+#cvGasA,#cvGasB,#cvStars{transition:opacity .9s ease}
+svg#sky{position:fixed;inset:0;width:100vw;height:100vh;overflow:visible}
+.sm{font-family:var(--body)}.nm{font-family:var(--display)}
+text{paint-order:stroke;stroke:#040405;stroke-opacity:.85;stroke-width:5px;stroke-linejoin:round}
+.star{transition:opacity .6s ease}
+.star .sc{transition:transform .18s ease}
+@keyframes breathe{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.1);opacity:1}}
+.breathe{animation:breathe 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orbit{animation:spin 7s linear infinite;transform-origin:0 0}
+.binary{animation:spin 14s linear infinite;transform-origin:0 0}
+#q{position:fixed;left:0;top:0;transform:translate(-50%,0);font-family:var(--display);font-size:22px;font-weight:400;color:rgba(255,255,255,.86);letter-spacing:.04em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .6s ease;text-shadow:0 0 12px #000,0 0 4px #000}
+#q.on{opacity:1}
+#band{position:fixed;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(760px,92vw);height:118px;text-align:center;pointer-events:none}
+#band .w{font-family:var(--display);font-size:20px;color:rgba(255,255,255,.92);letter-spacing:.03em;height:30px;line-height:30px;transition:opacity .18s ease;text-shadow:0 0 10px #000}
+#band .w.out{opacity:0}
+#band .w .tg{font-family:var(--body);font-size:12px;color:rgba(255,255,255,.42);letter-spacing:.14em;margin-left:12px;vertical-align:2px}
+#band .box{opacity:0;transition:opacity .3s ease}
+#band .box.on{opacity:1;transition:opacity .15s ease}
+#band .n{font-family:var(--display);font-size:17px;color:rgba(255,255,255,.9);font-weight:600;letter-spacing:.03em;margin-top:6px}
+#band .d{font-size:14px;color:rgba(255,255,255,.66);line-height:1.6;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+#band .h{font-size:12px;color:rgba(255,255,255,.45);margin-top:3px}
+#clr{position:fixed;right:26px;bottom:20px;background:none;border:0;color:#8a8a8a;font:12px var(--body);letter-spacing:.12em;cursor:pointer}
+#clr:hover{color:#fff}
+</style></head><body>
+<div id="stA" class="st"><canvas id="cvGal"></canvas></div><div id="stB" class="st"><canvas id="cvBase"></canvas><canvas id="cvGasA"></canvas><canvas id="cvGasB"></canvas><canvas id="cvStars"></canvas></div>
+<svg id="sky" role="group" aria-label="세계의 하늘">
+<defs>
+<radialGradient id="g3"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".22" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="rayH" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff"/><stop offset=".78" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rayV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff"/><stop offset=".78" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rayL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".34" stop-color="#fff"/><stop offset=".62" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="wob" x="-80%" y="-80%" width="260%" height="260%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="4"/></filter>
+<linearGradient id="trailG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".75"/></linearGradient>
+</defs>
+<g id="layA"><g id="aTrail"></g><g id="aStars"></g></g><g id="layB"><g id="gTrail"></g><g id="gLines"></g><g id="gStars"></g><g id="gLabels"></g></g><g id="gLight"></g>
+</svg>
+<div id="q"></div>
+<div id="band"><div class="w" id="bw"></div><div class="box" id="bb"><div class="n" id="bn"></div><div class="d" id="bd"></div><div class="h" id="bh"></div></div></div>
+<button id="clr">처음부터</button>
+<script>
+/* ===== 데이터: 항목/나무/세계.md 를 그대로 옮김 ===== */
+const PROV=[["자연","","우리 세상 그대로"],["신비","","과학으로 설명 못 할 것이 있다 · 마법, 귀신"],["과학","이 세계에서 현실에 없는 것도 자연 법칙을 따르며 과학으로 밝힐 수 있다.","과학으로 설명되는 새것이 있다 · 외계인, 로봇"],["신비와 과학","이 세계에서 현실에 없는 것 가운데 일부만 과학으로 밝힐 수 있다.","둘이 함께 있다"]];
+const GROUPS=[["힘","사람이 닦거나 타고나서 쓰는 힘"],["존재","사람 말고 이 세계에 있는 것"],["기술","과학으로 만든 것"],["규칙","세상에 정해진 규칙"],["역사","역사가 어떻게 흘렀나"]];
+const LEAVES=[["현실 그대로","역사","자연","이 세계는 우리가 아는 자연 법칙대로 돌아가고, 그 위에 더한 힘이나 존재가 없다."],["마법","힘","신비","주문이나 의식으로 일을 일으키는 마법이 있다."],["무공","힘","신비","몸과 기를 닦아 사람의 한계를 넘는 무공이 있다."],["초능력","힘","신비 과학","타고나거나 깨어나서 생기는 초능력이 있다."],["신","존재","신비","신이 실제로 있다."],["귀신","존재","신비","죽은 사람의 넋인 귀신이 있다."],["정령","존재","신비","사물과 자연에 혼이 깃들 수 있다."],["요괴·이종족","존재","신비","사람이 아니면서 사람처럼 생각하는 무리(요괴, 엘프, 말하는 동물)가 있다."],["괴물","존재","신비 과학","사람이 아닌 짐승 같은 생물(괴물, 마물)이 있다."],["좀비","존재","신비 과학","사람을 물어 옮는 좀비가 있다."],["외계인","존재","과학","다른 별에서 온 지적 생명이 있다."],["로봇·AI","존재","과학","스스로 생각하는 기계가 있다."],["생명 기술","기술","과학","몸과 유전자를 고치거나 사람을 복제한다."],["가상 세계","기술","과학","사람이 기계로 만든 세상에 들어가 지낸다."],["체계","규칙","신비 과학","사람의 힘과 성장이 등급이나 수치로 매겨진다."],["대가","규칙","신비","큰 힘은 정해진 대가(피, 목숨, 기억)를 치러야 얻는다."],["상벌","규칙","신비","어떤 행동에는 정해진 상이나 벌이 반드시 따른다."],["운명","규칙","신비","앞날이 정해져 있다는 예언이나 정해진 결말이 있다."],["윤회","규칙","신비","죽은 이의 혼은 다시 태어난다."],["문","규칙","신비 과학","오갈 수 있는 다른 세상과 이어져 있다."],["기이","규칙","신비","꽃비가 내리거나 사람이 하늘로 오르는 것 같은 일이 정해진 규칙 없이 날씨처럼 일어난다."],["다른 역사","역사","자연 신비 과학","이 세계의 역사는 어느 때부터 우리가 아는 역사와 다르게 흘렀다."]].map(l=>({n:l[0],g:l[1],ps:l[2].split(" "),s:l[3]}));
+const CIV=[["부족","이 세계 사람들은 쓰는 도구가 적다.","돌도끼와 불"],["왕국","이 세계에는 기계가 없고, 사람과 짐승의 힘으로 산다.","칼과 성 · 조선, 무림"],["산업","이 세계 사람들은 기계로 물건을 만들고 기차와 배로 오가지만, 집집마다 쓰는 전자 기기는 없다.","증기 기관과 기차 · 경성, 서부극"],["현대","이 세계 사람들은 집집마다 전자 기기를 쓴다.","텔레비전에서 스마트폰까지"],["미래","이 세계에는 지금보다 앞선 기계가 있고, 사람들은 한 행성 안에서 산다.","인공 몸과 거대 도시"],["우주","이 세계 사람들은 기계를 타고 행성 사이를 오간다.","행성 사이를 나는 우주선"]];
+const TALK=["서술에는 이 세계에 있는 물건과 낱말을 쓴다.","인물의 말에 나오는 낱말은 인물이 살며 겪은 범위를 따른다."];
+const STEPS=[["섭리","이 세계를 움직이는 근본 질서"],["실재","그 섭리 아래 실제로 있는 것"],["문명","널리 쓰이는 기계의 수준"],["세계","그 모든 것이 모인 모습"]];
+const LEAF=Object.fromEntries(LEAVES.map(l=>[l.n,l])),GEX=Object.fromEntries(GROUPS);
+const shown=(l,p)=>p==="신비와 과학"?(l.ps.includes("신비")||l.ps.includes("과학")):l.ps.includes(p);
+const leavesOf=(p,g)=>LEAVES.filter(l=>shown(l,p)&&(!g||l.g===g));
+const groupsOf=p=>GROUPS.map(g=>g[0]).filter(g=>leavesOf(p,g).length);
+
+/* ===== 한국어 조사 ===== */
+const jong=w=>{const ch=w[w.length-1]||"",c=ch.charCodeAt(0);if(/[A-Za-z]/.test(ch))return "LMNRlmnr".includes(ch);if(/[0-9]/.test(ch))return "013678".includes(ch);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0;};
+const lastWord=w=>w.replace(/[^가-힣A-Za-z0-9]+$/,"").split(/[·\s]/).pop()||w;
+const iga=w=>w+(jong(lastWord(w))?"이":"가");
+const joinKo=a=>a.length<2?(a[0]||""):a.slice(0,-1).map(w=>w+(jong(lastWord(w))?"과":"와")).join(" ")+" "+a[a.length-1];
+const ERA_W={산업:"산업 시대",우주:"우주 시대"};
+function concept(st){if(!st.core)return"";const l=[st.core,...st.extra],W=`${st.civ?(ERA_W[st.civ]||st.civ)+"의 ":""}세계`;
+  if(st.prov==="자연")return st.core==="다른 역사"?`역사가 다르게 흐른 ${W}`:`우리가 아는 역사가 이어지는 ${W}`;
+  const pk=l.filter(n=>n!=="다른 역사");const lst=pk.length>=3?`${pk[0]}${jong(lastWord(pk[0]))?"과":"와"} ${pk.slice(1).join(", ")}`:joinKo(pk);let s=pk.length?`${iga(lst)} 있는`:"";
+  if(l.includes("다른 역사"))s=s?`역사가 다르게 흐르고 ${s}`:"역사가 다르게 흐른";return `${s} ${W}`.trim();}
+function draft(st){const out=[];const c=CIV.find(x=>x[0]===st.civ);if(c)out.push(c[1]);const p=PROV.find(x=>x[0]===st.prov);if(p&&p[1])out.push(p[1]);
+  [st.core,...st.extra].filter(Boolean).forEach(n=>out.push(LEAF[n].s));if(st.civ&&st.civ!=="현대")out.push(...TALK);return out;}
+
+
+/* ================================================================
+   하늘 단계 (섭리 + 실재를 한 하늘에서)
+   화면은 데이터를 '성질'로만 받는다: 이름, 문장, 섭리 목록, 묶음.
+   별의 자리·생김새·구역은 모두 계산한다. 손으로 정한 좌표는 없다.
+   ================================================================ */
+const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const calm=(()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}})();
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(seed){let s=seed>>>0||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
+
+/* ---------- 시험용 데이터 바꾸기 (?t=many|one|long|base1|base3) ---------- */
+const TEST=(()=>{try{return new URLSearchParams(location.search).get("t")||"";}catch(e){return"";}})();
+let LV=LEAVES.map(l=>({n:l.n,g:l.g,ps:l.ps.slice(),s:l.s}));let PV=PROV.map(p=>p.slice());
+if(TEST==="many"){const add=[];for(let i=0;i<24;i++){const src=LV[i%LV.length];add.push({n:["바람","그림자","거울","등불","탑","샘","씨앗","파도"][i%8]+(i>7?" "+(i>>3):""),g:GROUPS[i%5][0],ps:i%3===0?["신비"]:i%3===1?["과학"]:["신비","과학"],s:src.s});}LV=LV.concat(add);}
+if(TEST==="one")LV=[LV.find(l=>l.n==="마법")];
+if(TEST==="long"){let k=0;LV.forEach(l=>{if(k<5&&l.ps.length===1&&l.ps[0]==="신비"){l.n=["오래된 숲의 정령왕","끝없는 밤의 그림자","하늘을 나는 고래떼","잊혀진 왕국의 저주","별을 먹는 거대한 뱀"][k++];}});}
+if(TEST==="base1"){LV=LV.filter(l=>!(l.ps.length===1&&l.ps[0]==="과학")).map(l=>Object.assign(l,{ps:l.ps.filter(p=>p!=="과학")}));PV=PV.filter(p=>p[0]==="자연"||p[0]==="신비");}
+if(TEST==="base3"){LV.forEach((l,i)=>{if(["대가","상벌","운명","윤회"].includes(l.n))l.ps=["업보"];if(["체계","문"].includes(l.n))l.ps=["신비","과학","업보"];});PV.push(["업보","이 세계에는 행동이 반드시 돌아오는 질서가 있다.","행한 대로 돌아온다 · 인과, 응보"]);}
+
+/* ---------- 데이터에서 읽는 섭리 구조 ---------- */
+const NAT=(PV.find(p=>/자연/.test(p[0]))||["자연"])[0];
+/* 기본 기운: 별들의 섭리 목록에 나오는 이름 중 자연이 아닌 것(조합 이름 제외) */
+const BASES_ALL=[...new Set(LV.flatMap(l=>l.ps))].filter(p=>p!==NAT&&PV.some(q=>q[0]===p));
+const COMBOS=PV.filter(p=>p[0]!==NAT&&!BASES_ALL.includes(p[0])).map(p=>({name:p[0],set:BASES_ALL.filter(b=>p[0].includes(b))})).filter(c=>c.set.length>=2);
+const LV_ALL=LV,LEAF2=Object.fromEntries(LV_ALL.map(l=>[l.n,l]));
+/* 고른 섭리에 들어 있는 기운들(조합이면 둘 이상, 자연이면 없음) */
+function provSet(P){if(!P||P===NAT)return[];if(BASES_ALL.includes(P))return[P];const c=COMBOS.find(c=>c.name===P);return c?c.set.slice():[];}
+const allowedIn=(l,P)=>P===NAT?l.ps.includes(NAT):l.ps.some(p=>provSet(P).includes(p));
+let BASES=[];/* 지금 하늘의 기운들 */
+function setProv(P){ST.prov=P;BASES=BASES_ALL.filter(b=>provSet(P).includes(b));LV=LV_ALL.filter(l=>allowedIn(l,P));}
+const forceOf=l=>l.ps.filter(p=>BASES.includes(p));
+const catOf=l=>l.ps.includes(NAT)?"clear":forceOf(l).length>=2?"mix":forceOf(l).length===1?"b"+BASES.indexOf(forceOf(l)[0]):"clear";
+/* 별 생김새는 기운의 정체로(신비=번짐, 과학=또렷) */
+const shapeOf=l=>l.ps.includes(NAT)?[]:forceOf(l).map(b=>BASES_ALL.indexOf(b));
+const provShape=P=>provSet(P).map(b=>BASES_ALL.indexOf(b));
+const soloNat=l=>l.ps.length===1&&l.ps[0]===NAT;   /* 자연 하나뿐인 별: 혼자만 고를 수 있다 */
+const regOf=b=>{const i=BASES.indexOf(b);return i<0?null:REG["b"+i];};
+
+/* ---------- 크기와 구역 ---------- */
+let W=innerWidth,H=innerHeight,DPR=Math.min(2,devicePixelRatio||1);
+const SKY_TOP=.17,SKY_BOT=.70,LIGHT_Y=.11,PROV_Y=.04;
+let REG={},POS={},LAB={};
+function layoutRegions(){const counts={};LV.forEach(l=>{const c=catOf(l);counts[c]=(counts[c]||0)+1;});
+  const nb=BASES.length,x0=W*.04,x1=W*.96,mixN=counts.mix||0;REG={};
+  /* 섞이는 띠 폭은 별 수에 따라 12~22%, 기운 구역은 별 수에 비례(최소 24%) */
+  const mixW=nb>=2?W*clamp(.05+.03*Math.sqrt(mixN),.12,.28):0,avail=x1-x0-mixW*(nb-1);
+  const cnt=BASES.map((b,i)=>Math.max(1,counts["b"+i]||0)),tot=cnt.reduce((a,b)=>a+b,0);
+  let ws=cnt.map(c=>Math.max(avail*(nb===1?1:.24),avail*c/tot));const sc=avail/ws.reduce((a,b)=>a+b,0);ws=ws.map(w=>w*sc);
+  let x=x0;BASES.forEach((b,i)=>{REG["b"+i]={x:x,w:ws[i],y:H*SKY_TOP,h:H*(SKY_BOT-SKY_TOP),cx:x+ws[i]/2,base:b};x+=ws[i];if(i<nb-1){REG["mix"+i]={x:x,w:mixW,y:H*(SKY_TOP+.02),h:H*(SKY_BOT-SKY_TOP-.16)};x+=mixW;}});
+  if(nb>=2){const ms=Object.keys(REG).filter(k=>k.startsWith("mix")).map(k=>REG[k]);const a=ms[0],b=ms[ms.length-1];REG.mix={x:a.x,w:b.x+b.w-a.x,y:a.y,h:a.h,parts:ms};}
+  if(nb===0)REG.b0={x:x0,w:x1-x0,y:H*SKY_TOP,h:H*(SKY_BOT-SKY_TOP),cx:W/2};
+  const nc=counts.clear||0;REG.clear=nb===0?{cx:W/2,cy:H*.44,r:Math.min(H*.2,70+60*Math.sqrt(nc))}:{cx:W/2,cy:H*.645,r:nc?Math.min(H*.14,40+46*Math.sqrt(nc)):0};}
+/* 섞이는 별이 어느 섞임 띠로 갈지: 그 별의 기운들 가운데 */
+function mixRectFor(l){const f=forceOf(l).map(b=>BASES.indexOf(b)).sort((a,b)=>a-b);if(!REG.mix)return REG.b0;const a=f[0],b=f[f.length-1];
+  if(b-a===1&&REG["mix"+a])return REG["mix"+a];const mid=Math.floor((a+b)/2);return REG["mix"+Math.min(mid,BASES.length-2)]||REG.mix;}
+function layoutStars(){POS={};const items=LV.map(l=>{const c=catOf(l),r=rng(hashStr(l.n));let R,x,y;
+    if(c==="clear"){R=REG.clear;const a=r()*6.283,d=Math.sqrt(r())*R.r*.7;x=R.cx+Math.cos(a)*d;y=R.cy+Math.sin(a)*d*.55;}
+    else{R=c==="mix"?mixRectFor(l):REG[c]||REG.b0;x=R.x+R.w*(.1+.8*r());y=R.y+R.h*(.08+.84*r());}
+    return{n:l.n,g:l.g,c,R,x,y};});
+  if(items.length===1){items[0].x=W/2;items[0].y=H*.45;}
+  /* 구역 넓이와 별 수로 간격을 정한다(90~220px), 밀어내기 + 같은 묶음끼리 살짝 당기기 */
+  const area=W*.92*H*(SKY_BOT-SKY_TOP),dMin=clamp(Math.sqrt(area/Math.max(1,items.length))*.62,70,200);
+  for(let it=0;it<260;it++){const k=1-it/260;
+    for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];let dx=b.x-a.x,dy=(b.y-a.y)*1.25,d=Math.hypot(dx,dy)||.01;const want=a.c==="clear"||b.c==="clear"?dMin*.7:dMin;
+      if(d<want){const f=(want-d)/d*.5*.6;dx*=f;dy*=f/1.25;a.x-=dx;a.y-=dy;b.x+=dx;b.y+=dy;}
+      else if(a.g===b.g&&a.c===b.c&&d<want*2.2){const f=.012*k;a.x+=dx*f;a.y+=dy*f/1.25;b.x-=dx*f;b.y-=dy*f/1.25;}}
+    for(const s of items){if(s.c==="clear"){const R=REG.clear;const dx=s.x-R.cx,dy=(s.y-R.cy)/.55,d=Math.hypot(dx,dy),m=R.r*.85;if(d>m){s.x=R.cx+dx/d*m;s.y=R.cy+dy/d*m*.55;}continue;}
+      const R=s.R,p=24;s.x=clamp(s.x,R.x+p,R.x+R.w-p);s.y=clamp(s.y,R.y+p*.5,R.y+R.h-p*.5);
+      /* 빛이 기다리는 자리(위 가운데)는 비워 둔다 */
+      const lx=W/2,ly=H*LIGHT_Y;if(Math.abs(s.x-lx)<90&&s.y<ly+H*.13){s.y=ly+H*.13;}
+      /* 빈터 둘레도 비운다 */
+      if(REG.clear.r){const R2=REG.clear,dx=s.x-R2.cx,dy=(s.y-R2.cy)/.55,d=Math.hypot(dx,dy),m=R2.r+50;if(d<m){s.x=R2.cx+dx/d*m;s.y=R2.cy+dy/d*m*.55;}}}}
+  items.forEach(s=>POS[s.n]={x:s.x,y:s.y,c:s.c,g:s.g});}
+
+/* ---------- 노이즈 ---------- */
+function vnoise(seed){const P=new Uint8Array(512),r=rng(seed);const p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]];}for(let i=0;i<512;i++)P[i]=p[i&255];
+  const G=new Float32Array(256).map(()=>r());
+  return(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),xf=x-X,yf=y-Y,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=G[P[(X&255)+P[Y&255]]],b=G[P[((X+1)&255)+P[Y&255]]],c=G[P[(X&255)+P[(Y+1)&255]]],d=G[P[((X+1)&255)+P[(Y+1)&255]]];return lerp(lerp(a,b,u),lerp(c,d,u),v);};}
+const N1=vnoise(11),N2=vnoise(23),N3=vnoise(37),N4=vnoise(51);
+const fbm=(n,x,y,o)=>{let s=0,a=.5,f=1,t=0;for(let i=0;i<o;i++){s+=a*n(x*f,y*f);t+=a;a*=.5;f*=2.03;}return s/t;};
+
+/* ---------- 배경 7겹 ---------- */
+/* 1 바닥 기울기 + 비네트 + 필름 입자 / 2 신비의 가스 / 3 먼지 길 / 4 미세 별 / 5 작은 별 / 6 고를 수 없는 밝은 별 / (7 고르는 별은 SVG) */
+let gasField=null;
+/* 자연의 하늘: 우리가 아는 밤하늘처럼 비스듬한 은하수 한 줄기(먼지 길 포함) */
+function milkyAt(x,y){const nx=x/W,ny=y/H,c=.78-.62*nx+.05*(fbm(N2,nx*2,3.3,3)-.5),d=(ny-c)/.13,band=Math.exp(-d*d*1.4);if(band<.01)return 0;
+  const v=fbm(N1,nx*4+ny*1.5,ny*4,5),lane=Math.exp(-Math.pow((ny-c-.015+.03*(fbm(N3,nx*3,1,3)-.5))/.022,2));let g=band*(.45+.75*v)*(1-.7*lane);
+  if(REG.clear.r){const dx=(x-REG.clear.cx)/REG.clear.r,dy=(y-REG.clear.cy)/(REG.clear.r*.62);g*=.55+.45*sm(.5,1.4,Math.hypot(dx,dy));}return Math.max(0,g*.75);}
+function gasAt(x,y){/* 신비 구역의 가스 세기 0~1 (가스 캔버스와 별 밀도에서 같이 씀) */if(!BASES.length)return milkyAt(x,y);const R=regOf(BASES_ALL[0]);if(!R)return 0;
+  const nx=x/W,ny=y/H;let m;
+  if(BASES.length===1){m=sm(SKY_TOP-.1,SKY_TOP+.08,ny)*(1-sm(SKY_BOT-.02,SKY_BOT+.12,ny));}
+  else{const xr=(R.x+R.w)/W+.09*(fbm(N2,ny*2.2,4.1,3)-.5),tp=SKY_TOP-.06+.12*(fbm(N3,nx*2.4,1.7,3)-.5),bt=SKY_BOT+.02+.14*(fbm(N4,nx*2.1,8.3,3)-.5);
+    m=sm(-.04,.16,nx)*(1-sm(xr-.025,xr+.03,nx))*sm(tp-.1,tp+.08,ny)*(1-sm(bt-.1,bt+.08,ny));
+    /* 섞이는 띠로 가늘게 스며드는 줄기 */
+    if(REG.mix){const M=REG.mix,inb=sm(M.x/W-.02,M.x/W+.02,nx)*(1-sm((M.x+M.w)/W-.03,(M.x+M.w)/W+.02,nx))*sm(SKY_TOP,SKY_TOP+.08,ny)*(1-sm(SKY_BOT-.18,SKY_BOT-.06,ny));
+      const streak=Math.pow(1-Math.abs(2*fbm(N4,nx*3+ny*6,ny*2.2,3)-1),5);m=Math.max(m,inb*streak*.75);}}
+  if(REG.clear.r){const dx=(x-REG.clear.cx)/REG.clear.r,dy=(y-REG.clear.cy)/(REG.clear.r*.62),d=Math.hypot(dx,dy);m*=.25+.75*sm(.55,1.5,d);}
+  if(m<=0)return 0;
+  /* 휘감기는 결: 노이즈를 비틀어 겹친다 */
+  const sx=nx*2.6,sy=ny*2.6,wx=fbm(N2,sx+3.1,sy,4),wy=fbm(N3,sx,sy+7.3,4);
+  const v=fbm(N1,sx+2.2*(wx-.5)+ny*.8,sy+2.2*(wy-.5),5);let g=sm(.42,.8,v)*m;
+  /* 먼지 길: 굵은 줄기 두 개와 가는 갈래가 가스를 깎는다 */
+  const lane=Math.pow(1-Math.abs(2*fbm(N4,sx*.9+1.7*(wy-.5),sy*.9+1.7*(wx-.5),4)-1),7),fine=Math.pow(1-Math.abs(2*fbm(N3,sx*2.4+5,sy*2.4,3)-1),9);
+  g*=1-.72*lane-.35*fine;return Math.max(0,g);}
+function cluGeo(){const R=regOf(BASES_ALL[1]);if(!R)return null;const solo=BASES.length===1;return solo?{R,cx:W*.55,cy:H*.42,sx:W*.5,sy:H*.5,rad:W*.52,n:7500,solo}:{R,cx:R.x+R.w*.55,cy:H*.38,sx:Math.max(R.w*.9,W*.24),sy:H*.38,rad:Math.max(R.w*.95,W*.27),n:4200,solo};}
+function clusterAt(x,y){/* 과학 구역의 성단 밀도 0~1 */const G=cluGeo();if(!G)return 0;
+  const d2=((x-G.cx)/G.sx)**2+((y-G.cy)/G.sy)**2;let c=Math.exp(-d2*2.2);const inR=G.solo?1:sm(G.R.x-W*.04,G.R.x+W*.03,x);return c*inR;}
+function clusterAt3(x,y){/* 세 번째 기운: 촘촘한 줄무늬 별(성질만 다르게) */const R=regOf(BASES_ALL[2]);if(!R)return 0;const cx=R.x+R.w/2,cy=H*.42;const d2=((x-cx)/(R.w*.5))**2+((y-cy)/(H*.32))**2;return Math.exp(-d2*1.6)*sm(R.x-W*.03,R.x+W*.02,x);}
+function drawBackground(cB,cA,cC,cS){
+  [cB,cA,cC,cS].forEach(c=>{c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);});
+  const b=cB.getContext("2d");b.setTransform(DPR,0,0,DPR,0,0);
+  /* 1 바닥 */let g=b.createRadialGradient(W*.5,H*.42,0,W*.5,H*.42,Math.hypot(W,H)*.62);g.addColorStop(0,"#0b0c10");g.addColorStop(.55,"#07080b");g.addColorStop(1,"#020203");b.fillStyle=g;b.fillRect(0,0,W,H);
+  /* 2·3 신비 가스 (반 해상도로 계산해 부드럽게 늘림) */
+  const gw=Math.ceil(W/2),gh=Math.ceil(H/2),gc=document.createElement("canvas");gc.width=gw;gc.height=gh;const gx=gc.getContext("2d"),img=gx.createImageData(gw,gh);
+  gasField=new Float32Array(gw*gh);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const v=gasAt(x*2+1,y*2+1);gasField[y*gw+x]=v;const k=(y*gw+x)*4;img.data[k]=242;img.data[k+1]=238;img.data[k+2]=232;img.data[k+3]=Math.min(255,v*255);}
+  gx.putImageData(img,0,0);const a=cA.getContext("2d");a.setTransform(DPR,0,0,DPR,0,0);a.imageSmoothingQuality="high";a.globalAlpha=.11;a.drawImage(gc,0,0,W,H);a.globalAlpha=.05;a.filter="blur(14px)";a.drawImage(gc,0,0,W,H);a.filter="none";a.globalAlpha=1;
+  /* 성단(과학)의 아주 옅은 빛 */
+  const c=cC.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);
+  {const G=cluGeo();if(G){const cx=G.cx,cy=G.cy;const gg=c.createRadialGradient(cx,cy,0,cx,cy,G.rad*1.05);gg.addColorStop(0,"rgba(225,232,245,.07)");gg.addColorStop(.45,"rgba(225,232,245,.03)");gg.addColorStop(1,"rgba(225,232,245,0)");c.fillStyle=gg;c.fillRect(0,0,W,H);}}
+  /* 4·5 별 */
+  const s=cS.getContext("2d");s.setTransform(DPR,0,0,DPR,0,0);const r=rng(777);
+  const dens=(x,y)=>{const gi=gasField[Math.min(gh-1,y>>1)*gw+Math.min(gw-1,x>>1)]||0;let d=.35+2.4*gi;
+    if(REG.clear.r){const dx=(x-REG.clear.cx)/REG.clear.r,dy=(y-REG.clear.cy)/(REG.clear.r*.62);d*=.25+.75*sm(.6,1.4,Math.hypot(dx,dy));}return d;};
+  const dot=(ctx,x,y,rad,al,col)=>{ctx.fillStyle=`rgba(${col||"255,255,255"},${al.toFixed(3)})`;if(rad<.7){ctx.fillRect(x-rad,y-rad,rad*2,rad*2);}else{ctx.beginPath();ctx.arc(x,y,rad,0,6.283);ctx.fill();}};
+  let n=0,tries=0;const N4c=Math.round(6000*W*H/(1440*860));
+  while(n<N4c&&tries<N4c*6){tries++;const x=r()*W,y=r()*H;if(r()*3.2>dens(x,y))continue;n++;dot(s,x,y,.3+r()*.45,.05+Math.pow(r(),2)*.3);}
+  /* 성단 미세 별: 중심이 가장자리의 6~8배 */
+  {const G=cluGeo();if(G){for(let i=0;i<G.n;i++){const a=r()*6.283,rr=Math.pow(r(),.95)*G.rad;const x=G.cx+Math.cos(a)*rr,y=G.cy+Math.sin(a)*rr*.75;if(!G.solo&&x<G.R.x-W*.03)continue;const cen=Math.exp(-Math.pow(rr/G.rad,2)*2.5);dot(s,x,y,.3+r()*.5,(.08+Math.pow(r(),1.5)*.4)*(.55+.6*cen),"232,238,255");}
+    for(let i=0;i<(G.solo?220:120);i++){const a=r()*6.283,rr=Math.pow(r(),.8)*G.rad;const x=G.cx+Math.cos(a)*rr,y=G.cy+Math.sin(a)*rr*.75;if(!G.solo&&x<G.R.x-W*.03)continue;dot(s,x,y,.8+r()*.6,.3+r()*.35,"236,242,255");}}}
+  {const R=regOf(BASES_ALL[2]);if(R)for(let i=0;i<1100;i++){const x=R.x+r()*R.w,y=H*(.2+r()*.5);if(r()>clusterAt3(x,y))continue;dot(s,x,y,.35+r()*.4,.1+r()*.3,"240,236,250");}}
+  /* 5 작은 별 */
+  for(let i=0,m=0;m<Math.round(460*W*H/(1440*860))&&i<6000;i++){const x=r()*W,y=r()*H;if(r()*2.6>dens(x,y)+1.6*clusterAt(x,y))continue;m++;dot(s,x,y,.8+r()*.65,.3+r()*.4);}
+  /* 6 고를 수 없는 밝은 별: 고르는 별의 55~65% 밝기, 아주 짧고 흐린 빛살 */
+  const pts=Object.values(POS);let k6=0;for(let i=0;i<600&&k6<22;i++){const x=W*(.03+r()*.94),y=H*(.06+r()*.72);if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<70))continue;if(Math.abs(x-W/2)<80&&y<H*.25)continue;if(y>H*.8)continue;k6++;
+    const al=.5+r()*.15,rad=1.3+r()*.8;const hg=s.createRadialGradient(x,y,0,x,y,9);hg.addColorStop(0,`rgba(255,255,255,${(al*.5).toFixed(3)})`);hg.addColorStop(1,"rgba(255,255,255,0)");s.fillStyle=hg;s.fillRect(x-9,y-9,18,18);
+    dot(s,x,y,rad,al);s.strokeStyle=`rgba(255,255,255,${(al*.35).toFixed(3)})`;s.lineWidth=.6;const L=6+r()*6;s.beginPath();s.moveTo(x-L,y);s.lineTo(x+L,y);s.moveTo(x,y-L*1.3);s.lineTo(x,y+L*1.3);s.stroke();}
+  /* 비네트 + 필름 입자(어두운 기울기의 계단 무늬를 막는다) */
+  const v=s.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.45,Math.hypot(W,H)*.6);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.32)");s.fillStyle=v;s.fillRect(0,0,W,H);
+  const gn=document.createElement("canvas");gn.width=256;gn.height=256;const gnx=gn.getContext("2d"),gi=gnx.createImageData(256,256),rr=rng(99);for(let i=0;i<gi.data.length;i+=4){const q=rr()*255;gi.data[i]=gi.data[i+1]=gi.data[i+2]=q;gi.data[i+3]=7;}gnx.putImageData(gi,0,0);s.fillStyle=s.createPattern(gn,"repeat");s.fillRect(0,0,W,H);}
+
+/* ---------- 묶음의 색: 실제 별의 온도 색을 채도 낮게(빛번짐·빛살에만, 글자는 흰색) ----------
+   묶음 순서대로 자동 배정한다. 묶음이 늘면 팔레트를 돌려 쓴다. */
+const TEMP=[[255,158,84],[255,222,140],[150,198,255],[112,140,255],[255,104,86],[255,200,90],[190,215,255]];
+const GROUP_I=Object.fromEntries(GROUPS.map((g,i)=>[g[0],i]));
+const TMODE=(()=>{try{return new URLSearchParams(location.search).get("tint")||"halo";}catch(e){return"halo";}})();
+let TINT="",TINTR="";const TINTS={};
+function tintId(ci){if(ci==null)return"";if(TINTS[ci])return TINTS[ci];const c0=TEMP[ci%TEMP.length],mixw=TMODE==="mid"?.45:0,c=c0.map(v=>Math.round(v*(1-mixw)+255*mixw)),rgb=`rgb(${c.join(",")})`,core=TMODE==="halo"?"#fbfbfb":`rgb(${c.map(v=>Math.round(v*.5+255*.5)).join(",")})`,defs=$("#sky defs"),id="t"+ci;
+  const rg=mk("radialGradient",{id:"g3"+id},defs);(TMODE==="halo"?[[0,.95],[.18,.55],[.45,.16],[1,0]]:[[0,.9],[.22,.42],[.5,.1],[1,0]]).forEach(([o,a])=>mk("stop",{offset:o,"stop-color":o===0&&TMODE!=="halo"?core:o===0?"#fff":rgb,"stop-opacity":a},rg));
+  const mkL=(nm,x2,y2)=>{const lg=mk("linearGradient",{id:nm+id,x1:0,y1:0,x2,y2},defs);[[0,0],[.22,.4],[.5,1],[.78,.4],[1,0]].forEach(([o,a])=>mk("stop",{offset:o,"stop-color":o===.5?core:rgb,"stop-opacity":a},lg));};
+  mkL("rayH",1,0);mkL("rayV",0,1);TINTS[ci]={id,core,rid:TMODE==="halo"?"":id};return TINTS[ci];}
+/* ---------- 별 그리기 (씨앗: 생김새가 섭리를 말한다) ---------- */
+function rays(g,h,v,o,t=.72,up){mk("path",{d:`M${-h/2} 0L0 ${-t}L${h/2} 0L0 ${t}Z`,fill:`url(#rayH${TINTR})`,opacity:o},g);
+  if(up==null)mk("path",{d:`M0 ${-v/2}L${t} 0L0 ${v/2}L${-t} 0Z`,fill:`url(#rayV${TINTR})`,opacity:o},g);else mk("path",{d:`M0 ${-up}L${t} 0L0 ${v}L${-t} 0Z`,fill:"url(#rayL)",opacity:o},g);}
+/* 씨앗별: 섭리의 기운마다 '특징' 하나. 기운이 늘면 특징 목록에서 차례로 받는다(데이터가 늘어도 자동).
+   0 번짐(신비) · 1 곁별(과학) · 2 여섯 갈래 · 3 꼬리 · 4 티끌 · 5 맥동 · 6 비낀 빛
+   기운이 둘 이상인 섭리는 그 기운들의 별이 서로 곁에 선 쌍성·삼중성이 된다. 자연(기운 없음)은 맑은 별 하나. */
+const TRAITS=["번짐","곁별","여섯 갈래","꼬리","티끌","맥동","비낀 빛"];
+function seedBody(p,forces,s,bi,ci,strong){const T=ci!=null?tintId(ci):null;TINT=T?T.id:"";TINTR=T?T.rid:"";const CORE=T?T.core:"#fbfbfb";
+  const g=mk("g",{},p),K=strong?1:.6;/* strong: 섭리 화면(크게, 또렷하게) / 아니면 하늘의 작은 별(은은하게) */
+  const plain=(q,o,ss)=>{o=o||{};ss=ss||s;mk("circle",{r:(o.halo||17)*ss*(TINT&&TMODE==="halo"?1.35:1),fill:`url(#g3${TINT})`,opacity:o.ha??.85},q);rays(q,(o.rh||56)*ss,(o.rh||56)*1.45*ss,o.ro??.8,o.t??.72);const c=mk("circle",{r:(o.c||3)*ss,fill:CORE},q);return c;};
+  const trait=(q,ti,ss,k)=>{ti=ti%TRAITS.length;const R0=rng(97+ti*13+bi*7);
+    if(ti===0){const w=mk("g",{class:"breathe",style:`animation-delay:-${(bi*1.7)%5}s`},q);mk("ellipse",{rx:30*ss,ry:24*ss,fill:"#fff",opacity:.13*k,filter:"url(#wob)"},w);mk("ellipse",{cx:6*ss,cy:-4*ss,rx:18*ss,ry:14*ss,fill:"#fff",opacity:.09*k,filter:"url(#wob)"},w);plain(q,{halo:18},ss);}
+    else if(ti===1){plain(q,{halo:10,rh:52,t:.48,c:2.6,ro:.95},ss);const cx=15*ss,cy=-11*ss;mk("circle",{cx,cy,r:5*ss,fill:"url(#g3)",opacity:.5*k+.2},q);mk("circle",{cx,cy,r:1.6*ss,fill:"#fff",opacity:.65+.35*k},q);}
+    else if(ti===2){mk("circle",{r:13*ss,fill:`url(#g3${TINT})`,opacity:.85},q);[0,60,120].forEach(a=>{const d=mk("g",{transform:`rotate(${a})`},q);rays(d,0,50*ss,.8,.55);});mk("circle",{r:2.7*ss,fill:CORE},q);}
+    else if(ti===3){const tl=mk("path",{d:`M0 0Q${-14*ss} ${10*ss} ${-34*ss} ${26*ss}`,stroke:"#fff","stroke-width":5*ss,"stroke-linecap":"round",fill:"none",opacity:.1*k+.04,filter:"url(#wob)"},q);plain(q,{halo:15},ss);}
+    else if(ti===4){plain(q,{halo:14},ss);for(let i=0;i<7;i++){const a=R0()*6.283,d=(9+R0()*12)*ss;mk("circle",{cx:Math.cos(a)*d,cy:Math.sin(a)*d,r:(.7+R0()*.6)*ss,fill:"#fff",opacity:.45+.4*R0()},q);}}
+    else if(ti===5){const c=plain(q,{halo:16},ss);c.setAttribute("class","breathe");c.setAttribute("style",`animation-duration:3.2s;animation-delay:-${bi%3}s`);mk("circle",{r:26*ss,fill:"url(#g2)",opacity:.12*k,class:"breathe",style:"animation-duration:3.2s"},q);}
+    else{const d=mk("g",{transform:"rotate(45)"},q);plain(d,{halo:14,rh:58},ss);rays(q,0,22*ss,.35,.4);}};
+  const F=forces||[];
+  if(!F.length){/* 자연: 가장 맑고 고요한 별 */plain(g,{halo:16,rh:60,c:3.2,ro:.85});}
+  else if(F.length===1)trait(g,F[0],s,K);
+  else{/* 여러 기운: 서로 곁에 선 별들(쌍성·삼중성), 각자 자기 특징 */const n=F.length,rad=(n===2?9:11)*s,rot=(-20+(bi*37)%40)*Math.PI/180;
+    F.forEach((ti,i)=>{const a=rot+i*2*Math.PI/n+(n===2?0:-Math.PI/2),q=mk("g",{transform:`translate(${(Math.cos(a)*rad).toFixed(1)},${(Math.sin(a)*rad).toFixed(1)})`},g);trait(q,ti,s*(n===2?.78:.66),K*.85);});}
+  TINT="";TINTR="";return g;}
+
+/* ---------- 상태 ---------- */
+/* 별자리는 최대 네 별(핵심 1 + 함께 3). 설정값 하나라 나중에 바꿀 수 있다 */
+const MAX_STARS=4;
+let ST={sel:[],prov:null,asked:null,down:false};
+const full=()=>ST.sel.length>=MAX_STARS;
+let asking=null,hover=null,lightP={x:0,y:0},qShown=false,qTimer=null,busy=false;
+const core=()=>ST.sel[0]||null;
+/* 별자리 선: 고른 순서대로, 새 별은 앞서 고른 별 가운데 가장 가까운 별과 잇는다 */
+function links(){const L=[];for(let i=1;i<ST.sel.length;i++){const p=POS[ST.sel[i]];let best=null,bd=1e9;for(let j=0;j<i;j++){const q=POS[ST.sel[j]],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;best=ST.sel[j];}}L.push([best,ST.sel[i]]);}return L;}
+function curProv(){if(!ST.prov)return{kind:"none"};const S=provSet(ST.prov);return{kind:"one",name:ST.prov,combo:S.length>1?S:null};}
+
+/* ---------- 이름표 자리: 아래 → 오른쪽 → 왼쪽 → 위, 겹치면 다음 자리 ---------- */
+function wrapName(n){if(n.length<=6)return[n];const cut=[...n].map((ch,i)=>(ch===" "||ch==="·")?i:-1).filter(i=>i>0);if(cut.length){const mid=n.length/2;const c=cut.sort((a,b)=>Math.abs(a-mid)-Math.abs(b-mid))[0];return[n.slice(0,n[c]==="·"?c+1:c).trim(),n.slice(c+1).trim()];}const m=Math.ceil(n.length/2);return[n.slice(0,m),n.slice(m)];}
+function placeLabels(){LAB={};const boxes=[];const stars=Object.entries(POS).map(([n,p])=>({x:p.x,y:p.y,n}));
+  const LW=waitPos();const fs=14,order=Object.keys(POS).sort((a,b)=>(ST.sel.includes(b)?1:0)-(ST.sel.includes(a)?1:0));
+  for(const n of order){const p=POS[n],lines=wrapName(n),isSel=ST.sel.includes(n),f=isSel?(n===core()?15:14):fs,w=Math.max(...lines.map(l=>l.length))*f*.98+6,h=lines.length*f*1.25;
+    const gap=n===core()?24:20;const opts=isSel?[["r",p.x+gap,p.y-h/2+f*.85],["b",p.x,p.y+gap+6],["l",p.x-gap,p.y-h/2+f*.85],["t",p.x,p.y-gap-4-h]]:[["b",p.x,p.y+22],["r",p.x+16,p.y-h/2+f*.85],["l",p.x-16,p.y-h/2+f*.85],["t",p.x,p.y-18-h]];
+    let pick=null;for(const [side,x,y] of opts){const bx=side==="b"||side==="t"?{x0:x-w/2,x1:x+w/2}:side==="r"?{x0:x,x1:x+w}:{x0:x-w,x1:x};bx.y0=side==="b"||side==="t"?y:y-f*.85;bx.y1=bx.y0+h;
+      const hit=boxes.some(b=>!(bx.x1<b.x0||bx.x0>b.x1||bx.y1<b.y0||bx.y0>b.y1))||stars.some(s=>s.n!==n&&s.x>bx.x0-8&&s.x<bx.x1+8&&s.y>bx.y0-8&&s.y<bx.y1+8)||bx.y1>H*.84||bx.x0<4||bx.x1>W-4||(ST.sel.length&&LW.x>bx.x0-34&&LW.x<bx.x1+80&&LW.y>bx.y0-30&&LW.y<bx.y1+24);
+      if(!hit){pick={side,x,y,bx};break;}}
+    if(!pick){const [side,x,y]=opts[0];pick={side,x,y,bx:{x0:x-w/2,x1:x+w/2,y0:y,y1:y+h}};}
+    boxes.push(pick.bx);LAB[n]={side:pick.side,x:pick.x,y:pick.y,lines,f};}}
+
+/* ---------- 그리기 ---------- */
+let starEls={},LASTOP={},LASTLB={},LASTSC={};
+function regionLabels(g){return;/* 구역 이름은 별자리 이름처럼 보여 헷갈려서 쓰지 않는다(구역은 별 생김새와 하늘 결로 보인다) */if(BASES.length<2)return;BASES.forEach((b,i)=>{const R=REG["b"+i];if(!R||!LV.some(l=>catOf(l)==="b"+i))return;const t=mk("text",{x:R.x+R.w/2,y:H*.115,"text-anchor":"middle",class:"sm","font-size":13,fill:"#fff",opacity:.3,"letter-spacing":".3em"},g);t.textContent=b;});}
+function draw(){const gS=$("#gStars"),gL=$("#gLabels"),gN=$("#gLines");gS.textContent="";gL.textContent="";gN.textContent="";starEls={};
+  regionLabels(gL);placeLabels();const P=curProv(),solo=ST.sel.length===1&&soloNat(LEAF2[ST.sel[0]]),closed=solo||full();
+  const inProv=n=>{if(!ST.sel.length)return true;if(solo)return catOf(LEAF2[n])==="clear";if(full())return ST.sel.includes(n);return true;};
+  LV.forEach((l,i)=>{const p=POS[l.n],isC=l.n===core(),isX=!isC&&ST.sel.includes(l.n),hv=hover===l.n;const c=catOf(l);
+    const kind=shapeOf(l);const s=isC?1.85:isX?1.45:1;
+    const op=inProv(l.n)?(ST.sel.length&&!isC&&!isX?.8:1):.3,prev=LASTOP[l.n]??op;LASTOP[l.n]=op;const g=mk("g",{class:"star",transform:`translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`,opacity:prev,style:"transition:opacity .9s ease"},gS);if(prev!==op)requestAnimationFrame(()=>requestAnimationFrame(()=>g.setAttribute("opacity",op)));
+    /* 크기가 바뀌면 이전 크기에서 부드럽게 커지거나 작아진다 */const prevS=LASTSC[l.n]??s;LASTSC[l.n]=s;const gr=mk("g",{style:`transform:scale(${(prevS/s).toFixed(3)});transition:transform ${prevS<s?.55:.4}s ${prevS<s?"cubic-bezier(.34,1.5,.64,1)":"ease"}`},g);if(prevS!==s)requestAnimationFrame(()=>requestAnimationFrame(()=>{gr.style.transform="scale(1)";}));
+    if(isC)mk("circle",{r:66,fill:"url(#g2)",opacity:full()?.3:.24},gr);else if(isX)mk("circle",{r:46,fill:"url(#g2)",opacity:full()?.2:.14},gr);
+    const sc=mk("g",{class:"sc",style:`transform:scale(${hv?1.28:1})`},gr);seedBody(sc,kind,s,i,GROUP_I[l.g]);
+    const hitc=mk("circle",{r:24,fill:"transparent",style:"cursor:pointer"},g);
+    hitc.addEventListener("mouseenter",()=>{hover=l.n;sc.style.transform="scale(1.28)";band();});
+    hitc.addEventListener("mouseleave",()=>{if(hover===l.n){hover=null;sc.style.transform="scale(1)";band();}});
+    hitc.addEventListener("click",e=>{e.stopPropagation();pick(l.n);});
+    starEls[l.n]=g;
+    /* 이름 */const L=LAB[l.n],anchor=L.side==="b"||L.side==="t"?"middle":L.side==="r"?"start":"end";
+    const many=LV.length>40&&!ST.sel.includes(l.n)&&!hv;
+    const t=mk("text",{x:L.x,y:L.side==="b"||L.side==="t"?L.y+L.f*.85:L.y,"text-anchor":anchor,class:isC?"nm":"sm","font-size":L.f,fill:"#fff","font-weight":isC?700:isX?600:400,opacity:LASTLB[l.n]??(many?0:(inProv(l.n)?(isC?1:isX?.95:.75):.25)),style:"transition:opacity .9s ease"},gL);{const lo=many?0:(inProv(l.n)?(isC?1:isX?.95:.75):.25);if((LASTLB[l.n]??lo)!==lo)requestAnimationFrame(()=>requestAnimationFrame(()=>t.setAttribute("opacity",lo)));LASTLB[l.n]=lo;}
+    L.lines.forEach((ln,k)=>{const ts=mk("tspan",{x:L.x,dy:k?L.f*1.25:0},t);ts.textContent=ln;});});
+  links().forEach(([a,b])=>{const A=POS[a],B=POS[b],len=Math.hypot(B.x-A.x,B.y-A.y)||1,cuts=[];
+    /* 상관없는 별 곁에서는 선을 살짝 끊어, 그 별이 별자리에 든 것처럼 보이지 않게 */
+    for(const n in POS){if(n===a||n===b)continue;const q=POS[n],t=((q.x-A.x)*(B.x-A.x)+(q.y-A.y)*(B.y-A.y))/(len*len);if(t<=0||t>=1)continue;const dd=Math.abs((q.x-A.x)*(B.y-A.y)-(q.y-A.y)*(B.x-A.x))/len;if(dd<14){const h=Math.sqrt(196-dd*dd)/len;cuts.push([t-h,t+h]);}}
+    cuts.sort((p,q)=>p[0]-q[0]);let t=0,d="";const at=u=>`${(A.x+(B.x-A.x)*u).toFixed(1)} ${(A.y+(B.y-A.y)*u).toFixed(1)}`;for(const [c0,c1] of cuts){if(c0>t)d+=`M${at(t)}L${at(c0)}`;t=Math.max(t,c1);}if(t<1)d+=`M${at(t)}L${at(1)}`;
+    const el=mk("path",{d,stroke:"#fff","stroke-width":full()?1.15:1,opacity:full()?.78:.55,"stroke-linecap":"round",fill:"none"},gN);el._ab=[a,b];});
+  /* 섭리가 드러나면 그 하늘이 밝아진다 */
+  $("#cvGasA").style.opacity=closed?.25:ST.sel.length?1:.85;$("#cvGasB").style.opacity=closed?.25:ST.sel.length?1:.85;
+  provMarker(gL);
+  $("#cvStars").style.opacity=closed?.6:1;
+  band();}
+function worldTitle(){if(!ST.sel.length)return"";const P=curProv(),pn=P.kind==="one"?P.name:P.kind==="ask"?P.cands[0]:"";
+  const t=concept({prov:pn,core:ST.sel[0],extra:ST.sel.slice(1),civ:null});const tag=P.kind==="one"?P.name:P.kind==="ask"?P.cands.join(" 또는 "):"";return t+(tag?`<span class="tg">${tag}</span>`:"");}
+let lastTitle="";function setTitle(){const t=worldTitle(),w=$("#bw");if(t===lastTitle)return;lastTitle=t;w.classList.add("out");setTimeout(()=>{w.innerHTML=t;w.classList.remove("out");},lastTitle&&w.innerHTML?180:0);}
+function band(){if(STAGE==="A"){bandA();return;}const P=curProv();setTitle();if(asking&&!hover){$("#bn").textContent="어느 쪽 세계인가요?";$("#bd").textContent=asking;$("#bh").textContent="갈라진 빛 하나를 누르세요";$("#bb").classList.add("on");return;}
+  const bb=$("#bb");if(hover&&LEAF2[hover]){const n=hover,l=LEAF2[n],isC=n===core(),isX=ST.sel.includes(n)&&!isC;
+    $("#bn").textContent=n;$("#bd").textContent=l.s;
+    const after=ST.sel.length-1-ST.sel.indexOf(n);
+    $("#bh").textContent=isC?(ST.sel.length>1?"다시 누르면 별자리가 모두 지워집니다":"다시 누르면 뺍니다"):isX?(after>0?`다시 누르면 이 별과 그 뒤에 고른 ${after}개가 함께 빠집니다`:"다시 누르면 뺍니다"):soloNat(l)?"누르면 이것 하나만 남습니다":(ST.sel.length===1&&soloNat(LEAF2[ST.sel[0]]))?"누르면 이것으로 바꿉니다":full()?`별자리는 ${["","한","두","세","네","다섯","여섯","일곱","여덟"][MAX_STARS]||MAX_STARS+"개의"} 별까지예요. 하나를 빼면 더할 수 있어요`:!ST.sel.length?"누르면 이 세계의 핵심이 됩니다":"누르면 이 세계에 더합니다";
+    bb.classList.add("on");}
+  else if(hover==="PROVTOP"){$("#bn").textContent=`섭리 · ${ST.prov}`;$("#bd").textContent=(PV.find(p=>p[0]===ST.prov)||[])[1]||((PV.find(p=>p[0]===ST.prov)||["","",""])[2]||"").split(" · ")[0];$("#bh").textContent="누르면 섭리로 올라갑니다";bb.classList.add("on");}
+  else if(hover==="LIGHT"&&ST.sel.length){$("#bn").textContent="내려가기";$("#bd").textContent=ST.sel.join(" · ");$("#bh").textContent="이 별자리를 안고 행성으로 내려갑니다";bb.classList.add("on");}
+  else bb.classList.remove("on");}
+
+/* ---------- 빛 ---------- */
+let lightEl=null,lightLab=null,trailA=null,trailB=null,splitEls=[],flight=0;
+function buildLight(){const g=$("#gLight");g.textContent="";$("#gTrail").textContent="";lightEl=mk("g",{},g);const i=mk("g",{style:"pointer-events:none"},lightEl);
+  mk("circle",{r:110,fill:"url(#g2)",opacity:.12},i);mk("circle",{r:30,fill:"url(#g3)",opacity:.95},i);rays(i,100,88,.9,.72,46);mk("circle",{r:4.6,fill:"#fff"},i);
+  lightLab=mk("text",{x:24,y:5,"text-anchor":"start",class:"sm","font-size":13,fill:"#fff",opacity:0},lightEl);lightLab.textContent="내려가기";
+  const hit=mk("circle",{r:34,fill:"transparent"},lightEl);
+  hit.addEventListener("mouseenter",()=>{hover="LIGHT";hit.style.cursor=STAGE==="B"&&ST.sel.length?"pointer":"default";if(!ST.sel.length)showQ(true,true);band();});
+  hit.addEventListener("mouseleave",()=>{if(hover==="LIGHT"){hover=null;band();}});
+  hit.addEventListener("click",e=>{e.stopPropagation();descend();});
+  trailA=newTrail();trailB=newTrail();}
+const newTrail=()=>mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round"},$("#gTrail"));
+function placeLight(){lightEl.setAttribute("transform",`translate(${lightP.x.toFixed(1)},${lightP.y.toFixed(1)})`);
+  lightLab.setAttribute("opacity",STAGE==="B"&&ST.sel.length&&!busy?.6:0);}
+function trailPath(pts){if(pts.length<2)return"";let d=`M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  d+=`C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;}return d;}
+/* 빛이 기다리는 자리: 핵심 별 곁에서 다른 별·이름과 가장 넉넉히 떨어진 곳(아래쪽을 먼저) */
+function waitPos(){const c=core();if(!c)return{x:W/2,y:H*LIGHT_Y};const p=POS[c];let best=null,bs=-1;
+  for(const dist of [H*.13,H*.17,H*.21])for(const deg of [90,70,110,50,130,30,150]){const a=deg*Math.PI/180,x=p.x+Math.cos(a)*dist*.9,y=p.y+Math.sin(a)*dist;if(x<70||x>W-70||y>H*.8||y<H*.2)continue;
+    let cl=1e9;for(const n in POS){if(n===c)continue;const q=POS[n];cl=Math.min(cl,Math.hypot((q.x-x)*.8,q.y+14-y));}
+    const sc=Math.min(cl,140)-(deg===90?0:4)-dist*.05;if(sc>bs){bs=sc;best={x,y};}if(cl>=110&&deg<=110)return{x,y};}
+  return best||{x:p.x,y:Math.min(p.y+H*.14,H*.8)};}
+/* 궤적: 위(빛이 온 곳) → 핵심 별(A) 그리고 핵심 별 → 기다리는 자리(B). B는 빛이 지나가는 만큼만 그려진다 */
+const topPts=()=>[{x:W/2,y:H*PROV_Y},{x:W/2,y:H*LIGHT_Y}];
+function trailsFor(c,to){if(!c)return{a:trailPath(topPts()),b:""};const p=POS[c];const A=topPts().concat([{x:p.x,y:p.y}]);
+  const dx=to.x-p.x,dy=to.y-p.y;return{a:trailPath(A),b:`M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${(p.x+dx*.15).toFixed(1)} ${(p.y+dy*.55).toFixed(1)} ${(to.x-dx*.35).toFixed(1)} ${(to.y-dy*.25).toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`};}
+function fadeOut(el){if(!el)return;el.style.transition="opacity .45s ease";el.style.opacity="0";setTimeout(()=>el.remove(),500);}
+const eio=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,eo=k=>1-Math.pow(1-k,3);
+function anim(ms,f,id){return new Promise(res=>{if(calm||ms<=0){f(1);res();return;}const t0=performance.now();(function st(now){if(id!==flight){res("x");return;}const k=clamp((now-t0)/ms,0,1);f(k);k<1?requestAnimationFrame(st):res();})(t0);});}
+async function flyLight(){const id=++flight,c=core(),to=waitPos(),from={x:lightP.x,y:lightP.y},T=trailsFor(c,to);busy=true;placeLight();
+  if(!c){fadeOut(trailA);fadeOut(trailB);trailA=newTrail();trailB=newTrail();trailA.setAttribute("d",T.a);
+    const d=Math.hypot(to.x-from.x,to.y-from.y);await anim(clamp(d*1.1,300,900),k=>{const e=eio(k);lightP.x=lerp(from.x,to.x,e);lightP.y=lerp(from.y,to.y,e);placeLight();},id);if(id===flight){busy=false;placeLight();}return;}
+  /* 한 번의 연속된 움직임: (위에서 또는 지난 자리에서) 핵심 별을 지나 기다리는 자리까지 멈추지 않고 간다. 궤적은 빛 뒤를 따라 그려진다 */
+  const atIdle=Math.hypot(from.x-W/2,from.y-H*LIGHT_Y)<4,p=POS[c];fadeOut(trailB);trailB=newTrail();trailB.setAttribute("d",T.b);const segs=[];
+  if(atIdle){trailA.setAttribute("d",T.a);const LA=trailA.getTotalLength();let L0=0,bd=1e9;for(let l=0;l<Math.min(LA,H*.4);l+=1.5){const q=trailA.getPointAtLength(l),dd=Math.hypot(q.x-from.x,q.y-from.y);if(dd<bd){bd=dd;L0=l;}}segs.push({el:trailA,a:L0,b:LA,reveal:true});}
+  else{fadeOut(trailA);trailA=newTrail();trailA.setAttribute("d",T.a);trailA.style.opacity="0";trailA.style.transition="opacity .5s ease";requestAnimationFrame(()=>{if(trailA)trailA.style.opacity="1";});
+    const mid={x:(from.x+p.x)/2+(p.y-from.y)*.12,y:(from.y+p.y)/2-(p.x-from.x)*.12},tmp=mk("path",{d:`M${from.x} ${from.y}Q${mid.x} ${mid.y} ${p.x} ${p.y}`,fill:"none",stroke:"none"},$("#gTrail"));segs.push({el:tmp,a:0,b:tmp.getTotalLength(),reveal:false,tmp:true});}
+  const LB=trailB.getTotalLength();segs.push({el:trailB,a:0,b:LB,reveal:true});
+  segs.forEach(sg=>{if(sg.reveal){const L=sg.el.getTotalLength();sg.L=L;sg.el.setAttribute("stroke-dasharray",`${L} ${L}`);sg.el.setAttribute("stroke-dashoffset",L-sg.a);}});
+  const total=segs.reduce((t,sg)=>t+(sg.b-sg.a),0);
+  const r=await anim(clamp(total*1.15,450,1300),k=>{let u=eio(k)*total,found=false;for(const sg of segs){const len=sg.b-sg.a,v=found?0:Math.min(len,Math.max(0,u)),at=sg.a+v;
+      if(sg.reveal)sg.el.setAttribute("stroke-dashoffset",(sg.L-at).toFixed(1));if(!found&&(u<=len||sg===segs[segs.length-1])){const q=sg.el.getPointAtLength(at);lightP.x=q.x;lightP.y=q.y;found=true;}else if(!found)u-=len;}placeLight();},id);
+  segs.forEach(sg=>{if(sg.tmp)sg.el.remove();else if(r!=="x"){sg.el.removeAttribute("stroke-dasharray");sg.el.removeAttribute("stroke-dashoffset");}});
+  if(r==="x")return;busy=false;placeLight();return"done";}
+function bez(a,b,c,t){return{x:(1-t)*(1-t)*a.x+2*(1-t)*t*b.x+t*t*c.x,y:(1-t)*(1-t)*a.y+2*(1-t)*t*b.y+t*t*c.y};}
+/* 빛의 질문: 단계마다 다르고, 앞 단계를 받아 이어진다(문명 단계는 다음 시안) */
+const QUESTION={A:"무엇이 이 세계를 움직입니까?",B:"그 질서 아래 무엇이 있습니까?",C:"사람들은 어떻게 살아갑니까?"};
+/* 질문은 나타난 자리에 머문다(빛을 따라 움직이지 않음). 고르는 순간 바로 사라진다 */
+function showQ(on,hoverOnly){const q=$("#q");if(on){if(busy||ST.sel.length)return;q.style.left=lightP.x+"px";q.style.top=(lightP.y+H*.07)+"px";q.style.transition="opacity .6s ease";q.textContent=ST.down?"":(QUESTION[STAGE]||"");q.classList.add("on");clearTimeout(qTimer);qTimer=setTimeout(()=>q.classList.remove("on"),hoverOnly?2500:6000);}else{q.style.transition="opacity .12s ease";q.classList.remove("on");clearTimeout(qTimer);}}
+
+/* ---------- 별자리 완성: 빛이 핵심에서 선을 따라 한 바퀴 흐른다 ---------- */
+let pulseId=0;
+function pulse(strength){if(calm)return;const id=++pulseId,L=links();const depth={[core()]:0};L.forEach(([a,b])=>{depth[b]=(depth[a]||0)+1;});
+  const g=$("#gLines"),seg=420*(strength<1?.7:1);
+  L.forEach(([a,b])=>{const A=POS[a],B=POS[b],start=(depth[a]||0)*seg*.85;const glow=mk("line",{x1:A.x,y1:A.y,x2:A.x,y2:A.y,stroke:"#fff","stroke-width":2.2,opacity:0,"stroke-linecap":"round"},g);
+    const dot=mk("circle",{r:2.6,fill:"#fff",opacity:0},g),halo=mk("circle",{r:12,fill:"url(#g2)",opacity:0},g);const t0=performance.now()+start;
+    (function st(now){if(id!==pulseId){glow.remove();dot.remove();halo.remove();return;}const k=clamp((now-t0)/seg,0,1);if(now<t0){requestAnimationFrame(st);return;}
+      const e=1-Math.pow(1-k,2),x=lerp(A.x,B.x,e),y=lerp(A.y,B.y,e);glow.setAttribute("x2",x);glow.setAttribute("y2",y);glow.setAttribute("opacity",(.5*strength*(1-sm(.6,1,k)*.6)).toFixed(3));
+      dot.setAttribute("cx",x);dot.setAttribute("cy",y);dot.setAttribute("opacity",(strength*(1-sm(.8,1,k))).toFixed(3));halo.setAttribute("cx",x);halo.setAttribute("cy",y);halo.setAttribute("opacity",(.35*strength*(1-sm(.8,1,k))).toFixed(3));
+      if(k<1)requestAnimationFrame(st);else{/* 닿은 별이 한 번 반짝 */const se=starEls[b];if(se){se.animate([{filter:"brightness(1)"},{filter:"brightness(1.9)"},{filter:"brightness(1)"}],{duration:520,easing:"ease-out"});}
+        let f=1;(function fo(){f-=.06;if(f<=0||id!==pulseId){glow.remove();dot.remove();halo.remove();return;}glow.setAttribute("opacity",(.5*strength*.4*f).toFixed(3));requestAnimationFrame(fo);})();}})(performance.now());});
+  const ce=starEls[core()];if(ce){ce.animate([{filter:"brightness(1)"},{filter:"brightness(1.9)"},{filter:"brightness(1)"}],{duration:620,easing:"ease-out"});
+    const p=POS[core()],b=mk("circle",{cx:p.x,cy:p.y,r:30,fill:"url(#g2)",opacity:0},$("#gLines"));b.animate([{opacity:0,r:30},{opacity:.45*strength,r:70},{opacity:0,r:110}],{duration:900,easing:"ease-out"}).onfinish=()=>b.remove();}}
+
+/* ---------- 고르기 ---------- */
+function pick(n){if(ST.down)return;showQ(false);const l=LEAF2[n],was=core();
+  if(ST.sel.includes(n)){/* 고른 별을 다시 누르면 그 별과 그 뒤에 고른 별이 함께 지워진다(핵심이면 별자리 전체). 선은 흐려지며 사라짐 */
+    const old=$("#gLines"),ghost=mk("g",{style:"transition:opacity .5s ease"});[...old.childNodes].forEach(ch=>ghost.appendChild(ch));old.parentNode.insertBefore(ghost,old);requestAnimationFrame(()=>ghost.style.opacity="0");setTimeout(()=>ghost.remove(),600);
+    ST.sel=ST.sel.slice(0,ST.sel.indexOf(n));}
+  else if(soloNat(l))ST.sel=[n];
+  else{ST.sel=ST.sel.filter(x=>!soloNat(LEAF2[x]));if(ST.sel.length>=MAX_STARS){band();pulse(.55);return;}ST.sel.push(n);}
+  ST.asked=null;clearSplit();draw();const added=ST.sel[ST.sel.length-1]===n;
+  /* 별을 더할 때마다(하나든 넷이든) 같은 보상: 빛이 핵심에서 선을 따라 흐른다. 넷은 '목표'가 아니라 '자리가 다 참'일 뿐 */
+  if(core()!==was||!ST.sel.length){flyLight().then(r=>{if(r==="done"&&added)pulse(1);});}else if(added)setTimeout(()=>pulse(1),120);}
+function clearSplit(){asking=null;splitEls.forEach(e=>e.remove());splitEls=[];if(lightEl)lightEl.style.display="";}
+function descend(){if(STAGE!=="B"||busy||!ST.sel.length)return;ST.down=true;draw();$("#bn").textContent=`${ST.prov}의 세계로 내려갑니다`;$("#bd").textContent="(하늘 시안은 여기까지. 다음 시안은 행성 단계)";$("#bh").textContent="";$("#bb").classList.add("on");}
+
+/* ---------- 위쪽의 고른 섭리 별: 빛이 매달린 곳. 누르면 섭리로 돌아간다 ---------- */
+function provMarker(g){if(!ST.prov)return;const x=W/2,y=H*PROV_Y,e=mk("g",{transform:`translate(${x},${y})`,style:"cursor:pointer"},g);
+  seedBody(e,provShape(ST.prov),.95,0);const t=mk("text",{x:24,y:5,"text-anchor":"start",class:"sm","font-size":12,fill:"#fff",opacity:.6},e);const a=mk("tspan",{fill:"#bdbdbd","letter-spacing":".12em"},t);a.textContent="섭리  ";const b=mk("tspan",{class:"nm","font-size":14},t);b.textContent=ST.prov;
+  const hc=mk("circle",{r:26,fill:"transparent"},e);hc.addEventListener("mouseenter",()=>{hover="PROVTOP";band();});hc.addEventListener("mouseleave",()=>{if(hover==="PROVTOP"){hover=null;band();}});hc.addEventListener("click",ev=>{ev.stopPropagation();goA();});}
+
+/* ================= 섭리 단계: 우주 끝 ================= */
+let STAGE="A",PPOS=[];
+const A_IDLE=()=>({x:W/2,y:H*.12});
+function provPos(){const n=PV.length,gap=Math.min(300,W*.19,(W*.84)/Math.max(1,n-1));return PV.map((p,i)=>({k:p[0],x:W/2+(i-(n-1)/2)*gap,y:H*.47}));}
+function drawGalaxy(){const c=$("#cvGal");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext("2d");g.setTransform(DPR,0,0,DPR,0,0);
+  let bgG=g.createRadialGradient(W*.5,H*.47,0,W*.5,H*.47,Math.hypot(W,H)*.62);bgG.addColorStop(0,"#0a0b0e");bgG.addColorStop(1,"#020203");g.fillStyle=bgG;g.fillRect(0,0,W,H);
+  /* 기울어진 은하 원반: 밝은 핵 + 두 팔(로그 나선) + 먼지 길, 노이즈로 결을 준다 */
+  const gw=Math.ceil(W/2),gh=Math.ceil(H/2),oc=document.createElement("canvas");oc.width=gw;oc.height=gh;const ox=oc.getContext("2d"),im=ox.createImageData(gw,gh);
+  const cx=W*.5,cy=H*.47,rot=-.32,cr=Math.cos(rot),sr=Math.sin(rot),RX=W*.4,RY=H*.15,F=new Float32Array(gw*gh);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const px=x*2-cx,py=y*2-cy,u=(px*cr+py*sr)/RX,v=(-px*sr+py*cr)/RY,r=Math.hypot(u,v);if(r>1.6)continue;
+    const th=Math.atan2(v,u),arm=Math.pow(.5+.5*Math.cos(2*(th-2.6*Math.log(r+.05))),3),nz=fbm(N1,u*3+4,v*3,4),disc=Math.exp(-r*r*2.2),core=Math.exp(-r*r*40);
+    let b=disc*(.25+.75*arm)*(.55+.7*nz)+core*1.2;const lane=Math.exp(-Math.pow((v+.12*u-.05)/.09,2))*sm(.05,.5,r)*(1-sm(.9,1.3,r));b*=1-.75*lane;F[y*gw+x]=b;
+    const k=(y*gw+x)*4;im.data[k]=245;im.data[k+1]=240;im.data[k+2]=230;im.data[k+3]=Math.min(255,b*255);}
+  ox.putImageData(im,0,0);g.globalAlpha=.16;g.drawImage(oc,0,0,W,H);g.globalAlpha=.08;g.filter="blur(16px)";g.drawImage(oc,0,0,W,H);g.filter="none";g.globalAlpha=1;
+  const r=rng(4242),dot=(x,y,rad,al)=>{g.fillStyle=`rgba(255,255,255,${al.toFixed(3)})`;if(rad<.7)g.fillRect(x-rad,y-rad,rad*2,rad*2);else{g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();}};
+  for(let n=0,t=0;n<Math.round(5200*W*H/(1440*860))&&t<60000;t++){const x=r()*W,y=r()*H,f=F[Math.min(gh-1,y>>1)*gw+Math.min(gw-1,x>>1)]||0;if(r()*3>.3+3.2*f)continue;n++;dot(x,y,.3+r()*.45,.05+Math.pow(r(),2)*.32);}
+  for(let n=0,t=0;n<380&&t<8000;t++){const x=r()*W,y=r()*H;n++;dot(x,y,.8+r()*.6,.25+r()*.4);}
+  const P=provPos();for(let k=0,t=0;k<18&&t<500;t++){const x=W*(.03+r()*.94),y=H*(.05+r()*.8);if(P.some(p=>Math.hypot(p.x-x,p.y-y)<90)||Math.abs(x-W/2)<80&&y<H*.3||y>H*.82)continue;k++;const al=.5+r()*.15;
+    const hg=g.createRadialGradient(x,y,0,x,y,9);hg.addColorStop(0,`rgba(255,255,255,${(al*.5).toFixed(3)})`);hg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=hg;g.fillRect(x-9,y-9,18,18);dot(x,y,1.3+r()*.8,al);
+    g.strokeStyle=`rgba(255,255,255,${(al*.35).toFixed(3)})`;g.lineWidth=.6;const L=6+r()*6;g.beginPath();g.moveTo(x-L,y);g.lineTo(x+L,y);g.moveTo(x,y-L*1.3);g.lineTo(x,y+L*1.3);g.stroke();}
+  const vg=g.createRadialGradient(W/2,H*.45,Math.min(W,H)*.35,W/2,H*.45,Math.hypot(W,H)*.6);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.32)");g.fillStyle=vg;g.fillRect(0,0,W,H);}
+let aTrail=null;
+function drawA(){const gA=$("#aStars");gA.textContent="";PPOS=provPos();
+  PPOS.forEach((p,i)=>{const on=ST.prov===p.k,hv=hover==="P:"+p.k,g=mk("g",{transform:`translate(${p.x},${p.y})`},gA);if(on)mk("circle",{r:70,fill:"url(#g2)",opacity:.22},g);
+    const sc=mk("g",{class:"sc",style:`transform:scale(${hv?1.22:1})`},g);seedBody(sc,provShape(p.k),on?1.95:1.65,i,null,true);
+    const t=mk("text",{x:0,y:54,"text-anchor":"middle",class:"nm","font-size":on||hv?24:22,fill:"#fff",opacity:on||hv?1:.85,"font-weight":on?600:400},g);t.textContent=p.k;
+    if(on){const s2=mk("text",{x:0,y:76,"text-anchor":"middle",class:"sm","font-size":12,fill:"#fff",opacity:.5,"letter-spacing":".12em"},g);s2.textContent="고른 섭리";}
+    const hc=mk("circle",{r:40,fill:"transparent",style:"cursor:pointer"},g);
+    hc.addEventListener("mouseenter",()=>{hover="P:"+p.k;sc.style.transform="scale(1.22)";band();});hc.addEventListener("mouseleave",()=>{if(hover==="P:"+p.k){hover=null;sc.style.transform="scale(1)";band();}});
+    hc.addEventListener("click",e=>{e.stopPropagation();chooseProv(p.k);});});}
+function bandA(){const bb=$("#bb");$("#bw").innerHTML="";lastTitle="";if(hover&&hover.startsWith("P:")){const k=hover.slice(2),p=PV.find(q=>q[0]===k),ex=(p[2]||"").split(" · ");
+    $("#bn").textContent=k;$("#bd").textContent=p[1]||ex[0];$("#bh").textContent=ST.prov===k?(ST.sel.length?"누르면 고른 별자리로 다시 내려갑니다":"누르면 이 질서의 하늘로 내려갑니다"):(ST.prov&&ST.sel.length?`바꾸면 고른 별 ${ST.sel.length}개가 비워집니다`:(p[1]?ex.join(" · "):ex.slice(1).join(" · "))||"누르면 이 질서의 하늘로 내려갑니다");bb.classList.add("on");}
+  else bb.classList.remove("on");}
+function setLayers(a,b){const tA=`translateY(${a.toFixed(1)}px)`,tB=`translateY(${b.toFixed(1)}px)`;$("#stA").style.transform=tA;$("#stB").style.transform=tB;$("#layA").setAttribute("transform",`translate(0 ${a.toFixed(1)})`);$("#layB").setAttribute("transform",`translate(0 ${b.toFixed(1)})`);}
+const BGC={};
+function prepareB(P){/* 섭리에 맞는 하늘: 별 배치와 배경 7겹을 한 번 그려 두고 다시 쓴다 */const key=P+"|"+W+"x"+H;
+  setProv(P);layoutRegions();layoutStars();if(!BGC[key]){const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[key]={cs};}
+  ["#cvBase","#cvGasA","#cvGasB","#cvStars"].forEach((id,i)=>{const c=$(id),src=BGC[key].cs[i];c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);});}
+async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!==k;if(changed){ST.sel=[];LASTOP={};LASTLB={};LASTSC={};}
+  const p=PPOS.find(q=>q.k===k),id=++flight;busy=true;hover=null;bandA();
+  /* 1) 빛이 고른 섭리 별로(궤적이 빛을 따라 그려짐) */
+  if(aTrail)aTrail.remove();aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round"},$("#aTrail"));const st={x:W/2,y:-30},a0={x:lightP.x,y:lightP.y};
+  aTrail.setAttribute("d",trailPath([st,A_IDLE(),{x:p.x,y:p.y}]));const L=aTrail.getTotalLength();let L0=0,bd=1e9;for(let l=0;l<L;l+=2){const q=aTrail.getPointAtLength(l),dd=Math.hypot(q.x-a0.x,q.y-a0.y);if(dd<bd){bd=dd;L0=l;}}
+  aTrail.setAttribute("stroke-dasharray",`${L} ${L}`);
+  const r1=await anim(clamp((L-L0)*1.2,350,900),k2=>{const e=eio(k2),ln=L0+(L-L0)*e,q=aTrail.getPointAtLength(ln);lightP.x=q.x;lightP.y=q.y;aTrail.setAttribute("stroke-dashoffset",(L-ln).toFixed(1));placeLight();},id);if(r1==="x")return;
+  aTrail.removeAttribute("stroke-dasharray");ST.prov=k;drawA();
+  /* 2) 카메라가 그 별 아래 하늘로 내려간다 */
+  if(changed||!LV.length||BASES.join()!==provSet(k).join())prepareB(k);else prepareB(k);
+  STAGE="B";draw();flight++;const id2=flight;const w=waitPos(),T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);trailA.style.opacity="0";trailB.style.opacity="0";
+  const from={x:p.x,y:p.y},to=core()?w:{x:W/2,y:H*LIGHT_Y};
+  await anim(calm?1:1500,k2=>{const e=eio(k2);setLayers(-H*e,H*(1-e));lightP.x=lerp(from.x,to.x,e);lightP.y=lerp(from.y-H*e*.55,to.y,e);placeLight();},id2);
+  setLayers(-H,0);trailA.style.transition=trailB.style.transition="opacity .5s ease";trailA.style.opacity="1";trailB.style.opacity="1";busy=false;placeLight();band();if(!ST.sel.length)setTimeout(()=>showQ(true),250);}
+async function goA(){if(busy)return;showQ(false);hover=null;const id=++flight;busy=true;$("#bb").classList.remove("on");const p=PPOS.find(q=>q.k===ST.prov)||A_IDLE(),from={x:lightP.x,y:lightP.y};STAGE="A";drawA();
+  await anim(calm?1:1300,k2=>{const e=eio(k2);setLayers(-H*(1-e),H*e);lightP.x=lerp(from.x,p.x,e);lightP.y=lerp(from.y,p.y,e);placeLight();},id);setLayers(0,H);busy=false;placeLight();bandA();}
+
+/* 섭리 화면에 있는 동안 네 하늘을 미리 그려 둔다(누르는 순간 멈칫하지 않게) */
+function warm(){if(STAGE!=="A"||busy){setTimeout(warm,800);return;}const P=PV.map(p=>p[0]).find(k=>!BGC[k+"|"+W+"x"+H]);if(!P)return;
+  const keep=ST.prov;setProv(P);layoutRegions();layoutStars();const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[P+"|"+W+"x"+H]={cs};
+  if(keep)setProv(keep);else{ST.prov=null;BASES=[];LV=LV_ALL;}setTimeout(warm,250);}
+/* ---------- 시작 ---------- */
+function build(){W=innerWidth;H=innerHeight;flight++;busy=false;buildLight();drawGalaxy();drawA();
+  if(STAGE==="B"&&ST.prov){prepareB(ST.prov);setLayers(-H,0);const w=waitPos();lightP.x=w.x;lightP.y=w.y;const T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);draw();}
+  else{setLayers(0,H);const p=ST.prov&&PPOS.find(q=>q.k===ST.prov);const a=p||A_IDLE();lightP.x=a.x;lightP.y=a.y;if(p){aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:trailPath([{x:W/2,y:-30},A_IDLE(),{x:p.x,y:p.y}])},$("#aTrail"));}else{aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,d:trailPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));}bandA();}
+  placeLight();}
+$("#clr").addEventListener("click",()=>{ST={sel:[],prov:null,asked:null,down:false};hover=null;STAGE="A";LASTOP={};LASTLB={};LASTSC={};$("#aTrail").textContent="";build();showQ(true);});
+let rz=null;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{$("#aTrail").textContent="";build();setTimeout(warm,800);},200);});
+/* 시험용: ?prov=신비&sel=귀신,마법 로 하늘 단계에서 시작 */
+try{const q=new URLSearchParams(location.search),pv=q.get("prov"),s=q.get("sel");if(pv&&PV.some(p=>p[0]===pv)){setProv(pv);STAGE="B";if(s)ST.sel=s.split(",").filter(n=>LEAF2[n]&&allowedIn(LEAF2[n],pv));}}catch(e){}
+/* 시험용: ?catalog=1 씨앗별 목록(특징 7가지와 조합) */
+const CAT=(()=>{try{return new URLSearchParams(location.search).get("catalog");}catch(e){return null;}})();
+if(CAT){W=innerWidth;H=innerHeight;buildLight();lightEl.style.display="none";drawGalaxy();$("#cvGal").style.opacity=.35;setLayers(0,H);const g=$("#aStars");
+  const items=[[[],"자연(기운 없음)"]].concat(TRAITS.map((t,i)=>[[i],`${i+1}번째 기운 · ${t}`+(i===0?" (신비)":i===1?" (과학)":"")])).concat([[[0,1],"신비와 과학 (번짐+곁별)"],[[0,2],"번짐+여섯 갈래"],[[1,3],"곁별+꼬리"],[[0,1,2],"세 기운"]]);
+  items.forEach(([f,t],i)=>{const col=i%4,row=Math.floor(i/4),x=W*(.14+col*.24),y=H*(.16+row*.3);const e=mk("g",{transform:`translate(${x},${y})`},g);seedBody(e,f,1.7,i,null,true);
+    const tt=mk("text",{x:0,y:62,"text-anchor":"middle",class:"sm","font-size":14,fill:"#fff",opacity:.8},e);tt.textContent=t;});}
+else{build();setTimeout(()=>{if(!ST.sel.length)showQ(true);},calm?0:700);setTimeout(warm,1200);}
+</script>
+</body>
+</html>
