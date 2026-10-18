@@ -25,7 +25,6 @@ text{paint-order:stroke;stroke:#040405;stroke-opacity:.85;stroke-width:5px;strok
 #band{position:fixed;left:50%;bottom:4.5vh;transform:translateX(-50%);width:min(760px,92vw);height:118px;text-align:center;pointer-events:none}
 #band .w{font-family:var(--display);font-size:20px;color:rgba(255,255,255,.92);letter-spacing:.03em;height:30px;line-height:30px;transition:opacity .18s ease;text-shadow:0 0 10px #000}
 #band .w.out{opacity:0}
-#band .w .tg{font-family:var(--body);font-size:12px;color:rgba(255,255,255,.42);letter-spacing:.14em;margin-left:12px;vertical-align:2px}
 #band .box{opacity:0;transition:opacity .3s ease}
 #band .box.on{opacity:1;transition:opacity .15s ease}
 #band .n{font-family:var(--display);font-size:17px;color:rgba(255,255,255,.9);font-weight:600;letter-spacing:.03em;margin-top:6px}
@@ -43,9 +42,10 @@ text{paint-order:stroke;stroke:#040405;stroke-opacity:.85;stroke-width:5px;strok
 <linearGradient id="rayV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".4"/><stop offset=".5" stop-color="#fff"/><stop offset=".78" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <linearGradient id="rayL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".34" stop-color="#fff"/><stop offset=".62" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <filter id="wob" x="-80%" y="-80%" width="260%" height="260%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="22"/><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".45"/></filter>
 <linearGradient id="trailG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="600"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".66"/></linearGradient>
 </defs>
-<g id="layA"><g id="aTrail"></g><g id="aStars"></g></g><g id="layB"><g id="gTrail"></g><g id="gLines"></g><g id="gStars"></g><g id="gLabels"></g></g><g id="gLight"></g>
+<g id="layA"><g id="aTrail" filter="url(#soft)"></g><g id="aStars"></g></g><g id="layB"><g id="gTrail" filter="url(#soft)"></g><g id="gLines"></g><g id="gStars"></g><g id="gLabels"></g></g><g id="gLight"></g>
 </svg>
 <div id="q"></div>
 <div id="band"><div class="w" id="bw"></div><div class="box" id="bb"><div class="n" id="bn"></div><div class="d" id="bd"></div><div class="h" id="bh"></div></div></div>
@@ -310,7 +310,7 @@ function draw(){const gS=$("#gStars"),gL=$("#gLabels"),gN=$("#gLines");gS.textCo
   $("#cvStars").style.opacity=closed?.6:1;
   band();}
 function worldTitle(){if(!ST.sel.length)return"";const P=curProv(),pn=P.kind==="one"?P.name:P.kind==="ask"?P.cands[0]:"";
-  const t=concept({prov:pn,core:ST.sel[0],extra:ST.sel.slice(1),civ:null});const tag=P.kind==="one"?P.name:P.kind==="ask"?P.cands.join(" 또는 "):"";return t+(tag?`<span class="tg">${tag}</span>`:"");}
+  const t=concept({prov:pn,core:ST.sel[0],extra:ST.sel.slice(1),civ:null});const tag=P.kind==="one"?P.name:P.kind==="ask"?P.cands.join(" 또는 "):"";return t;}
 let lastTitle="";function setTitle(){const t=worldTitle(),w=$("#bw");if(t===lastTitle)return;lastTitle=t;w.classList.add("out");setTimeout(()=>{w.innerHTML=t;w.classList.remove("out");},lastTitle&&w.innerHTML?180:0);}
 function band(){if(STAGE==="A"){bandA();return;}const P=curProv();setTitle();if(asking&&!hover){$("#bn").textContent="어느 쪽 세계인가요?";$("#bd").textContent=asking;$("#bh").textContent="갈라진 빛 하나를 누르세요";$("#bb").classList.add("on");return;}
   const bb=$("#bb");if(hover&&LEAF2[hover]){const n=hover,l=LEAF2[n],isC=n===core(),isX=ST.sel.includes(n)&&!isC;
@@ -345,11 +345,14 @@ function waitPos(){const c=core();if(!c)return{x:W/2,y:H*LIGHT_Y};const p=POS[c]
   return best||{x:p.x,y:Math.min(p.y+H*.14,H*.8)};}
 /* 궤적: 위(빛이 온 곳) → 핵심 별(A) 그리고 핵심 별 → 기다리는 자리(B). B는 빛이 지나가는 만큼만 그려진다 */
 const topPts=()=>[{x:W/2,y:-40},{x:W/2,y:H*PROV_Y},{x:W/2,y:H*LIGHT_Y}];
-/* 꺾임 없는 한 줄: 위에서 곧게 내려와(섭리 별을 지나) 빛 자리에서 부드럽게 휘어 핵심 별에 위에서 닿고,
-   핵심 별을 지날 때도 같은 방향(아래)으로 빠져나가 기다리는 자리에 위에서 닿는다 */
-function trailsFor(c,to){const cx=W/2,iy=H*LIGHT_Y,f=v=>v.toFixed(1);const top=`M${cx} -40L${cx} ${f(iy)}`;if(!c)return{a:top,b:""};const p=POS[c],K=Math.max(40,p.y-iy);
-  const a=`${top}C${cx} ${f(iy+K*.55)} ${f(p.x)} ${f(p.y-K*.45)} ${f(p.x)} ${f(p.y)}`;const D=Math.hypot(to.x-p.x,to.y-p.y);
-  const b=`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+D*.55)} ${f(to.x)} ${f(to.y-D*.4)} ${f(to.x)} ${f(to.y)}`;return{a,b};}
+/* 궤적은 곧은 선을 잇고, 꺾이는 곳만 살짝 둥글게(반지름 약 22px) */
+function roundPath(P,r){r=r||22;const f=v=>v.toFixed(2);P=P.map(q=>({x:q.x,y:q.y}));for(let i=0;i<P.length-1;i++){if(Math.abs(P[i].x-P[i+1].x)<.01){const sx=Math.floor(P[i].x)+.5;P[i].x=sx;P[i+1].x=sx;}}let d=`M${f(P[0].x)} ${f(P[0].y)}`;
+  for(let i=1;i<P.length-1;i++){const a=P[i-1],b=P[i],c=P[i+1],l1=Math.hypot(b.x-a.x,b.y-a.y)||1,l2=Math.hypot(c.x-b.x,c.y-b.y)||1,k=Math.min(r,l1/2,l2/2);
+    const p1={x:b.x+(a.x-b.x)*k/l1,y:b.y+(a.y-b.y)*k/l1},p2={x:b.x+(c.x-b.x)*k/l2,y:b.y+(c.y-b.y)*k/l2};d+=`L${f(p1.x)} ${f(p1.y)}Q${f(b.x)} ${f(b.y)} ${f(p2.x)} ${f(p2.y)}`;}
+  const z=P[P.length-1];return d+`L${f(z.x)} ${f(z.y)}`;}
+/* 하늘: 위에서 곧게(섭리 별을 지나) 빛 자리까지, 거기서 핵심 별로 곧게, 핵심 별에서 기다리는 자리로 곧게 */
+function trailsFor(c,to){const cx=W/2,iy=H*LIGHT_Y,top=[{x:cx,y:-40},{x:cx,y:iy}];if(!c)return{a:roundPath(top),b:""};const p=POS[c];
+  return{a:roundPath(top.concat([{x:p.x,y:p.y}])),b:roundPath([{x:p.x,y:p.y},{x:to.x,y:to.y}])};}
 function fadeOut(el){if(!el)return;el.style.transition="opacity .45s ease";el.style.opacity="0";setTimeout(()=>el.remove(),500);}
 const eio=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,eo=k=>1-Math.pow(1-k,3);
 function anim(ms,f,id){return new Promise(res=>{if(calm||ms<=0){f(1);res();return;}const t0=performance.now();(function st(now){if(id!==flight){res("x");return;}const k=clamp((now-t0)/ms,0,1);f(k);k<1?requestAnimationFrame(st):res();})(t0);});}
@@ -450,8 +453,9 @@ const BGC={};
 function prepareB(P){/* 섭리에 맞는 하늘: 별 배치와 배경 7겹을 한 번 그려 두고 다시 쓴다 */const key=P+"|"+W+"x"+H;
   setProv(P);layoutRegions();layoutStars();if(!BGC[key]){const cs=[0,1,2,3].map(()=>document.createElement("canvas"));drawBackground(...cs);BGC[key]={cs};}
   ["#cvBase","#cvGasA","#cvGasB","#cvStars"].forEach((id,i)=>{const c=$(id),src=BGC[key].cs[i];c.width=src.width;c.height=src.height;c.getContext("2d").drawImage(src,0,0);});}
-function aPathTo(p){const cx=W/2,iy=A_IDLE().y,K=(p.y-iy);return`M${cx} -30L${cx} ${iy.toFixed(1)}C${cx} ${(iy+K*.55).toFixed(1)} ${p.x.toFixed(1)} ${(p.y-K*.45).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;}
-function aPathDown(p){const cx=W/2,K=H-p.y;return`M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${p.x.toFixed(1)} ${(p.y+K*.5).toFixed(1)} ${cx} ${(H-K*.45).toFixed(1)} ${cx} ${H+2}`;}
+function aPathTo(p){const cx=W/2;return roundPath([{x:cx,y:-30},{x:cx,y:A_IDLE().y},{x:p.x,y:p.y}]);}
+/* 고른 섭리 별에서 화면 아래 가운데로(마지막은 곧게 아래로 내려가 다음 화면 맨 위 가운데와 이어짐) */
+function aPathDown(p){const cx=W/2;return roundPath([{x:p.x,y:p.y},{x:cx,y:H*.86},{x:cx,y:H+2}]);}
 let aTrail2=null;
 async function chooseProv(k){if(busy)return;showQ(false);const changed=ST.prov!==k;if(changed){ST.sel=[];LASTOP={};LASTLB={};LASTSC={};}
   const p=PPOS.find(q=>q.k===k),id=++flight;busy=true;hover=null;bandA();
@@ -484,7 +488,7 @@ function warm(){if(STAGE!=="A"||busy){setTimeout(warm,800);return;}const P=PV.ma
 /* ---------- 시작 ---------- */
 function build(){W=innerWidth;H=innerHeight;flight++;busy=false;buildLight();drawGalaxy();drawA();
   if(STAGE==="B"&&ST.prov){prepareB(ST.prov);setE(1);const w=waitPos();lightP.x=w.x;lightP.y=w.y;const T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);draw();}
-  else{setE(0);const p=ST.prov&&PPOS.find(q=>q.k===ST.prov);const a=p||A_IDLE();lightP.x=a.x;lightP.y=a.y;if(p){aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:aPathTo(p)},$("#aTrail"));aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));}else{aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,d:trailPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));}bandA();}
+  else{setE(0);const p=ST.prov&&PPOS.find(q=>q.k===ST.prov);const a=p||A_IDLE();lightP.x=a.x;lightP.y=a.y;if(p){aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:aPathTo(p)},$("#aTrail"));aTrail2=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,"stroke-linecap":"round",d:aPathDown(p)},$("#aTrail"));}else{aTrail=mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":1.2,d:roundPath([{x:W/2,y:-30},A_IDLE()])},$("#aTrail"));}bandA();}
   placeLight();}
 $("#clr").addEventListener("click",()=>{ST={sel:[],prov:null,asked:null,down:false};hover=null;STAGE="A";LASTOP={};LASTLB={};LASTSC={};$("#aTrail").textContent="";build();showQ(true);});
 let rz=null;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{$("#aTrail").textContent="";build();setTimeout(warm,800);},200);});
