@@ -3,7 +3,7 @@
 
 python3 페르소나_커스터마이징/화면_만들기.py
 
-- 항목/ 아래 사다리/, 저울/, 고르기/, 사연/, 직접쓰기/ 폴더의 .md 파일을 모두 읽는다.
+- 항목/ 아래 사다리/, 저울/, 고르기/, 사연/, 직접쓰기/, 나무/ 폴더의 .md 파일을 모두 읽는다.
 - 머리 줄과 영역(규칙/판정.md 2장), 모양별 틀(규칙/모양 파일의 1장), 대분류(규칙/대분류.md 1장 표)를 점검한다.
 - 걸린 것이 있으면 출력하고 1로 끝난다. 화면은 바꾸지 않는다.
 - 모두 통과하면 커스터마이징.html의 항목 자리(ITEMS-START와 ITEMS-END 사이)를 새로 채운다.
@@ -13,7 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PAGE = HERE / "커스터마이징.html"
-FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write"}
+FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write", "나무": "tree"}
 QUESTIONS = {}
 AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
 STATUS = ("시험 전", "창작자 확인")
@@ -24,6 +24,7 @@ SHAPE_KEYS = {
     "pick": {"고르는 수", "질문"},
     "story": {"숨기는 일"},
     "write": {"질문", "안내", "초안 문장", "칸", "단위", "최솟값", "최댓값"},
+    "tree": {"질문"},
 }
 REQUIRED = {
     "ladder": ("설명", "높을수록", "열리는 세계"),
@@ -31,8 +32,11 @@ REQUIRED = {
     "pick": ("고르는 수", "질문"),
     "story": ("숨기는 일",),
     "write": ("질문", "초안 문장", "칸"),
+    "tree": ("질문",),
 }
-SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기"}
+SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기", "나무": "나무"}
+TREE_PARTS = {"1층 문명": ["갈래", "문장", "보기"], "2층 결": ["갈래", "문장", "보기"], "3·4층 잎": ["잎", "무리", "결", "퍽", "문장"],
+              "퍽": ["값", "문장"], "말": ["문장"], "존재": ["존재", "나오는 잎", "문장"], "밖으로 간 것": ["것", "가는 곳"]}
 
 
 def groups():
@@ -73,6 +77,64 @@ def parse(path):
         elif header is not None and rows and not line.strip():
             break
     return title, head, header, rows
+
+
+def parse_parts(path):
+    """나무 모양: '## 이름' 아래의 표를 이름별로 읽는다."""
+    parts, name, header = {}, None, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            name, header = line[3:].strip(), None
+            parts[name] = {"header": None, "rows": []}
+        elif name and line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if parts[name]["header"] is None:
+                parts[name]["header"] = cells
+            elif all(set(c) <= {"-", ":"} for c in cells):
+                continue
+            else:
+                parts[name]["rows"].append(cells)
+    return parts
+
+
+def tree_check(parts, err):
+    for nm, hd in TREE_PARTS.items():
+        if nm not in parts:
+            err(f"'## {nm}' 표가 없다")
+        elif parts[nm]["header"] != hd:
+            err(f"'## {nm}' 표 머리가 '| {' | '.join(hd)} |'이 아니다")
+    if any(nm not in parts or parts[nm]["header"] != hd for nm, hd in TREE_PARTS.items()):
+        return None
+    pad = lambda r, n: (r + [""] * n)[:n]
+    eras = [pad(r, 3) for r in parts["1층 문명"]["rows"]]
+    feels = [pad(r, 3) for r in parts["2층 결"]["rows"]]
+    leaves = [pad(r, 5) for r in parts["3·4층 잎"]["rows"]]
+    feel_names = [f[0] for f in feels]
+    if feel_names != ["현실", "판타지", "SF", "섞임"]:
+        err("2층 결 갈래가 '현실, 판타지, SF, 섞임' 순서가 아니다")
+    for e in eras:
+        if not e[1]:
+            err(f"1층 갈래 '{e[0]}'에 문장이 없다")
+    names = [l[0] for l in leaves]
+    for l in leaves:
+        if not l[1] or not l[4]:
+            err(f"잎 '{l[0]}'에 무리나 문장이 없다")
+        ks = l[2].split()
+        if not ks or any(k not in ("현실", "판타지", "SF") for k in ks):
+            err(f"잎 '{l[0]}'의 결 칸은 현실, 판타지, SF 가운데서 띄어 써야 한다(섞임은 판타지와 SF를 모두 보인다)")
+        if l[3] not in ("있음", "없음"):
+            err(f"잎 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
+    perks = {r[0]: (r + [""])[1] for r in parts["퍽"]["rows"]}
+    if set(perks) != {"안다", "모른다"} or any("○○" not in t for t in perks.values()):
+        err("퍽 표는 '안다'와 '모른다' 두 줄이고, 문장에 ○○ 자리가 있어야 한다")
+    beings = [pad(r, 3) for r in parts["존재"]["rows"]]
+    for b in beings:
+        if b[1] != "늘" and b[1] not in names:
+            err(f"존재 '{b[0]}'의 나오는 잎 '{b[1]}'이 잎 표에 없다")
+    return dict(question="", eras=eras, feels=feels,
+                leaves=[[l[0], l[1], l[2].split(), l[3] == "있음", l[4]] for l in leaves],
+                perks=perks, talk=[r[0] for r in parts["말"]["rows"] if r and r[0]], beings=beings,
+                away=[pad(r, 2) for r in parts["밖으로 간 것"]["rows"]])
 
 
 def build():
@@ -174,6 +236,11 @@ def build():
                 elif h.get("숨기는 일") != "아니요":
                     err("'숨기는 일: 예 / 아니요' 줄이 없다")
                 it.update(fields=[[r[0], r[2] if len(r) > 2 else "", r[1] if len(r) > 1 else ""] for r in rows])
+            elif shape == "tree":
+                t = tree_check(parse_parts(p), err)
+                if t:
+                    t["question"] = h.get("질문", "")
+                    it.update(t)
             elif shape == "write":
                 if not h.get("질문"):
                     err("질문이 없다")
