@@ -16,6 +16,22 @@ PAGE = HERE / "커스터마이징.html"
 FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사연": "story", "직접쓰기": "write"}
 QUESTIONS = {}
 AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
+STATUS = ("시험 전", "창작자 확인")
+COMMON_KEYS = {"모양", "대분류", "영역", "차례", "상태", "넣지 않은 것", "까닭", "출처"}
+SHAPE_KEYS = {
+    "ladder": {"열리는 세계", "설명", "높을수록", "영향의 흐름", "이웃 칸 경계"},
+    "balance": {"설명", "왼쪽", "오른쪽", "A(오른쪽이 필요한 자리)", "B(왼쪽이 필요한 자리)"},
+    "pick": {"고르는 수", "질문"},
+    "story": {"숨기는 일"},
+    "write": {"질문", "안내", "초안 문장", "칸", "단위", "최솟값", "최댓값"},
+}
+REQUIRED = {
+    "ladder": ("설명", "높을수록", "열리는 세계"),
+    "balance": ("설명", "왼쪽", "오른쪽", "A(오른쪽이 필요한 자리)", "B(왼쪽이 필요한 자리)"),
+    "pick": ("고르는 수", "질문"),
+    "story": ("숨기는 일",),
+    "write": ("질문", "초안 문장", "칸"),
+}
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기"}
 
 
@@ -78,11 +94,18 @@ def build():
             if g not in G:
                 err(f"대분류 '{g}'가 규칙/대분류.md 표에 없다 ({', '.join(G)})")
             area = h.get("영역", "")
+            if shape == "story" and area != "칸마다":
+                err("사연의 영역 줄은 '칸마다'여야 한다")
             if shape != "story" and area not in AREAS:
                 err(f"영역 '{area}'가 네 영역({', '.join(AREAS)}) 가운데 하나가 아니다")
-            for k in ("모양", "대분류", "영역", "차례", "상태"):
+            for k in ("모양", "대분류", "영역", "차례", "상태") + REQUIRED[shape]:
                 if not h.get(k):
                     err(f"머리 줄 '{k}'가 없다")
+            if h.get("상태") and h.get("상태") not in STATUS:
+                err(f"상태 '{h.get('상태')}'가 '시험 전' 또는 '창작자 확인'이 아니다")
+            for k in h:
+                if k not in COMMON_KEYS | SHAPE_KEYS[shape]:
+                    err(f"틀에 없는 머리 줄 '{k}'가 있다(덧붙일 수 있는 줄: 넣지 않은 것, 까닭, 출처)")
             try:
                 order = float(h["차례"]) if h.get("차례") else 999
             except ValueError:
@@ -100,8 +123,8 @@ def build():
                             nums.append(int(r[0]))
                         except (ValueError, IndexError):
                             err(f"칸 번호 '{r[0] if r else ''}'가 숫자가 아니다")
-                    if nums and nums != list(range(nums[0], nums[0] + len(nums))):
-                        err("칸 번호가 1씩 이어지지 않는다")
+                    if nums and nums != list(range(1, len(nums) + 1)):
+                        err("칸 번호가 1부터 1씩 이어지지 않는다")
                     if len(rows) < 2:
                         err("칸이 둘보다 적다")
                     it.update(cols=header[2:4], start=nums[0] if nums else 1,
@@ -144,6 +167,10 @@ def build():
                     for need in ("숨기는 방식", "털어놓게 되는 계기"):
                         if need not in names:
                             err(f"숨기는 일인데 '{need}' 칸이 없다")
+                elif h.get("숨기는 일") == "아니요":
+                    for extra in ("숨기는 방식", "털어놓게 되는 계기"):
+                        if extra in names:
+                            err(f"숨기는 일이 아닌데 '{extra}' 칸이 있다")
                 elif h.get("숨기는 일") != "아니요":
                     err("'숨기는 일: 예 / 아니요' 줄이 없다")
                 it.update(fields=[[r[0], r[2] if len(r) > 2 else "", r[1] if len(r) > 1 else ""] for r in rows])
@@ -170,8 +197,8 @@ def build():
                         err(f"최댓값 '{h['최댓값']}'가 정수가 아니다")
                 if box == "숫자" and not h.get("단위"):
                     err("숫자 칸인데 단위 줄이 없다")
-                if "나이" in (title or "") and box == "숫자" and (low is None or low < 18):
-                    err("나이를 묻는 숫자 칸은 최솟값이 18 이상이어야 한다")
+                if "나이" in (title or "") and box == "숫자" and (low is None or low < 19):
+                    err("나이를 묻는 숫자 칸은 최솟값이 19 이상이어야 한다(규칙/직접쓰기.md 2장)")
                 it.update(question=h.get("질문", ""), hint=h.get("안내", ""), tpl=tpl,
                           oneline=(box in ("한 줄", "숫자")), number=(box == "숫자"), min=low, max=high, unit=h.get("단위", ""))
             items.append(it)
