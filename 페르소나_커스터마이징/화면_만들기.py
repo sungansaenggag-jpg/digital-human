@@ -35,7 +35,7 @@ REQUIRED = {
     "tree": ("질문",),
 }
 SHAPE_NAME = {"사다리": "사다리", "저울": "저울", "고르기": "고르기", "사연": "사연", "직접쓰기": "직접 쓰기", "나무": "나무"}
-TREE_PARTS = {"층 질문": ["층", "이름", "질문"], "3층 무리": ["무리", "보기"], "1층 문명": ["갈래", "문장", "보기"], "2층 결": ["갈래", "문장", "보기"], "3·4층 잎": ["잎", "무리", "결", "퍽", "문장"],
+TREE_PARTS = {"층 질문": ["층", "이름", "질문"], "3층 다른 점": ["다른 점", "보기"], "1층 문명": ["갈래", "문장", "보기"], "2층 법칙": ["갈래", "문장", "보기"], "3·4층 핵심": ["핵심", "다른 점", "법칙", "퍽", "문장"],
               "퍽": ["값", "문장"], "말": ["문장"], "밖으로 간 것": ["것", "가는 곳"]}
 
 
@@ -107,31 +107,31 @@ def tree_check(parts, err):
         return None
     pad = lambda r, n: (r + [""] * n)[:n]
     eras = [pad(r, 3) for r in parts["1층 문명"]["rows"]]
-    feels = [pad(r, 3) for r in parts["2층 결"]["rows"]]
-    leaves = [pad(r, 5) for r in parts["3·4층 잎"]["rows"]]
+    feels = [pad(r, 3) for r in parts["2층 법칙"]["rows"]]
+    leaves = [pad(r, 5) for r in parts["3·4층 핵심"]["rows"]]
     feel_names = [f[0] for f in feels]
     if feel_names != ["현실", "판타지", "SF", "섞임"]:
-        err("2층 결 갈래가 '현실, 판타지, SF, 섞임' 순서가 아니다")
+        err("2층 법칙 갈래가 '현실, 판타지, SF, 섞임' 순서가 아니다")
     for e in eras:
         if not e[1]:
             err(f"1층 갈래 '{e[0]}'에 문장이 없다")
     names = [l[0] for l in leaves]
-    groups = [pad(r, 2) for r in parts["3층 무리"]["rows"]]
+    groups = [pad(r, 2) for r in parts["3층 다른 점"]["rows"]]
     gnames = [g[0] for g in groups]
     for l in leaves:
         if l[1] and l[1] not in gnames:
-            err(f"잎 '{l[0]}'의 무리 '{l[1]}'가 '## 3층 무리' 표에 없다")
+            err(f"핵심 '{l[0]}'의 다른 점 '{l[1]}'가 '## 3층 다른 점' 표에 없다")
     layers = [pad(r, 3) for r in parts["층 질문"]["rows"]]
     if [x[0] for x in layers] != ["1층", "2층", "3층", "4층", "5층"]:
         err("층 질문 표는 1층부터 5층까지 다섯 줄이어야 한다")
     for l in leaves:
         if not l[1] or not l[4]:
-            err(f"잎 '{l[0]}'에 무리나 문장이 없다")
+            err(f"핵심 '{l[0]}'에 다른 점이나 문장이 없다")
         ks = l[2].split()
         if not ks or any(k not in ("현실", "판타지", "SF") for k in ks):
-            err(f"잎 '{l[0]}'의 결 칸은 현실, 판타지, SF 가운데서 띄어 써야 한다(섞임은 판타지와 SF를 모두 보인다)")
+            err(f"핵심 '{l[0]}'의 법칙 칸은 현실, 판타지, SF 가운데서 띄어 써야 한다(섞임은 판타지와 SF를 모두 보인다)")
         if l[3] not in ("있음", "없음"):
-            err(f"잎 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
+            err(f"핵심 '{l[0]}'의 퍽 칸이 '있음' 또는 '없음'이 아니다")
     perks = {r[0]: (r + [""])[1] for r in parts["퍽"]["rows"]}
     if set(perks) != {"안다", "모른다"} or any("○○" not in t for t in perks.values()):
         err("퍽 표는 '안다'와 '모른다' 두 줄이고, 문장에 ○○ 자리가 있어야 한다")
