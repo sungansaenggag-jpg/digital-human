@@ -176,7 +176,9 @@ function milkyAt(x,y){const nx=x/W,ny=y/H,c=.78-.62*nx+.05*(fbm(N2,nx*2,3.3,3)-.
   if(REG.clear.r){const dx=(x-REG.clear.cx)/REG.clear.r,dy=(y-REG.clear.cy)/(REG.clear.r*.62);g*=.55+.45*sm(.5,1.4,Math.hypot(dx,dy));}return Math.max(0,g*.75);}
 function gasAt(x,y){/* 신비 구역의 가스 세기 0~1 (가스 캔버스와 별 밀도에서 같이 씀) */if(!BASES.length)return milkyAt(x,y);const R=regOf(BASES_ALL[0]);if(!R)return 0;
   const nx=x/W,ny=y/H;let m;
-  if(BASES.length===1){m=sm(SKY_TOP-.1,SKY_TOP+.08,ny)*(1-sm(SKY_BOT-.02,SKY_BOT+.12,ny));}
+  if(BASES.length===1){/* 가장자리를 큰 노이즈로 흔들고 넓게 흐린다. 위는 또렷하게, 아래는 흐리게, 좌우도 고르지 않게(상자처럼 보이지 않게) */
+    const tp=SKY_TOP-.05+.16*(fbm(N3,nx*2.2,1.7,3)-.5),bt=SKY_BOT+.03+.24*(fbm(N4,nx*1.9,8.3,3)-.5),lf=.02+.14*(fbm(N2,ny*2.1,3.3,3)-.5),rt=.98+.14*(fbm(N2,ny*2.3,9.1,3)-.5);
+    m=sm(tp-.09,tp+.07,ny)*(1-sm(bt-.2,bt+.12,ny))*sm(lf-.1,lf+.12,nx)*(1-sm(rt-.14,rt+.1,nx))*(.62+.5*fbm(N1,nx*1.2+4,ny*1.2+2,3));}
   else{const xr=(R.x+R.w)/W+.09*(fbm(N2,ny*2.2,4.1,3)-.5),tp=SKY_TOP-.06+.12*(fbm(N3,nx*2.4,1.7,3)-.5),bt=SKY_BOT+.02+.14*(fbm(N4,nx*2.1,8.3,3)-.5);
     m=sm(-.04,.16,nx)*(1-sm(xr-.025,xr+.03,nx))*sm(tp-.1,tp+.08,ny)*(1-sm(bt-.1,bt+.08,ny));
     /* 섞이는 띠로 가늘게 스며드는 줄기 */
@@ -205,7 +207,7 @@ function drawBackground(cB,cA,cC,cS){
   gx.putImageData(img,0,0);const a=cA.getContext("2d");a.setTransform(DPR,0,0,DPR,0,0);a.imageSmoothingQuality="high";a.globalAlpha=.11;a.drawImage(gc,0,0,W,H);a.globalAlpha=.05;a.filter="blur(14px)";a.drawImage(gc,0,0,W,H);a.filter="none";a.globalAlpha=1;
   /* 성단(과학)의 아주 옅은 빛 */
   const c=cC.getContext("2d");c.setTransform(DPR,0,0,DPR,0,0);
-  {const G=cluGeo();if(G){const cx=G.cx,cy=G.cy;const gg=c.createRadialGradient(cx,cy,0,cx,cy,G.rad*1.05);gg.addColorStop(0,"rgba(225,232,245,.07)");gg.addColorStop(.45,"rgba(225,232,245,.03)");gg.addColorStop(1,"rgba(225,232,245,0)");c.fillStyle=gg;c.fillRect(0,0,W,H);}}
+  {const G=cluGeo();if(G){const cx=G.cx,cy=G.cy;const gg=c.createRadialGradient(cx,cy,0,cx,cy,G.rad*1.05);gg.addColorStop(0,"rgba(225,232,245,.12)");gg.addColorStop(.25,"rgba(225,232,245,.06)");gg.addColorStop(.6,"rgba(225,232,245,.02)");gg.addColorStop(1,"rgba(225,232,245,0)");c.fillStyle=gg;c.fillRect(0,0,W,H);}}
   /* 4·5 별 */
   const s=cS.getContext("2d");s.setTransform(DPR,0,0,DPR,0,0);const r=rng(777);
   const dens=(x,y)=>{const gi=gasField[Math.min(gh-1,y>>1)*gw+Math.min(gw-1,x>>1)]||0;let d=.35+2.4*gi;
@@ -215,6 +217,9 @@ function drawBackground(cB,cA,cC,cS){
   while(n<N4c&&tries<N4c*6){tries++;const x=r()*W,y=r()*H;if(r()*3.2>dens(x,y))continue;n++;dot(s,x,y,.3+r()*.45,.05+Math.pow(r(),2)*.3);}
   /* 성단 미세 별: 중심이 가장자리의 6~8배 */
   {const G=cluGeo();if(G){for(let i=0;i<G.n;i++){const a=r()*6.283,rr=Math.pow(r(),.95)*G.rad;const x=G.cx+Math.cos(a)*rr,y=G.cy+Math.sin(a)*rr*.75;if(!G.solo&&x<G.R.x-W*.03)continue;const cen=Math.exp(-Math.pow(rr/G.rad,2)*2.5);dot(s,x,y,.3+r()*.5,(.08+Math.pow(r(),1.5)*.4)*(.55+.6*cen),"232,238,255");}
+    /* 성단의 심장: 가운데로 갈수록 촘촘하고 밝은 별 무리 */
+    {const sg=G.rad*.2;for(let i=0;i<(G.solo?3200:1800);i++){const u=Math.sqrt(-2*Math.log(r()+1e-9)),a=r()*6.283,rr=u*sg;const x=G.cx+Math.cos(a)*rr,y=G.cy+Math.sin(a)*rr*.8;if(!G.solo&&x<G.R.x-W*.03)continue;dot(s,x,y,.3+r()*.55,(.12+Math.pow(r(),1.6)*.5)*(.6+.5*Math.exp(-u*u*.5)),"236,242,255");}
+     const cg=c.createRadialGradient(G.cx,G.cy,0,G.cx,G.cy,sg*2.2);cg.addColorStop(0,"rgba(232,238,252,.10)");cg.addColorStop(1,"rgba(232,238,252,0)");c.fillStyle=cg;c.fillRect(G.cx-sg*2.3,G.cy-sg*2.3,sg*4.6,sg*4.6);}
     for(let i=0;i<(G.solo?220:120);i++){const a=r()*6.283,rr=Math.pow(r(),.8)*G.rad;const x=G.cx+Math.cos(a)*rr,y=G.cy+Math.sin(a)*rr*.75;if(!G.solo&&x<G.R.x-W*.03)continue;dot(s,x,y,.8+r()*.6,.3+r()*.35,"236,242,255");}}}
   {const R=regOf(BASES_ALL[2]);if(R)for(let i=0;i<1100;i++){const x=R.x+r()*R.w,y=H*(.2+r()*.5);if(r()>clusterAt3(x,y))continue;dot(s,x,y,.35+r()*.4,.1+r()*.3,"240,236,250");}}
   /* 5 작은 별 */
@@ -249,7 +254,7 @@ function seedBody(p,forces,s,bi,ci,strong){const T=ci!=null?tintId(ci):null;TINT
   const plain=(q,o,ss)=>{o=o||{};ss=ss||s;mk("circle",{r:(o.halo||17)*ss*(TINT&&TMODE==="halo"?1.35:1),fill:`url(#g3${TINT})`,opacity:o.ha??.85},q);rays(q,(o.rh||56)*ss,(o.rh||56)*1.45*ss,o.ro??.8,o.t??.72);const c=mk("circle",{r:(o.c||3)*ss,fill:CORE},q);return c;};
   const trait=(q,ti,ss,k)=>{ti=ti%TRAITS.length;const R0=rng(97+ti*13+bi*7);
     if(ti===0){const w=mk("g",{class:"breathe",style:`animation-delay:-${(bi*1.7)%5}s`},q);mk("ellipse",{rx:30*ss,ry:24*ss,fill:"#fff",opacity:.13*k,filter:"url(#wob)"},w);mk("ellipse",{cx:6*ss,cy:-4*ss,rx:18*ss,ry:14*ss,fill:"#fff",opacity:.09*k,filter:"url(#wob)"},w);plain(q,{halo:18},ss);}
-    else if(ti===1){plain(q,{halo:10,rh:52,t:.48,c:2.6,ro:.95},ss);const cx=15*ss,cy=-11*ss;mk("circle",{cx,cy,r:5*ss,fill:"url(#g3)",opacity:.5*k+.2},q);mk("circle",{cx,cy,r:1.6*ss,fill:"#fff",opacity:.65+.35*k},q);}
+    else if(ti===1){mk("circle",{r:28*ss,fill:"url(#g2)",opacity:.13*k},q);plain(q,{halo:16,rh:52,t:.48,c:2.6,ro:.95},ss);const cx=15*ss,cy=-11*ss;mk("circle",{cx,cy,r:5*ss,fill:"url(#g3)",opacity:.5*k+.2},q);mk("circle",{cx,cy,r:1.6*ss,fill:"#fff",opacity:.65+.35*k},q);}
     else if(ti===2){mk("circle",{r:13*ss,fill:`url(#g3${TINT})`,opacity:.85},q);[0,60,120].forEach(a=>{const d=mk("g",{transform:`rotate(${a})`},q);rays(d,0,50*ss,.8,.55);});mk("circle",{r:2.7*ss,fill:CORE},q);}
     else if(ti===3){const tl=mk("path",{d:`M0 0Q${-14*ss} ${10*ss} ${-34*ss} ${26*ss}`,stroke:"#fff","stroke-width":5*ss,"stroke-linecap":"round",fill:"none",opacity:.1*k+.04,filter:"url(#wob)"},q);plain(q,{halo:15},ss);}
     else if(ti===4){plain(q,{halo:14},ss);for(let i=0;i<7;i++){const a=R0()*6.283,d=(9+R0()*12)*ss;mk("circle",{cx:Math.cos(a)*d,cy:Math.sin(a)*d,r:(.7+R0()*.6)*ss,fill:"#fff",opacity:.45+.4*R0()},q);}}
@@ -312,9 +317,10 @@ function draw(){const gS=$("#gStars"),gL=$("#gLabels"),gN=$("#gLines");gS.textCo
     cuts.sort((p,q)=>p[0]-q[0]);let t=0,d="";const at=u=>`${(A.x+(B.x-A.x)*u).toFixed(1)} ${(A.y+(B.y-A.y)*u).toFixed(1)}`;for(const [c0,c1] of cuts){if(c0>t)d+=`M${at(t)}L${at(c0)}`;t=Math.max(t,c1);}if(t<1)d+=`M${at(t)}L${at(1)}`;
     const el=mk("path",{d,stroke:"#fff","stroke-width":full()?1.15:1,opacity:full()?.78:.55,"stroke-linecap":"round",fill:"none"},gN);el._ab=[a,b];});
   /* 섭리가 드러나면 그 하늘이 밝아진다 */
-  $("#cvGasA").style.opacity=closed?.25:ST.sel.length?1:.85;$("#cvGasB").style.opacity=closed?.25:ST.sel.length?1:.85;
+  /* 별자리를 다 그려도(4개) 배경은 그대로: 고르지 않은 별만 물러난다. '현실 그대로'만 하늘이 고요해진다 */
+  $("#cvGasA").style.opacity=solo?.25:ST.sel.length?1:.85;$("#cvGasB").style.opacity=solo?.25:ST.sel.length?1:.85;
   provMarker(gL);
-  $("#cvStars").style.opacity=closed?.6:1;
+  $("#cvStars").style.opacity=solo?.6:1;
   band();}
 function worldTitle(){if(!ST.sel.length)return"";const P=curProv(),pn=P.kind==="one"?P.name:P.kind==="ask"?P.cands[0]:"";
   const t=concept({prov:pn,core:ST.sel[0],extra:ST.sel.slice(1),civ:null});const tag=P.kind==="one"?P.name:P.kind==="ask"?P.cands.join(" 또는 "):"";return t;}
