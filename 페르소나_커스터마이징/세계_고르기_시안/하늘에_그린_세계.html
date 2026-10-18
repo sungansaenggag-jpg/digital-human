@@ -345,8 +345,11 @@ function waitPos(){const c=core();if(!c)return{x:W/2,y:H*LIGHT_Y};const p=POS[c]
   return best||{x:p.x,y:Math.min(p.y+H*.14,H*.8)};}
 /* 궤적: 위(빛이 온 곳) → 핵심 별(A) 그리고 핵심 별 → 기다리는 자리(B). B는 빛이 지나가는 만큼만 그려진다 */
 const topPts=()=>[{x:W/2,y:-40},{x:W/2,y:H*PROV_Y},{x:W/2,y:H*LIGHT_Y}];
-function trailsFor(c,to){if(!c)return{a:trailPath(topPts()),b:""};const p=POS[c];const A=topPts().concat([{x:p.x,y:p.y}]);
-  const dx=to.x-p.x,dy=to.y-p.y;return{a:trailPath(A),b:`M${p.x.toFixed(1)} ${p.y.toFixed(1)}C${(p.x+dx*.15).toFixed(1)} ${(p.y+dy*.55).toFixed(1)} ${(to.x-dx*.35).toFixed(1)} ${(to.y-dy*.25).toFixed(1)} ${to.x.toFixed(1)} ${to.y.toFixed(1)}`};}
+/* 꺾임 없는 한 줄: 위에서 곧게 내려와(섭리 별을 지나) 빛 자리에서 부드럽게 휘어 핵심 별에 위에서 닿고,
+   핵심 별을 지날 때도 같은 방향(아래)으로 빠져나가 기다리는 자리에 위에서 닿는다 */
+function trailsFor(c,to){const cx=W/2,iy=H*LIGHT_Y,f=v=>v.toFixed(1);const top=`M${cx} -40L${cx} ${f(iy)}`;if(!c)return{a:top,b:""};const p=POS[c],K=Math.max(40,p.y-iy);
+  const a=`${top}C${cx} ${f(iy+K*.55)} ${f(p.x)} ${f(p.y-K*.45)} ${f(p.x)} ${f(p.y)}`;const D=Math.hypot(to.x-p.x,to.y-p.y);
+  const b=`M${f(p.x)} ${f(p.y)}C${f(p.x)} ${f(p.y+D*.55)} ${f(to.x)} ${f(to.y-D*.4)} ${f(to.x)} ${f(to.y)}`;return{a,b};}
 function fadeOut(el){if(!el)return;el.style.transition="opacity .45s ease";el.style.opacity="0";setTimeout(()=>el.remove(),500);}
 const eio=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,eo=k=>1-Math.pow(1-k,3);
 function anim(ms,f,id){return new Promise(res=>{if(calm||ms<=0){f(1);res();return;}const t0=performance.now();(function st(now){if(id!==flight){res("x");return;}const k=clamp((now-t0)/ms,0,1);f(k);k<1?requestAnimationFrame(st):res();})(t0);});}
