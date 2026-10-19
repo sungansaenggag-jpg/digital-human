@@ -7,6 +7,7 @@ python3 페르소나_커스터마이징/화면_만들기.py
 - 머리 줄과 영역(규칙/판정.md 2장), 모양별 틀(규칙/모양 파일의 1장), 대분류(규칙/대분류.md 1장 표)를 점검한다.
 - 걸린 것이 있으면 출력하고 1로 끝난다. 화면은 바꾸지 않는다.
 - 모두 통과하면 커스터마이징.html의 항목 자리(ITEMS-START와 ITEMS-END 사이)를 새로 채운다.
+- 세계_고르기_시안/하늘에_그린_세계.html 을 세계 고르기 자리(WORLD-START와 WORLD-END 사이)에 넣는다(세계 카드의 '세계 고르러 가기'가 전체 화면으로 띄움).
 """
 import json, re, sys
 from pathlib import Path
@@ -284,6 +285,14 @@ def main():
     if n != 1:
         print("커스터마이징.html에 항목 자리(ITEMS-START … ITEMS-END)가 하나가 아니다")
         sys.exit(1)
+    # 세계 고르기 시안(전체 화면)을 화면 안에 넣는다: WORLD-START … WORLD-END 사이
+    world_file = HERE / "세계_고르기_시안" / "하늘에_그린_세계.html"
+    if world_file.exists():
+        wblob = json.dumps(world_file.read_text(encoding="utf-8"), ensure_ascii=False).replace("</", "<\\/")
+        new, wn = re.subn(r"/\*WORLD-START\*/.*?/\*WORLD-END\*/", lambda m: f"/*WORLD-START*/{wblob}/*WORLD-END*/", new, flags=re.S)
+        if wn != 1:
+            print("커스터마이징.html에 세계 고르기 자리(WORLD-START … WORLD-END)가 하나가 아니다")
+            sys.exit(1)
     PAGE.write_text(new, encoding="utf-8")
     counts = {}
     for i in data["items"]:

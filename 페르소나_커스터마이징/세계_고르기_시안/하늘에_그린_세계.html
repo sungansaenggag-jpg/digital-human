@@ -952,8 +952,8 @@ function leaveD(){D_DONE=false;$("#stD").style.opacity="0";$("#stD").style.trans
   $("#plWrap").style.transform="";$("#plWrap").style.maskImage=$("#plWrap").style.webkitMaskImage="";$("#cvDusk").style.opacity="0";for(const n of ST.sel)if(starEls[n])starEls[n].style.opacity="";}
 /* 마지막 화면 글자: 세계 이름 한 줄 + 세계 문장(핵심 별 문장 + 문명 문장). 하늘을 가리키면 돌아가는 길을 알려 준다 */
 function bandD(force){const bb=$("#bb");if(force||!busy){lastTitle="";setTitle();}const c=CIVV.find(x=>x[0]===ST.civ)||[],l=LEAF2[ST.sel[0]]||{};$("#bn").textContent="";$("#bd").textContent=D_DONE?"이 세계로 정했습니다.":[c[1],l.s].filter(Boolean).join(" ");
-  $("#bh").textContent=hover==="DCIV"?"누르면 문명을 다시 고릅니다":hover&&hover.startsWith("DSTAR")?"누르면 하늘로 올라가 별자리를 고칩니다":hover==="LIGHT"?(D_DONE?"(다음 단계는 다음 시안)":"누르면 이 세계로 정합니다"):"";bb.classList.add("on");}
-let D_DONE=false;function confirmD(){D_DONE=true;bandD();}
+  $("#bh").textContent=hover==="DCIV"?"누르면 문명을 다시 고릅니다":hover&&hover.startsWith("DSTAR")?"누르면 하늘로 올라가 별자리를 고칩니다":hover==="LIGHT"?(D_DONE?(EMBED?"목록으로 돌아갑니다":"(다음 단계는 다음 시안)"):"누르면 이 세계로 정합니다"):"";bb.classList.add("on");}
+let D_DONE=false;const EMBED=!!window.__INIT;function confirmD(){D_DONE=true;bandD();/* 커스터마이징 화면 안에서 열렸으면 고른 값을 돌려준다 */if(EMBED)setTimeout(()=>{try{parent.postMessage({type:"world-pick",prov:ST.prov,sel:ST.sel.slice(),civ:ST.civ},"*");}catch(e){}},700);}
 async function backFromD(){if(STAGE!=="D"||busy)return;hover=null;document.body.style.cursor="";$("#bb").classList.remove("on");const id=++flight;busy=true;
   const r0=await anim(calm?1:300,k=>{$("#dSky").querySelectorAll(".dl,.dl2").forEach(e=>e.style.opacity=(1-k).toFixed(3));},id);if(r0==="x")return;
   const r=await anim(calm?1:2000,k=>{setDk(1-k);titleAt(k,"C");},id);if(r==="x")return;
@@ -975,7 +975,7 @@ addEventListener("pointermove",ev=>{if(!hover||PAN)return;let p=null,r=30;
   if(!p||Math.hypot(ev.clientX-p.x,ev.clientY-p.y)>r){const h=hover;hover=null;if(h.startsWith("P:")){drawA();bandA();}else band();}});
 let rz=null;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{$("#aTrail").textContent="";build();setTimeout(warm,800);},200);});
 /* 시험용: ?prov=신비&sel=귀신,마법 로 하늘 단계에서 시작 */
-try{const q=new URLSearchParams(location.search),pv=q.get("prov"),s=q.get("sel");if(pv&&PV.some(p=>p[0]===pv)){setProv(pv);STAGE="B";if(s)ST.sel=s.split(",").filter(n=>LEAF2[n]&&allowedIn(LEAF2[n],pv));if((q.get("stage")==="C"||q.get("stage")==="D")&&ST.sel.length){STAGE=q.get("stage");ST.civ=q.get("civ")||null;}}}catch(e){}
+try{const q=window.__INIT?{get:k=>{const v=window.__INIT[k];return v==null||v===""?null:String(v);}}:new URLSearchParams(location.search),pv=q.get("prov"),s=q.get("sel");if(pv&&PV.some(p=>p[0]===pv)){setProv(pv);STAGE="B";if(s)ST.sel=s.split(",").filter(n=>LEAF2[n]&&allowedIn(LEAF2[n],pv));if((q.get("stage")==="C"||q.get("stage")==="D")&&ST.sel.length){STAGE=q.get("stage");ST.civ=q.get("civ")||null;}}}catch(e){}
 /* 시험용: ?catalog=1 씨앗별 목록(특징 7가지와 조합) */
 const CAT=(()=>{try{return new URLSearchParams(location.search).get("catalog");}catch(e){return null;}})();
 if(CAT){W=innerWidth;H=innerHeight;buildLight();lightEl.style.display="none";drawGalaxy();$("#cvGal").style.opacity=.35;setE(0);const g=$("#aStars");
