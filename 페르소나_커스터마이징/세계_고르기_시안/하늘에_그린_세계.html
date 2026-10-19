@@ -342,16 +342,17 @@ function setSoul(instant){const to=soulTarget(),from=SOUL.slice();cancelAnimatio
   const t0=performance.now(),T=1400;(function st(now){const k=clamp((now-t0)/T,0,1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;SOUL=from.map((v,i)=>v+(to[i]-v)*e);paintSoul(SOUL);if(k<1)soulRaf=requestAnimationFrame(st);})(t0);}
 function buildLight(){const g=$("#gLight");g.textContent="";$("#gTrail").textContent="";lightEl=mk("g",{},g);const i=mk("g",{style:"pointer-events:none;transition:transform .5s ease"},lightEl);lightInner=i;
   const br=mk("g",{class:"lbreath"},i);mk("circle",{r:110,fill:"url(#soulG2)",opacity:.34},br);mk("circle",{r:30,fill:"url(#soulG3)",opacity:.95},br);/* 빛살 없음: 길이 빛에서 끝나 보이도록(관통해 보이지 않게) */mk("circle",{r:4.6,fill:"#fff"},i);
-  lightLab=mk("text",{x:0,y:34,"text-anchor":"middle",class:"sm","font-size":11,fill:"#fff",opacity:0,"letter-spacing":".24em",style:"transition:opacity .4s ease"},lightEl);lightLab.textContent="내려가기";
-  const hit=mk("circle",{r:34,fill:"transparent"},lightEl);
-  hit.addEventListener("mouseenter",()=>{hover="LIGHT";hit.style.cursor=(STAGE==="B"&&ST.sel.length)||(STAGE==="C"&&ST.civ)?"pointer":"default";band();});
+  lightLab=mk("text",{x:0,y:34,"text-anchor":"middle",class:"sm","font-size":13,fill:"#fff",opacity:0,"letter-spacing":".24em",style:"transition:opacity .4s ease"},lightEl);lightLab.textContent="내려가기";
+  const hit=lightHit=mk("circle",{r:34,fill:"transparent"},lightEl);
+  hit.addEventListener("mouseenter",()=>{hover="LIGHT";hit.style.cursor=(STAGE==="B"&&ST.sel.length)||(STAGE==="C"&&ST.civ)||STAGE==="D"?"pointer":"default";band();});
   hit.addEventListener("mouseleave",()=>{if(hover==="LIGHT"){hover=null;band();}});
-  hit.addEventListener("click",e=>{e.stopPropagation();if(STAGE==="A"){if(ST.prov&&!busy)chooseProv(ST.prov);return;}if(STAGE==="B")goC();else if(STAGE==="C"&&ST.civ)goD();});
+  hit.addEventListener("click",e=>{e.stopPropagation();if(STAGE==="A"){if(ST.prov&&!busy)chooseProv(ST.prov);return;}if(STAGE==="B")goC();else if(STAGE==="C"&&ST.civ)goD();else if(STAGE==="D"&&!busy)confirmD();});
   trailA=newTrail();trailB=newTrail();}
 const newTrail=()=>mk("path",{fill:"none",stroke:"url(#trailG)","stroke-width":.9,"stroke-linecap":"round","vector-effect":"non-scaling-stroke"},$("#gTrail"));
+let lightHit=null;
 function placeLight(){lightEl.setAttribute("transform",`translate(${lightP.x.toFixed(1)},${lightP.y.toFixed(1)})`);
-  const inC=STAGE==="C";if(lightInner){const sc=(inC&&ST.civ&&!busy)||STAGE==="D"?.55:1;if(lightInner._s!==sc){lightInner._s=sc;lightInner.style.transform=`scale(${sc})`;}}if(lightLab._c!==inC){lightLab._c=inC;lightLab.setAttribute("x",inC?18:0);lightLab.setAttribute("y",inC?4:34);lightLab.setAttribute("text-anchor",inC?"start":"middle");}
-  lightLab.setAttribute("opacity",((STAGE==="B"&&ST.sel.length)||(inC&&ST.civ))&&!busy?.5:0);}
+  const inC=STAGE==="C";if(lightInner){const sc=(inC&&ST.civ&&!busy)||STAGE==="D"?.8:1;if(lightInner._s!==sc){lightInner._s=sc;lightInner.style.transform=`scale(${sc})`;}}const side=inC||STAGE==="D";if(lightLab._c!==side){lightLab._c=side;lightLab.setAttribute("x",side?16:0);lightLab.setAttribute("y",side?4:34);lightLab.setAttribute("text-anchor",side?"start":"middle");}const lt=STAGE==="D"?"이 세계로":"내려가기";if(lightLab.textContent!==lt)lightLab.textContent=lt;if(lightHit)lightHit.setAttribute("r",inC&&ST.civ?14:STAGE==="D"?18:34);
+  lightLab.setAttribute("opacity",busy?0:(STAGE==="B"&&ST.sel.length)?.5:(inC&&ST.civ)?.85:STAGE==="D"?.75:0);}
 /* 빛이 기다리는 자리: 핵심 별 곁에서 다른 별·이름과 가장 넉넉히 떨어진 곳(아래쪽을 먼저) */
 /* 빛이 기다리는 자리: 늘 별자리 밖, 아래. 가로는 핵심 별, 세로는 고른 별 중 가장 아래 별보다 화면 10% 아래(맨 아래 글자 띠는 피함).
    별은 화면 17~70% 안에만 놓이므로 데이터가 바뀌어도 이 자리는 늘 비어 있다 */
@@ -650,9 +651,9 @@ function drawCiv(hidden){const g=$("#cLights"),gl=$("#cLabels");g.textContent=""
     const hitR=Math.max(22,dia*.6+8),hc=mk("circle",{r:hitR,fill:"transparent",style:"cursor:pointer"},G);
     /* 이름: 무리 오른쪽. 많으면 무리 위·아래 가운데를 번갈아(고른 무리는 오른쪽: 궤적이 위에서 오므로) */const alt=many&&!on?(p.i%2===1?1:-1):0,lx=alt?p.x:p.x+dia*.55+14,ly=alt>0?p.y+dia*.4+18:alt<0?p.y-dia*.4-10-(t>=.9?32:0):p.y+5;
     const lab=mk("text",{x:lx,y:ly,"text-anchor":alt?"middle":"start",class:on?"nm":"sm","font-size":on?15:13,fill:"#fff",opacity:dim?.6:on?1:.78,"font-weight":on?700:400,style:`transition:opacity .45s ease${hidden?";opacity:0":""}`},gl);lab.textContent=p.k;
-    hc.addEventListener("mouseenter",()=>{if(PAN||STAGE!=="C")return;hover="C:"+p.k;glow.setAttribute("opacity",gOp+.1);G.setAttribute("opacity",1);band();});
-    hc.addEventListener("mouseleave",()=>{if(hover==="C:"+p.k){hover=null;glow.setAttribute("opacity",gOp);G.setAttribute("opacity",ST.civ&&ST.civ!==p.k?.45:1);band();}});
-    hc.addEventListener("click",e=>{e.stopPropagation();pickCiv(p.k);});civEls[p.k]={G,sc,lab,hitR,dia,lx,ly,alt};});}
+    lab.style.cursor="pointer";lab.style.pointerEvents="auto";[hc,lab].forEach(el=>{el.addEventListener("mouseenter",()=>{if(PAN||STAGE!=="C")return;hover="C:"+p.k;glow.setAttribute("opacity",gOp+.1);G.setAttribute("opacity",1);band();});
+    el.addEventListener("mouseleave",()=>{if(hover==="C:"+p.k){hover=null;glow.setAttribute("opacity",gOp);G.setAttribute("opacity",ST.civ&&ST.civ!==p.k?.45:1);band();}});
+    el.addEventListener("click",e=>{e.stopPropagation();pickCiv(p.k);});});civEls[p.k]={G,sc,lab,hitR,dia,lx,ly,alt};});}
 
 /* 글자 자리는 비운다: 번지는 불빛이 왼쪽 위 제목, 아래 가운데 글자, 오른쪽 아래 '처음부터', 문명 이름과 무리 위에 떨어지지 않게 */
 function freeAt(x,y){if(x<340&&y<160)return false;if(Math.abs(x-W/2)<Math.min(400,W*.46)&&y>H-H*.045-130)return false;if(x>W-160&&y>H-56)return false;
@@ -829,9 +830,10 @@ function enterCInstant(){const P=drawPlanet();dayIdle();putCanvas("#cvSpace",P.s
 function previewTitle(k){if(busy)return;const a=worldTitle(),b=concept({prov:ST.prov||"",core:ST.sel[0],extra:ST.sel.slice(1),civ:k});if(!b||a===b){setTitle();return;}
   let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
   const esc=x=>x.replace(/&/g,"&amp;").replace(/</g,"&lt;");$("#bw").innerHTML=esc(b.slice(0,i))+`<span style="opacity:.45">${esc(b.slice(i,b.length-j))}</span>`+esc(b.slice(b.length-j));$("#bw").classList.remove("out");lastTitle="";}
-function bandC(){const bb=$("#bb");if(hover&&hover.startsWith("C:"))previewTitle(hover.slice(2));else if(!busy)setTitle();if(hover&&hover.startsWith("C:")){const k=hover.slice(2),c=CIVV.find(x=>x[0]===k)||[];$("#bn").textContent=k;$("#bd").textContent=c[1]||"";$("#bh").textContent=ST.civ===k?"다시 누르면 내려앉음을 거둡니다":(c[2]?c[2]+" · ":"")+(ST.civ?"누르면 이 문명으로 바꿉니다":"누르면 이 문명의 땅에 내려앉습니다");bb.classList.add("on");}
+function bandC(){const bb=$("#bb");if(hover&&hover.startsWith("C:"))previewTitle(hover.slice(2));else if(!busy)setTitle();if(hover&&hover.startsWith("C:")){const k=hover.slice(2),c=CIVV.find(x=>x[0]===k)||[];$("#bn").textContent=k;$("#bd").textContent=c[1]||"";$("#bh").textContent=ST.civ===k?"다시 누르면 고름을 취소합니다":(c[2]?c[2]+" · ":"")+(ST.civ?"누르면 이 문명으로 바꿉니다":"누르면 이 문명의 땅에 내려앉습니다");bb.classList.add("on");}
   else if(hover==="MINI"){$("#bn").textContent="내가 그린 별자리";$("#bd").textContent=ST.sel.join(" · ");$("#bh").textContent="누르면 하늘로 올라가 별자리를 고칩니다";bb.classList.add("on");}
   else if(hover==="LIGHT"&&ST.civ){$("#bn").textContent="내려가기";$("#bd").textContent=`${ST.civ}의 땅으로`;$("#bh").textContent="누르면 이 세계의 땅에 내려섭니다";bb.classList.add("on");}
+  else if(ST.civ&&!busy){const c=CIVV.find(x=>x[0]===ST.civ)||[];$("#bn").textContent=ST.civ;$("#bd").textContent=c[1]||"";$("#bh").textContent="빛을 누르면 이 땅으로 내려갑니다";bb.classList.add("on");}
   else bb.classList.remove("on");}
 $("#miniHit").addEventListener("mouseenter",()=>{if(PAN||STAGE!=="C")return;hover="MINI";band();});$("#miniHit").addEventListener("mouseleave",()=>{if(hover==="MINI"){hover=null;band();}});$("#miniHit").addEventListener("click",e=>{e.stopPropagation();goB();});
 /* ================= 땅(세계) 단계 =================
@@ -908,18 +910,21 @@ async function goD(){if(STAGE!=="C"||busy||!ST.civ)return;hover=null;$("#bb").cl
   const r=await anim(calm?1:3400,k=>{setDk(k);titleAt(k,"D");},id);if(r==="x")return;setTitle2("D");
   const r3=await anim(calm?1:1000,k=>revealDOverlay(k),id);if(r3==="x")return;busy=false;placeLight();bandD(true);}
 function enterDInstant(){const p=CPOS.find(q=>q.k===ST.civ);if(!p)return false;prepD(civSeat(p));STAGE="D";setDk(1);revealDOverlay(1);TTL_STAGE=null;setTitle2("D",true);bandD(true);placeLight();return true;}
-function leaveD(){$("#stD").style.opacity="0";$("#stD").style.transform="";$("#stDsky").style.opacity="0";$("#dSky").textContent="";dNew=null;$("#cTrail").style.opacity="";$("#gTrail").style.opacity="";$("#gLines").style.opacity="";
+function leaveD(){D_DONE=false;$("#stD").style.opacity="0";$("#stD").style.transform="";$("#stDsky").style.opacity="0";$("#dSky").textContent="";dNew=null;$("#cTrail").style.opacity="";$("#gTrail").style.opacity="";$("#gLines").style.opacity="";
   $("#plWrap").style.transform="";$("#plWrap").style.maskImage=$("#plWrap").style.webkitMaskImage="";$("#cvDusk").style.opacity="0";for(const n of ST.sel)if(starEls[n])starEls[n].style.opacity="";}
 /* 마지막 화면 글자: 세계 이름 한 줄 + 세계 문장(핵심 별 문장 + 문명 문장). 하늘을 가리키면 돌아가는 길을 알려 준다 */
-function bandD(force){const bb=$("#bb");if(force||!busy){lastTitle="";setTitle();}const c=CIVV.find(x=>x[0]===ST.civ)||[],l=LEAF2[ST.sel[0]]||{};$("#bn").textContent="";$("#bd").textContent=[c[1],l.s].filter(Boolean).join(" ");
-  $("#bh").textContent=hover==="DSKY"?"하늘을 누르면 문명으로 돌아갑니다":"";bb.classList.add("on");}
+function bandD(force){const bb=$("#bb");if(force||!busy){lastTitle="";setTitle();}const c=CIVV.find(x=>x[0]===ST.civ)||[],l=LEAF2[ST.sel[0]]||{};$("#bn").textContent="";$("#bd").textContent=D_DONE?"이 세계로 정했습니다.":[c[1],l.s].filter(Boolean).join(" ");
+  $("#bh").textContent=hover==="DCIV"?"누르면 문명을 다시 고릅니다":hover&&hover.startsWith("DSTAR")?"누르면 하늘로 올라가 별자리를 고칩니다":hover==="LIGHT"?(D_DONE?"(다음 단계는 다음 시안)":"누르면 이 세계로 정합니다"):"";bb.classList.add("on");}
+let D_DONE=false;function confirmD(){D_DONE=true;bandD();}
 async function backFromD(){if(STAGE!=="D"||busy)return;hover=null;document.body.style.cursor="";$("#bb").classList.remove("on");const id=++flight;busy=true;
   const r0=await anim(calm?1:300,k=>{$("#dSky").querySelectorAll(".dl,.dl2").forEach(e=>e.style.opacity=(1-k).toFixed(3));},id);if(r0==="x")return;
   const r=await anim(calm?1:2000,k=>{setDk(1-k);titleAt(k,"C");},id);if(r==="x")return;
   /* 문명 화면 그대로: 옛 가지가 다시 앉은 자리로 */STAGE="C";leaveD();setF(1);for(const n of ST.sel)if(starEls[n])starEls[n].style.opacity="";if(cTrail){cTrail.style.opacity="";}if(cTrail2){cTrail2.style.opacity="";}
   const p=CPOS.find(q=>q.k===ST.civ);if(p){const s=civSeat(p);lightP.x=s.x;lightP.y=s.y;if(cTrail2)cTrail2.setAttribute("d",cPathTo(ST.civ));}$("#layC").setAttribute("opacity",1);setTitle2("C");busy=false;placeLight();band();}
-addEventListener("click",ev=>{if(STAGE==="D"&&!busy&&ev.clientY<H*LAND_Y-30)backFromD();});
-addEventListener("mousemove",ev=>{if(STAGE!=="D"||busy)return;const h=ev.clientY<H*LAND_Y-30?"DSKY":null;if(h!==hover){hover=h;document.body.style.cursor=h?"pointer":"";bandD();}});
+/* 세계 화면에서 누를 수 있는 것: 문명 별(문명으로), 내 별자리의 별(하늘로), 빛(이 세계로). 빈 하늘은 조용하다 */
+function dTarget(x,y){if(!DGEO)return null;const d=(p,r)=>Math.hypot(x-p.x,y-p.y)<r;if(d(DGEO.V,22))return"DCIV";for(const n of ST.sel){const p=ptD(POS[n],1);if(d(p,24))return"DSTAR:"+n;}return null;}
+addEventListener("click",ev=>{if(STAGE!=="D"||busy)return;const t=dTarget(ev.clientX,ev.clientY);if(t==="DCIV")backFromD();else if(t&&t.startsWith("DSTAR"))backFromD().then(()=>{if(STAGE==="C"&&!busy)goB();});});
+addEventListener("mousemove",ev=>{if(STAGE!=="D"||busy||hover==="LIGHT")return;const h=dTarget(ev.clientX,ev.clientY);if(h!==hover){hover=h;document.body.style.cursor=h?"pointer":"";bandD();}});
 
 function build(){W=innerWidth;H=innerHeight;flight++;busy=false;PAN=false;if(RESETTING)resetToStart();$("#bw").classList.remove("out");buildLight();setSoul(true);drawGalaxy();drawA();leaveC();leaveD();document.body.style.cursor="";if((STAGE==="C"||STAGE==="D")&&!ST.sel.length)STAGE="B";if(STAGE==="D"&&!ST.civ)STAGE="C";const wantD=STAGE==="D";if(wantD)STAGE="C";TTL_STAGE=null;setTitle2(STAGE,true);
   if((STAGE==="B"||STAGE==="C")&&ST.prov){prepareB(ST.prov);setE(1);const w=waitPos();lightP.x=w.x;lightP.y=w.y;const T=trailsFor(core(),w);trailA.setAttribute("d",T.a);trailB.setAttribute("d",T.b);draw();if(STAGE==="C"){enterCInstant();if(wantD)enterDInstant();}}
