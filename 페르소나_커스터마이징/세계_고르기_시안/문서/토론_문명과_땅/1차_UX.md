@@ -1,6 +1,6 @@
 # 1차 제안 — UX 디자이너 (사용성)
 
-직접 눌러 본 기록: `shots_ux/` (u01~u14 흐름, v_civ1 · v_civ10 · v_sel1 데이터 바꾸기). 실행 파일 `shots_ux/ux.js`.
+직접 눌러 본 기록: shots_ux/ (u01~u14 흐름, v_civ1 · v_civ10 · v_sel1 데이터 바꾸기). 실행 파일 shots_ux/ux.js.
 
 ## 1. 지금 흐름 진단 (눌러 본 근거)
 
