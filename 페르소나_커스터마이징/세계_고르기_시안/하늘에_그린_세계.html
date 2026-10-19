@@ -711,9 +711,9 @@ let DJOB=null,diT=0;
 /* 무거운 계산이라 쉬는 틈에 조금씩 나눠 그린다(급하면 dayBase가 한 번에 끝낸다) */
 function dayJob(){const key=planetKey();if(DAYC[key])return null;if(DJOB&&DJOB.key===key)return DJOB;const P=drawPlanet(),ox=P.ox,oy=P.oy;
   const s=2,w=Math.ceil(W/s),h=Math.ceil(H/s),t1=document.createElement("canvas");t1.width=w;t1.height=h;const tx=t1.getContext("2d"),img=tx.createImageData(w,h),sx=SUNX();
-  const n=w*h,F={w,h,land:new Float32Array(n),U:new Float32Array(n),farm:new Float32Array(n),cell:new Float32Array(n),edge:new Float32Array(n),grid:new Float32Array(n),fog:new Float32Array(n),hi:new Float32Array(n)};
+  const n=w*h,F={w,h,land:new Float32Array(n),U:new Float32Array(n),farm:new Float32Array(n),cell:new Float32Array(n),edge:new Float32Array(n),grid:new Float32Array(n),fine:new Float32Array(n),fog:new Float32Array(n),hi:new Float32Array(n)};
   const OC=[[10,34,60],[28,82,104]],FOR=[40,60,38],GRS=[82,94,56],DRY=[140,120,86],ROCK=[100,95,88],SNOW=[206,210,214],CLD=[212,218,226];
-  const row=y=>{const py=y*s+1;for(let x=0;x<w;x++){const px=x*s+1,hz=HZ(px);if(py<=hz)continue;const dz=py-hz+14,u=3.2*(px-W/2)/dz+ox,v=3.2*W/dz+oy;
+  const row=y=>{const py=y*s+1;for(let x=0;x<w;x++){const px=x*s+1,hz=HZ(px);if(py<hz-4)continue;const dz=Math.max(py-hz,0)+14,u=3.2*(px-W/2)/dz+ox,v=3.2*W/dz+oy;
     const fp=Math.sqrt((3.2*W/(dz*dz))*(3.2/dz))*s,oc=b=>clamp(Math.log2(.5/(b*fp))+2,0,6);
     const oe=oc(.8),lc=landCore(px,py),lb=.23*lc-.13,e=fbmL(N1,u*.8,v*.8,Math.max(1,oe))+lb,eb=fbmL(N1,u*.8,(v+.03)*.8,Math.max(1,oe))+lb,land=sm(.47,.53,e);
     const sh=sm(.36,.47,e);let col=[0,1,2].map(i=>lerp(OC[0][i],OC[1][i],sh));
@@ -727,7 +727,7 @@ function dayJob(){const key=planetKey();if(DAYC[key])return null;if(DJOB&&DJOB.k
     const dist=py-hz,fog=Math.max(Math.pow(1-sm(0,H*.6,dist),1.7),1-sm(.6,2.2,oe)),warm=Math.exp(-Math.pow((px-sx)/(W*.28),2))*Math.pow(1-sm(0,H*.4,dist),2);
     const hazeC=[lerp(120,184,warm),lerp(162,176,warm),lerp(190,168,warm)];col=col.map((c,i)=>lerp(c,hazeC[i],fog*.92));
     const j=y*w+x;F.fog[j]=fog;if(land>0){F.land[j]=land;F.hi[j]=sm(.6,.76,e);const ou=Math.max(1,oc(2.4));F.U[j]=fbmL(N3,u*2.4+31,v*2.4,ou)+.25*(1-sm(.5,.6,e))-.3*sm(.6,.7,e);F.farm[j]=fbmL(N2,u*1.1+61,v*1.1,Math.max(1,oc(1.1)));
-      const fu=u*15+.6*(fbmL(N4,u*2,v*2,2)-.5),fv=v*15,iu=Math.floor(fu),iv=Math.floor(fv),eu=fu-iu,ev=fv-iv,fpc=fp*15;F.cell[j]=((Math.imul(iu,73856093)^Math.imul(iv,19349663))>>>0)%997/997;F.edge[j]=fpc>.35?.7:(Math.min(eu,1-eu,ev,1-ev)<.09?0:1);
+      /* 밭: 지역마다 방향과 크기가 다른 길쭉한 조각(바둑판이 되지 않게) */const th=6.283*fbmL(N2,u*.5+3,v*.5,2),ca=Math.cos(th),sa=Math.sin(th),fs=10+14*fbmL(N3,u*.7,v*.7,2),ru=(u*ca-v*sa)*fs,rv=(u*sa+v*ca)*fs*1.9,fu=ru+.5*(fbmL(N4,u*3,v*3,2)-.5)*fs/10,fv=rv+.35*Math.floor(ru),iu=Math.floor(fu),iv=Math.floor(fv),eu=fu-iu,ev=fv-iv,fpc=fp*fs*1.9;F.fine[j]=fbmL(N4,u*9+17,v*9,Math.max(1,oc(9)));F.cell[j]=((Math.imul(iu,73856093)^Math.imul(iv,19349663))>>>0)%997/997;F.edge[j]=fpc>.4?.8:(Math.min(eu,1-eu,ev,1-ev)<.07?.35:1);
       const g=34,fpg=fp*g,gu=u*g-Math.floor(u*g),gv=v*g-Math.floor(v*g);F.grid[j]=fpg>.35?.5:((gu<.16||gv<.16)?0:1);}
     const k=(y*w+x)*4,lum=.9;img.data[k]=Math.min(255,col[0]*lum);img.data[k+1]=Math.min(255,col[1]*lum);img.data[k+2]=Math.min(255,col[2]*lum);img.data[k+3]=255;}};
   const fin=()=>{tx.putImageData(img,0,0);const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const x2=c.getContext("2d");x2.setTransform(DPR,0,0,DPR,0,0);x2.imageSmoothingQuality="high";
@@ -737,7 +737,8 @@ function dayJob(){const key=planetKey();if(DAYC[key])return null;if(DJOB&&DJOB.k
   quiet(W/2,H-H*.045-60,Math.min(460,W*.46),80,.5);quiet(W-70,H-24,120,36,.5);x2.restore();
   /* 낮의 하늘: 지평선 위 얇게 빛나는 대기 테(위로 갈수록 짙은 남색) + 지평선 끝의 해 */
   const sk=document.createElement("canvas");sk.width=c.width;sk.height=c.height;const k2=sk.getContext("2d");k2.setTransform(DPR,0,0,DPR,0,0);
-  for(let x=0;x<W;x+=2){const hz=HZ(x),g=k2.createLinearGradient(0,hz-H*.12,0,hz+1);g.addColorStop(0,"rgba(20,50,96,0)");g.addColorStop(.55,"rgba(52,118,176,.22)");g.addColorStop(.92,"rgba(130,196,226,.6)");g.addColorStop(1,"rgba(176,220,236,.75)");k2.fillStyle=g;k2.fillRect(x,hz-H*.12,2,H*.12+1);}
+  {const P=PG(),g=k2.createRadialGradient(P.cx,P.cy,P.r-1,P.cx,P.cy,P.r+H*.12);g.addColorStop(0,"rgba(176,220,236,.75)");g.addColorStop(.06,"rgba(130,196,226,.55)");g.addColorStop(.45,"rgba(52,118,176,.2)");g.addColorStop(1,"rgba(20,50,96,0)");
+    k2.fillStyle=g;k2.fillRect(0,0,W,H*.5);k2.save();k2.beginPath();k2.arc(P.cx,P.cy,P.r+.5,0,6.2832);k2.strokeStyle="rgba(214,236,255,.55)";k2.lineWidth=1.5;k2.shadowColor="rgba(160,210,255,.9)";k2.shadowBlur=8;k2.stroke();k2.restore();}
   const sy=HZ(sx)-3,sg=k2.createRadialGradient(sx,sy,0,sx,sy,H*.32);sg.addColorStop(0,"rgba(255,248,232,.9)");sg.addColorStop(.04,"rgba(255,238,210,.55)");sg.addColorStop(.25,"rgba(255,216,176,.12)");sg.addColorStop(1,"rgba(255,216,176,0)");k2.fillStyle=sg;k2.fillRect(0,0,W,H*.5);
   /* 도시가 차지할 땅의 몫 → 문턱값 */const us=[];for(let j=0;j<n;j+=3)if(F.land[j]>.5)us.push(F.U[j]);us.sort((a,b)=>b-a);F.q=sh2=>us.length?us[Math.min(us.length-1,Math.floor(us.length*sh2))]:9;
   return DAYC[key]={ground:c,sky:sk,F};};
@@ -751,17 +752,17 @@ function dayIdle(){clearTimeout(diT);diT=setTimeout(function go(){const J=dayJob
    현대 = 해안을 따라 번진 회색 도시 / 미래 = 땅을 덮는 밝은 거대 도시와 반듯한 구획 / 우주 = 거기에 하늘의 정거장 빛 */
 const OVC={};
 function citySites(){const P=drawPlanet(),R=rng(hashStr(planetKey())+77),S=[];for(let i=0;S.length<14&&i<900;i++){const x=W*.04+R()*W*.92,hz=HZ(x),dd=Math.pow(R(),1.3),y=hz+H*.12+(H-hz-H*.12)*dd;if(terrainAt(x,y,P.ox,P.oy)<.535||!freeAt(x,y))continue;S.push({x,y,d:dd});}return S;}
-function civOverlay(t){const key=planetKey()+"|"+t.toFixed(2);if(OVC[key])return OVC[key];const D=dayBase(),F=D.F,w=F.w,h=F.h,bell=(m,s)=>Math.exp(-Math.pow((t-m)/s,2));
+function civOverlay(t){const cp=CPOS.find(q=>q.k===ST.civ)||{x:W/2,y:H*.55},key=planetKey()+"|"+t.toFixed(2)+"|"+Math.round(cp.x)+","+Math.round(cp.y);if(OVC[key])return OVC[key];const D=dayBase(),F=D.F,w=F.w,h=F.h,bell=(m,s)=>Math.exp(-Math.pow((t-m)/s,2));
   const share=t<.1?0:t<.3?lerp(0,.012,sm(.1,.3,t)):t<.5?lerp(.012,.04,sm(.3,.5,t)):t<.7?lerp(.04,.13,sm(.5,.7,t)):lerp(.13,.36,sm(.7,.9,t)),th=share>0?F.q(share):9;
   const smog=bell(.42,.13),farmA=bell(.24,.14)+.55*bell(.45,.13)+.25*bell(.64,.12),blocks=sm(.68,.85,t);
-  const UC=t<.5?[96,90,82]:t<.7?[lerp(96,86,sm(.5,.7,t)),lerp(90,88,sm(.5,.7,t)),lerp(82,96,sm(.5,.7,t))]:[lerp(86,146,blocks),lerp(88,150,blocks),lerp(96,158,blocks)];
+  const UC=t<.5?[96,90,82]:t<.7?[lerp(96,132,sm(.5,.7,t)),lerp(90,130,sm(.5,.7,t)),lerp(82,128,sm(.5,.7,t))]:[lerp(132,168,blocks),lerp(130,170,blocks),lerp(128,174,blocks)];
   const FC=[[156,146,96],[118,130,72],[138,116,82],[166,156,110]],SM=[116,104,88];
   const c0=document.createElement("canvas");c0.width=w;c0.height=h;const x0=c0.getContext("2d"),img=x0.createImageData(w,h),q=img.data;
-  for(let j=0;j<w*h;j++){const fogK=1-.9*F.fog[j];let r=0,g=0,b=0,a=0;const add=(col,al)=>{if(al<=0)return;const na=al+a*(1-al);r=(col[0]*al+r*a*(1-al))/na;g=(col[1]*al+g*a*(1-al))/na;b=(col[2]*al+b*a*(1-al))/na;a=na;};
+  const ss=W/w,R2=Math.pow(Math.max(140,W*.12)*(1+.6*t),2);for(let j=0;j<w*h;j++){const qx=(j%w)*ss-cp.x,qy=(Math.floor(j/w)*ss-cp.y)*1.7,near=.45+.55*Math.exp(-(qx*qx+qy*qy)/R2),fogK=(1-.9*F.fog[j])*near;let r=0,g=0,b=0,a=0;const add=(col,al)=>{if(al<=0)return;const na=al+a*(1-al);r=(col[0]*al+r*a*(1-al))/na;g=(col[1]*al+g*a*(1-al))/na;b=(col[2]*al+b*a*(1-al))/na;a=na;};
     if(smog>.02&&(F.land[j]>0||F.fog[j]>0||true))add(SM,.26*smog);
-    const L=F.land[j];if(L>0){const urb=share>0?L*sm(th-.01,th+.05,F.U[j]):0;
-      if(farmA>.03){const fm=L*(1-F.hi[j])*sm(.5,.56,F.farm[j])*(1-urb)*fogK;if(fm>0)add(FC[Math.floor(F.cell[j]*4)],.5*farmA*fm*(.6+.4*F.edge[j]));}
-      if(urb>0){const sp=.86+.28*F.cell[j],gb=blocks>0?lerp(1,.8+.32*F.grid[j],blocks):1;const col=UC.map(c=>c*sp*gb);add(col,.9*urb*fogK);}}
+    const L=F.land[j];if(L>0){const urb=share>0?L*sm(th-.03,th+.07,F.U[j]):0;
+      if(farmA>.03){const fm=L*(1-F.hi[j])*sm(.44,.52,F.farm[j])*(1-urb)*fogK;if(fm>0)add(FC[Math.floor(F.cell[j]*4)],.62*farmA*fm*(.55+.45*F.edge[j])*(.75+.5*F.fine[j]));}
+      if(urb>0){const sp=.8+.42*F.fine[j],gb=blocks>0?lerp(1,.9+.14*F.grid[j],blocks*.6):1;const col=UC.map(c=>c*sp*gb);add(col,.92*urb*fogK*(.75+.25*sm(.3,.7,F.fine[j])));}}
     const k=j*4;q[k]=r;q[k+1]=g;q[k+2]=b;q[k+3]=Math.round(a*255);}
   x0.putImageData(img,0,0);
   const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const x=c.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingQuality="high";const {cx,cy,r:pr}=PG();
@@ -772,7 +773,7 @@ function civOverlay(t){const key=planetKey()+"|"+t.toFixed(2);if(OVC[key])return
   /* 산업: 지평선 위 하늘도 칙칙하게 */
   if(smog>.05){for(let xx=0;xx<W;xx+=4){const hz=HZ(xx),g=x.createLinearGradient(0,hz-H*.08,0,hz+2);g.addColorStop(0,"rgba(120,104,86,0)");g.addColorStop(1,`rgba(120,104,86,${.4*smog})`);x.fillStyle=g;x.fillRect(xx,hz-H*.08,4,H*.08+2);}}
   /* 우주: 지평선 위 궤도 정거장 빛 몇 점(고리는 그리지 않는다) */
-  if(t>=.9){for(let k=0;k<5;k++){const sx=W*(.3+.12*k)+R()*40,sy=HZ(sx)-H*(.02+R()*.05),g=x.createRadialGradient(sx,sy,0,sx,sy,8);g.addColorStop(0,"rgba(230,238,248,.5)");g.addColorStop(1,"rgba(230,238,248,0)");x.fillStyle=g;x.fillRect(sx-8,sy-8,16,16);x.fillStyle="rgba(240,246,252,.9)";x.fillRect(sx-.8,sy-.8,1.6,1.6);}}
+  if(t>=.9){const a0=W*.28,a1=W*.78;for(let k=0;k<6;k++){const f=(k+.3*R())/5.3,sx=lerp(a0,a1,f),sy=HZ(sx)-H*(.035+.03*Math.sin(f*3.1416)),g=x.createRadialGradient(sx,sy,0,sx,sy,3.5);g.addColorStop(0,"rgba(230,238,248,.35)");g.addColorStop(1,"rgba(230,238,248,0)");x.fillStyle=g;x.fillRect(sx-4,sy-4,8,8);x.fillStyle="rgba(244,248,255,.95)";x.beginPath();x.arc(sx,sy,.75,0,6.2832);x.fill();}}
   return OVC[key]=c;}
 
 /* 낮을 그린다: sweep 0~1 = 지평선에서 아래로 쓸려 내려온 정도, ovA/ovB 문명 흔적(바뀔 때 섞기) */
