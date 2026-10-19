@@ -31,5 +31,5 @@ if u:
 print("2. 배운 것(창작자가 '응' 한 규칙):")
 for l in learned():
     print("   " + l)
-print("3. 마무리할 때(창작자가 끝내자고 하면): 회고는 도우미_지침/회고/YYYY-MM-DD_이름.md 에 4장 양식으로, 세션원문은 세션원문/YYYY-MM-DD_이름.md, 프로필 고치기, 커밋 이름 sungansaenggag-jpg / sungansaenggag@gmail.com, 끝으로 python3 도우미_점검도구/전체_점검.py 가 '전체 통과'일 때까지.")
+print("3. 마무리할 때(창작자가 끝내자고 하면): 회고는 어떤 세션이든 도우미_지침/회고/YYYY-MM-DD_이름.md 에 4장 양식으로(인물이 없으면 작업 이름), 세션원문은 페르소나를 만들거나 다듬은 세션만 세션원문/YYYY-MM-DD_이름.md, 프로필 고치기, 커밋 이름 sungansaenggag-jpg / sungansaenggag@gmail.com, 끝으로 python3 도우미_점검도구/전체_점검.py 가 '전체 통과'일 때까지.")
 print("4. 답은 쉬운 한국어, 질문은 하나씩 추천과 함께. 저장소는 늘 깔끔하게(지난 것은 깃 기록에 맡김).")
