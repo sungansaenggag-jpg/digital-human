@@ -14,12 +14,20 @@ def learned():
     m = re.search(r"## 배운 것\n(.*?)(?=\n## )", s, re.S)
     return [l for l in (m.group(1) if m else "").splitlines() if l.startswith("- ")]
 
-def latest_retro():
-    fs = sorted((G / "회고").glob("*.md"))
-    return fs[-1].relative_to(ROOT) if fs else None
+def unfinished_retro():
+    """회고를 마치지 않은 파일(창작자 답이 비었거나 대기)을 찾는다."""
+    out = []
+    for f in sorted((G / "회고").glob("*.md")):
+        m = re.search(r"- 창작자 답:\s*(.*)", f.read_text(encoding="utf-8"))
+        if not m or not m.group(1).strip() or "대기" in m.group(1) or m.group(1).strip().startswith("("):
+            out.append(f.relative_to(ROOT))
+    return out[-3:]
 
 print("[digital-human 저장소 도우미 안내 — 세션 시작 또는 대화 요약 직후]")
-print("1. 먼저 읽는다: 도우미_지침/돕는_방법.md, 도우미_지침/창작자_프로필.md, " + (f"{latest_retro()}" if latest_retro() else "회고 없음") + " (요약 뒤라면 이미 읽은 것도 다시 확인).")
+print("1. 먼저 읽는다: 도우미_지침/돕는_방법.md, 도우미_지침/창작자_프로필.md (요약 뒤라면 다시 확인). 지난 회고는 읽지 않는다.")
+u = unfinished_retro()
+if u:
+    print("   회고 미완: " + ", ".join(map(str, u)) + " → 그 파일의 '실수'만 보고 돕는_방법.md 3장 '끝: 회고'의 행동을 먼저 한다.")
 print("2. 배운 것(창작자가 '응' 한 규칙):")
 for l in learned():
     print("   " + l)
