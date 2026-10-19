@@ -592,7 +592,7 @@ const civByName=k=>CIVV.findIndex(c=>c[0]===k);
 const PLC={};
 function planetKey(){return(ST.prov||"")+"|"+(ST.sel[0]||"")+"|"+W+"x"+H;}
 /* 문명 불빛 줄(왼쪽 위 → 오른쪽 아래) 밑은 늘 한 덩어리 땅, 그 바깥은 바다로 기운다(해안선은 난수로 자연스럽게) */
-const landCore=(px,py)=>{const ax=W*.22,ay=H*.36,dx=W*.56,dy=H*.38,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy),-.12,1.12),d=Math.hypot(px-ax-dx*t,py-ay-dy*t)/(H*.2)+.9*(fbm(N3,px/W*2.6+7,py/H*2.6,3)-.5),core=1-sm(.55,1.25,d);return core;},landBias=(px,py)=>.23*landCore(px,py)-.13;
+const landCore=(px,py)=>{const ax=W*.22,ay=H*.36,dx=W*.56,dy=H*.38,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy),-.12,1.12),d=Math.hypot(px-ax-dx*t,py-ay-dy*t)/(H*.2)+.9*(fbm(N3,px/W*2.6+7,py/H*2.6,3)-.5),core=1-sm(.75,1.45,d);return core;},landBias=(px,py)=>.23*landCore(px,py)-.13;
 const terrainAt=(px,py,ox,oy)=>{const hz=HZ(px),dz=py-hz+14,u=3.2*(px-W/2)/dz+ox,v=3.2*W/dz+oy;return fbm(N1,u*.8,v*.8,5)+landBias(px,py);};
 function drawPlanet(){const key=planetKey();if(PLC[key])return PLC[key];
   const R=rng(hashStr(key)),ox=R()*40,oy=R()*40;
@@ -738,7 +738,8 @@ function dayJob(){const key=planetKey();if(DAYC[key])return null;if(DJOB&&DJOB.k
   /* 낮의 하늘: 지평선 위 얇게 빛나는 대기 테(위로 갈수록 짙은 남색) + 지평선 끝의 해 */
   const sk=document.createElement("canvas");sk.width=c.width;sk.height=c.height;const k2=sk.getContext("2d");k2.setTransform(DPR,0,0,DPR,0,0);
   {const P=PG(),g=k2.createRadialGradient(P.cx,P.cy,P.r-1,P.cx,P.cy,P.r+H*.12);g.addColorStop(0,"rgba(176,220,236,.75)");g.addColorStop(.06,"rgba(130,196,226,.55)");g.addColorStop(.45,"rgba(52,118,176,.2)");g.addColorStop(1,"rgba(20,50,96,0)");
-    k2.fillStyle=g;k2.fillRect(0,0,W,H*.5);k2.save();k2.beginPath();k2.arc(P.cx,P.cy,P.r+.5,0,6.2832);k2.strokeStyle="rgba(214,236,255,.55)";k2.lineWidth=1.5;k2.shadowColor="rgba(160,210,255,.9)";k2.shadowBlur=8;k2.stroke();k2.restore();}
+    k2.fillStyle=g;k2.fillRect(0,0,W,H*.5);const sxx=SUNX(),rg=k2.createLinearGradient(0,0,W,0);rg.addColorStop(0,"rgba(207,232,255,.82)");rg.addColorStop(clamp(sxx/W-.25,0,1),"rgba(214,236,255,.9)");rg.addColorStop(sxx/W,"rgba(255,232,206,1)");rg.addColorStop(1,"rgba(240,226,214,.9)");
+    k2.save();k2.beginPath();k2.arc(P.cx,P.cy,P.r+1,0,6.2832);k2.strokeStyle=rg;k2.lineWidth=2.6;k2.shadowColor="rgba(170,215,255,.95)";k2.shadowBlur=18;k2.stroke();k2.shadowBlur=0;k2.lineWidth=1.2;k2.strokeStyle="rgba(235,246,255,.9)";k2.stroke();k2.restore();}
   const sy=HZ(sx)-3,sg=k2.createRadialGradient(sx,sy,0,sx,sy,H*.32);sg.addColorStop(0,"rgba(255,248,232,.9)");sg.addColorStop(.04,"rgba(255,238,210,.55)");sg.addColorStop(.25,"rgba(255,216,176,.12)");sg.addColorStop(1,"rgba(255,216,176,0)");k2.fillStyle=sg;k2.fillRect(0,0,W,H*.5);
   /* 도시가 차지할 땅의 몫 → 문턱값 */const us=[];for(let j=0;j<n;j+=3)if(F.land[j]>.5)us.push(F.U[j]);us.sort((a,b)=>b-a);F.q=sh2=>us.length?us[Math.min(us.length-1,Math.floor(us.length*sh2))]:9;
   return DAYC[key]={ground:c,sky:sk,F};};
@@ -755,14 +756,14 @@ function citySites(){const P=drawPlanet(),R=rng(hashStr(planetKey())+77),S=[];fo
 function civOverlay(t){const cp=CPOS.find(q=>q.k===ST.civ)||{x:W/2,y:H*.55},key=planetKey()+"|"+t.toFixed(2)+"|"+Math.round(cp.x)+","+Math.round(cp.y);if(OVC[key])return OVC[key];const D=dayBase(),F=D.F,w=F.w,h=F.h,bell=(m,s)=>Math.exp(-Math.pow((t-m)/s,2));
   const share=t<.1?0:t<.3?lerp(0,.012,sm(.1,.3,t)):t<.5?lerp(.012,.04,sm(.3,.5,t)):t<.7?lerp(.04,.13,sm(.5,.7,t)):lerp(.13,.36,sm(.7,.9,t)),th=share>0?F.q(share):9;
   const smog=bell(.42,.13),farmA=bell(.24,.14)+.55*bell(.45,.13)+.25*bell(.64,.12),blocks=sm(.68,.85,t);
-  const UC=t<.5?[96,90,82]:t<.7?[lerp(96,132,sm(.5,.7,t)),lerp(90,130,sm(.5,.7,t)),lerp(82,128,sm(.5,.7,t))]:[lerp(132,168,blocks),lerp(130,170,blocks),lerp(128,174,blocks)];
-  const FC=[[156,146,96],[118,130,72],[138,116,82],[166,156,110]],SM=[116,104,88];
+  const UC=t<.5?[96,90,82]:t<.7?[lerp(96,112,sm(.5,.7,t)),lerp(90,112,sm(.5,.7,t)),lerp(82,120,sm(.5,.7,t))]:[lerp(112,140,blocks),lerp(112,146,blocks),lerp(120,160,blocks)];
+  const FC=[[188,172,104],[132,152,76],[164,130,86],[200,188,130]],SM=[116,104,88];
   const c0=document.createElement("canvas");c0.width=w;c0.height=h;const x0=c0.getContext("2d"),img=x0.createImageData(w,h),q=img.data;
   const ss=W/w,R2=Math.pow(Math.max(140,W*.12)*(1+.6*t),2);for(let j=0;j<w*h;j++){const qx=(j%w)*ss-cp.x,qy=(Math.floor(j/w)*ss-cp.y)*1.7,near=.45+.55*Math.exp(-(qx*qx+qy*qy)/R2),fogK=(1-.9*F.fog[j])*near;let r=0,g=0,b=0,a=0;const add=(col,al)=>{if(al<=0)return;const na=al+a*(1-al);r=(col[0]*al+r*a*(1-al))/na;g=(col[1]*al+g*a*(1-al))/na;b=(col[2]*al+b*a*(1-al))/na;a=na;};
-    if(smog>.02&&(F.land[j]>0||F.fog[j]>0||true))add(SM,.26*smog);
+    if(smog>.02){const n2=Math.exp(-(qx*qx+qy*qy)/(R2*2.2));add(SM,.34*smog*(.12+.88*n2)*(1-.6*F.fog[j]));}
     const L=F.land[j];if(L>0){const urb=share>0?L*sm(th-.03,th+.07,F.U[j]):0;
-      if(farmA>.03){const fm=L*(1-F.hi[j])*sm(.44,.52,F.farm[j])*(1-urb)*fogK;if(fm>0)add(FC[Math.floor(F.cell[j]*4)],.62*farmA*fm*(.55+.45*F.edge[j])*(.75+.5*F.fine[j]));}
-      if(urb>0){const sp=.8+.42*F.fine[j],gb=blocks>0?lerp(1,.9+.14*F.grid[j],blocks*.6):1;const col=UC.map(c=>c*sp*gb);add(col,.92*urb*fogK*(.75+.25*sm(.3,.7,F.fine[j])));}}
+      if(farmA>.03){const fm=L*(1-F.hi[j])*sm(.44,.52,F.farm[j])*(1-urb)*fogK;if(fm>0)add(FC[Math.floor(F.cell[j]*4)],.85*farmA*fm*(.55+.45*F.edge[j])*(.75+.5*F.fine[j]));}
+      if(urb>0){const sp=.62+.7*F.fine[j],gb=blocks>0?lerp(1,.78+.3*F.grid[j],blocks):1;const col=UC.map(c=>c*sp*gb);add(col,urb*Math.min(1,fogK*1.15));}}
     const k=j*4;q[k]=r;q[k+1]=g;q[k+2]=b;q[k+3]=Math.round(a*255);}
   x0.putImageData(img,0,0);
   const c=document.createElement("canvas");c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const x=c.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);x.imageSmoothingQuality="high";const {cx,cy,r:pr}=PG();
@@ -771,7 +772,7 @@ function civOverlay(t){const cp=CPOS.find(q=>q.k===ST.civ)||{x:W/2,y:H*.55},key=
   if(smoke>.1)S.forEach((p,i)=>{if(i%3)return;const sc=.5+.9*p.d,g=x.createLinearGradient(p.x,p.y,p.x+10*sc,p.y-26*sc);g.addColorStop(0,`rgba(214,212,206,${.3*smoke})`);g.addColorStop(1,"rgba(214,212,206,0)");x.strokeStyle=g;x.lineWidth=2.4*sc;x.lineCap="round";x.beginPath();x.moveTo(p.x,p.y);x.quadraticCurveTo(p.x-3*sc,p.y-12*sc,p.x+10*sc,p.y-26*sc);x.stroke();});
   x.restore();
   /* 산업: 지평선 위 하늘도 칙칙하게 */
-  if(smog>.05){for(let xx=0;xx<W;xx+=4){const hz=HZ(xx),g=x.createLinearGradient(0,hz-H*.08,0,hz+2);g.addColorStop(0,"rgba(120,104,86,0)");g.addColorStop(1,`rgba(120,104,86,${.4*smog})`);x.fillStyle=g;x.fillRect(xx,hz-H*.08,4,H*.08+2);}}
+  if(smog>.05){for(let xx=0;xx<W;xx+=4){const hz=HZ(xx),g=x.createLinearGradient(0,hz-H*.08,0,hz+2);g.addColorStop(0,"rgba(120,104,86,0)");g.addColorStop(1,`rgba(120,104,86,${.18*smog})`);x.fillStyle=g;x.fillRect(xx,hz-H*.08,4,H*.08+2);}}
   /* 우주: 지평선 위 궤도 정거장 빛 몇 점(고리는 그리지 않는다) */
   if(t>=.9){const a0=W*.28,a1=W*.78;for(let k=0;k<6;k++){const f=(k+.3*R())/5.3,sx=lerp(a0,a1,f),sy=HZ(sx)-H*(.035+.03*Math.sin(f*3.1416)),g=x.createRadialGradient(sx,sy,0,sx,sy,3.5);g.addColorStop(0,"rgba(230,238,248,.35)");g.addColorStop(1,"rgba(230,238,248,0)");x.fillStyle=g;x.fillRect(sx-4,sy-4,8,8);x.fillStyle="rgba(244,248,255,.95)";x.beginPath();x.arc(sx,sy,.75,0,6.2832);x.fill();}}
   return OVC[key]=c;}
