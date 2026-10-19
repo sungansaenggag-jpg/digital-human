@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/도우미_점검도구/세션_시작.py\"" }
+        ]
+      }
+    ]
+  }
+}
