@@ -1,0 +1,27 @@
+"""세션을 시작하거나 대화가 요약(압축)된 직후 도우미에게 꼭 알아야 할 것을 다시 넣는다. 모델을 부르지 않는다.
+
+.claude/settings.json 의 SessionStart 훅이 이 파일을 돌린다(시작, 이어하기, 요약 뒤 모두).
+출력한 글이 그대로 도우미의 맥락에 들어간다. 그래서 짧게, 꼭 필요한 것만 쓴다.
+"""
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+G = ROOT / "도우미_지침"
+
+def learned():
+    s = (G / "돕는_방법.md").read_text(encoding="utf-8")
+    m = re.search(r"## 배운 것\n(.*?)(?=\n## )", s, re.S)
+    return [l for l in (m.group(1) if m else "").splitlines() if l.startswith("- ")]
+
+def latest_retro():
+    fs = sorted((G / "회고").glob("*.md"))
+    return fs[-1].relative_to(ROOT) if fs else None
+
+print("[digital-human 저장소 도우미 안내 — 세션 시작 또는 대화 요약 직후]")
+print("1. 먼저 읽는다: 도우미_지침/돕는_방법.md, 도우미_지침/창작자_프로필.md, " + (f"{latest_retro()}" if latest_retro() else "회고 없음") + " (요약 뒤라면 이미 읽은 것도 다시 확인).")
+print("2. 배운 것(창작자가 '응' 한 규칙):")
+for l in learned():
+    print("   " + l)
+print("3. 마무리할 때(창작자가 끝내자고 하면): 회고는 도우미_지침/회고/YYYY-MM-DD_이름.md 에 4장 양식으로, 세션원문은 세션원문/YYYY-MM-DD_이름.md, 프로필 고치기, 커밋 이름 sungansaenggag-jpg / sungansaenggag@gmail.com, 끝으로 python3 도우미_점검도구/전체_점검.py 가 '전체 통과'일 때까지.")
+print("4. 답은 쉬운 한국어, 질문은 하나씩 추천과 함께. 저장소는 늘 깔끔하게(지난 것은 깃 기록에 맡김).")
