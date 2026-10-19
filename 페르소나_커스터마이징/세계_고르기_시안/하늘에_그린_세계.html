@@ -863,21 +863,42 @@ function drawDSky(){const c=$("#cvDSky");c.width=Math.round(W*DPR);c.height=Math
   const n=Math.round(W*H/2600);for(let i=0;i<n;i++){const X=R()*W,Y=Math.pow(R(),1.25)*hy,fade=1-sm(hy*.6,hy,Y),a=(.15+.6*Math.pow(R(),3))*fade,r=.35+R()*.8;if(a<.03)continue;x.fillStyle=`rgba(${R()<.2?"255,236,214":"226,234,255"},${a.toFixed(3)})`;x.beginPath();x.arc(X,Y,r,0,6.2832);x.fill();}}
 function drawLand(){const t=landT(),col=civCol(t),R=rng(hashStr(planetKey()+"|"+ST.civ)),seed=R()*50,G=DGEO;
   const c=$("#cvLand"),HH=H*(1+D_RISE);c.width=Math.round(W*DPR);c.height=Math.round(HH*DPR);c.style.height=HH+"px";const x=c.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,HH);
-  const hy=H*LAND_Y,lx=G.L.x,near=X=>Math.exp(-Math.pow((X-lx)/(W*.16),2));
+  const hy=H*LAND_Y,lx=G.L.x,spread=W*(.07+.13*t),near=X=>Math.exp(-Math.pow((X-lx)/spread,2));
   /* 지평선의 깊은 푸른빛과 해 진 쪽 노을: 땅과 함께 올라온다 */
   {const b=x.createLinearGradient(0,hy-H*.2,0,hy+2);b.addColorStop(0,"rgba(30,52,92,0)");b.addColorStop(.7,"rgba(34,62,108,.35)");b.addColorStop(1,"rgba(60,100,160,.5)");x.fillStyle=b;x.fillRect(0,hy-H*.2,W,H*.2+2);
    x.save();x.translate(W*.84,hy);x.scale(1,.28);const ag=x.createRadialGradient(0,0,0,0,0,W*.34);ag.addColorStop(0,"rgba(255,170,120,.18)");ag.addColorStop(.5,"rgba(220,130,110,.06)");ag.addColorStop(1,"rgba(220,130,110,0)");x.fillStyle=ag;x.fillRect(-W,-W*1.2,W*2,W*2.4);x.restore();}
   /* 지평선 빛: 문명의 빛 공해(기계 수준이 높을수록 넓고 밝게) */
-  x.save();x.translate(lx,hy);x.scale(1,.32);const lg=x.createRadialGradient(0,0,0,0,0,W*(.12+.22*t));lg.addColorStop(0,`rgba(${col},${(.1+.16*t).toFixed(3)})`);lg.addColorStop(1,`rgba(${col},0)`);x.fillStyle=lg;x.fillRect(-W,-W,W*2,W*2);x.restore();
-  /* 먼 언덕(아주 낮게) */x.beginPath();x.moveTo(0,HH);for(let X=0;X<=W;X+=4)x.lineTo(X,hy-H*.006-H*.022*fbm(N2,X/W*2.4+seed,1.3,4));x.lineTo(W,HH);x.fillStyle="#0a0f18";x.fill();
-  /* 가까운 실루엣: 둥근 나무 덩어리, 기계 수준이 높으면 내려앉은 자리 둘레에 반듯한 건물과 가는 기둥 */
+  x.save();x.translate(lx,hy);x.scale(1,.32);const lg=x.createRadialGradient(0,0,0,0,0,W*(.1+.24*t));lg.addColorStop(0,`rgba(${col},${(.08+.2*t).toFixed(3)})`);lg.addColorStop(1,`rgba(${col},0)`);x.fillStyle=lg;x.fillRect(-W,-W,W*2,W*2);x.restore();
+  const dot=(X,y,r,a)=>{const h=x.createRadialGradient(X,y,0,X,y,r*4);h.addColorStop(0,`rgba(${col},${(a*.42).toFixed(3)})`);h.addColorStop(1,`rgba(${col},0)`);x.fillStyle=h;x.fillRect(X-r*4,y-r*4,r*8,r*8);x.fillStyle=`rgba(${col},${a.toFixed(3)})`;x.beginPath();x.arc(X,y,r,0,6.2832);x.fill();};
+  /* 1겹: 먼 산(아주 낮게) */const farY=X=>hy-H*.012-H*.03*fbm(N2,X/W*2.2+seed,1.3,4);x.beginPath();x.moveTo(0,HH);for(let X=0;X<=W;X+=4)x.lineTo(X,farY(X));x.lineTo(W,HH);x.fillStyle="#0b111b";x.fill();
+  /* 먼 마을 불빛: 기계 수준이 높을수록 먼 산자락에도 */if(t>.3){const m=Math.round(20*sm(.3,1,t));for(let i=0;i<m;i++){const X=R()*W;if(Math.abs(X-lx)<spread*.8)continue;dot(X,farY(X)+2+R()*3,.45,.35+.3*R());}}
+  /* 2겹: 가운데 언덕 */const midY=X=>hy-H*.004-H*.014*fbm(N3,X/W*3.1+seed,5.2,4);x.beginPath();x.moveTo(0,HH);for(let X=0;X<=W;X+=4)x.lineTo(X,midY(X));x.lineTo(W,HH);x.fillStyle="#070a11";x.fill();
+  /* 3겹: 가까운 숲과 마을. 마을의 실루엣은 기계 수준 t 하나에서: 높이(낮은 덩어리 → 높은 건물), 반듯함(둥근 지붕 → 사각), 모임(흩어짐 → 빽빽함) */
   x.fillStyle="#020304";x.fillRect(0,hy,W,HH-hy);x.beginPath();
-  for(let X=-6;X<W+6;){const r=3+R()*6*(1-.6*t*near(X)),h=H*(.004+.022*fbm(N3,X/W*4+seed,2.2,3))*(.6+.8*R());x.moveTo(X+r,hy-h);x.arc(X,hy-h,r,0,6.2832);x.rect(X-r,hy-h,r*2,h+1);X+=r*(1.1+R()*.6);}x.fill();
-  if(t>.35){const k=sm(.35,1,t);for(let X=lx-W*.2;X<lx+W*.2;){const w=3+R()*8,nb=near(X)*k;if(R()<nb){const h=H*(.004+.03*k*Math.pow(R(),1.5)*nb);x.fillRect(X,hy-h,w,h+1);if(t>.8&&R()<.12){x.fillRect(X+w/2-.6,hy-h-H*.03*R(),1.2,H*.03);}}X+=w+R()*3;}}
-  /* 마을 불빛: 내려앉은 자리에 모이고, 수는 기계 수준을 따른다 */
+  for(let X=-6;X<W+6;){const nb=near(X),r=3+R()*6*(1-.7*Math.min(1,t*1.4)*nb),h=H*(.004+.022*fbm(N3,X/W*4+seed,2.2,3))*(.6+.8*R())*(1-.75*nb*sm(.3,.8,t));x.moveTo(X+r,hy-h);x.arc(X,hy-h,r,0,6.2832);x.rect(X-r,hy-h,r*2,h+1);X+=r*(1.1+R()*.6);}x.fill();
+  const hmax=H*(.012+.07*Math.pow(t,1.2)),wins=[];x.fillStyle="#020304";
+  for(let X=lx-spread*1.8;X<lx+spread*1.8;){const nb=near(X),dens=.35+.6*t;const w=(t<.45?lerp(9,6,t):lerp(7,4,t))*(.6+.8*R());if(R()<nb*dens){let h=hmax*(.25+.75*Math.pow(R(),1.6))*(.3+.7*nb);const reg=sm(.08,.5,t)>R();
+      if(!reg){/* 둥근 지붕 덩어리(움집·초가) */x.beginPath();x.ellipse(X+w/2,hy,w*.62,h+2,0,Math.PI,0);x.fill();}
+      else{x.fillRect(X,hy-h,w,h+1);
+        if(t>.15&&t<.5&&R()<.35){/* 뾰족 지붕·탑 */x.beginPath();x.moveTo(X-1,hy-h);x.lineTo(X+w/2,hy-h-w*(R()<.25?2.2:.9));x.lineTo(X+w+1,hy-h);x.fill();}
+        if(t>.32&&t<.62&&R()<.25){/* 굴뚝 */const ch=h*.6+H*.012;x.fillRect(X+w*.6,hy-h-ch,1.6,ch);}
+        if(t>.72&&R()<.06){/* 가는 기둥 */const th=h*(.5+.8*R())+H*.02*t;x.fillRect(X+w/2-.7,hy-h-th,1.4,th);if(R()<.6)wins.push([X+w/2,hy-h-th,.6]);}
+        if(t>.25){const nw=Math.floor(h/6*t*(.5+R()));for(let k=0;k<nw;k++)if(R()<.5)wins.push([X+1+R()*(w-2),hy-2-R()*(h-3),.45]);}}}
+    X+=w+R()*(t>.6?1.2:3.5);}
+  if(t>.1&&t<.5){/* 왕국 무렵: 낮은 성벽과 뾰족 지붕 탑 둘 */const k=1-Math.abs(t-.22)/.3,cx0=lx-spread*.55,ww=spread*.5,wh=H*.012*k+H*.004;x.fillRect(cx0,hy-wh,ww,wh+1);
+    [[cx0-2,H*.03],[cx0+ww-6,H*.024]].forEach(([tx,th])=>{th*=(.5+.5*k);x.fillRect(tx,hy-th,8,th+1);x.beginPath();x.moveTo(tx-1.5,hy-th);x.lineTo(tx+4,hy-th-11*k-4);x.lineTo(tx+9.5,hy-th);x.fill();wins.push([tx+4,hy-th*.6,.5]);});}
+  if(t>.3&&t<.62){/* 산업 무렵: 높은 굴뚝 몇 개와 옅은 연기 */const k=1-Math.abs(t-.42)/.22;for(let i=0;i<4;i++){const X=lx+spread*(.15+.28*i)-spread*.4,ch=H*(.03+.025*R())*(.6+.4*k);x.fillStyle="#020304";x.fillRect(X,hy-ch,3,ch+1);
+      const g=x.createLinearGradient(X,hy-ch,X+20,hy-ch-H*.05);g.addColorStop(0,`rgba(120,112,104,${(.22*k).toFixed(3)})`);g.addColorStop(1,"rgba(120,112,104,0)");x.strokeStyle=g;x.lineWidth=4;x.lineCap="round";x.beginPath();x.moveTo(X+1.5,hy-ch-2);x.quadraticCurveTo(X+4,hy-ch-H*.03,X+22,hy-ch-H*.05);x.stroke();}}
+  if(t>=.9){/* 하늘로 뻗은 가장 가는 기둥 하나 */const X=lx+spread*.35,th=H*.16;x.fillRect(X-.6,hy-th,1.2,th);wins.push([X,hy-th,.7]);}
+  /* 마을 불빛: 집과 건물의 창, 내려앉은 자리의 빛 */
   const gl=x.createRadialGradient(lx,hy-2,0,lx,hy-2,46);gl.addColorStop(0,`rgba(${col},.42)`);gl.addColorStop(1,`rgba(${col},0)`);x.save();x.translate(lx,hy-2);x.scale(1,.55);x.translate(-lx,-(hy-2));x.fillStyle=gl;x.fillRect(lx-50,hy-60,100,120);x.restore();
-  const n=Math.round(8+30*t);for(let i=0;i<n;i++){let X=lx+(R()+R()+R()-1.5)*W*(.05+.09*t);if(t>.7)X=lx+Math.round((X-lx)/6)*6;const y=hy-R()*H*(.004+.02*t*near(X))+R()*3;const r=.6+R()*.7;
-    const h=x.createRadialGradient(X,y,0,X,y,4);h.addColorStop(0,`rgba(${col},.4)`);h.addColorStop(1,`rgba(${col},0)`);x.fillStyle=h;x.fillRect(X-4,y-4,8,8);x.fillStyle=`rgba(${col},.95)`;x.beginPath();x.arc(X,y,r,0,6.2832);x.fill();}}
+  wins.forEach(([X,y,r])=>dot(X,y,r,.8));
+  const n=Math.round(6+16*t);for(let i=0;i<n;i++){const X=lx+(R()+R()+R()-1.5)*spread*1.3,y=hy-1+R()*4;dot(X,y,.6+R()*.6,.9);}
+  if(t<.15){/* 부족: 모닥불 몇 곳과 가는 연기 */for(let i=0;i<3;i++){const X=lx+(R()-.5)*spread*1.6,y=hy-1;dot(X,y,1.1,.95);const g=x.createLinearGradient(X,y,X+6,y-H*.05);g.addColorStop(0,"rgba(150,150,160,.18)");g.addColorStop(1,"rgba(150,150,160,0)");x.strokeStyle=g;x.lineWidth=2;x.beginPath();x.moveTo(X,y-2);x.quadraticCurveTo(X-4,y-H*.025,X+6,y-H*.05);x.stroke();}}
+  /* 가까운 땅: 한 색 검정이 되지 않게 아주 옅은 결과 길의 불빛 */
+  for(let y=hy+6;y<HH;y+=3){const a=.018*fbm(N2,y/H*9+seed,2,2);x.fillStyle=`rgba(40,52,72,${a.toFixed(3)})`;x.fillRect(0,y,W,3);}
+}
+
 /* 하늘의 선과 이름: 섭리 별 → 핵심 별은 마지막에 그려지고, 핵심 별 → 문명 별 → 빛은 내려오는 동안 궤적이 그대로 이어받는다 */
 function drawDOverlay(){const g=$("#dSky");g.textContent="";const G=DGEO,C=G.pos[ST.sel[0]];
   const l=mk("line",{x1:G.P.x,y1:G.P.y+12,x2:C.x,y2:C.y-16,stroke:"rgba(232,238,255,.55)","stroke-width":.9,"stroke-linecap":"round",class:"dl"},g);const LL=Math.hypot(C.x-G.P.x,C.y-28-G.P.y);l.setAttribute("stroke-dasharray",`${LL} ${LL}`);l.setAttribute("stroke-dashoffset",LL);l._L=LL;
