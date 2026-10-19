@@ -741,7 +741,7 @@ function dayJob(){const key=planetKey();if(DAYC[key])return null;if(DJOB&&DJOB.k
   {const P=PG(),g=k2.createRadialGradient(P.cx,P.cy,P.r-1,P.cx,P.cy,P.r+H*.12);g.addColorStop(0,"rgba(176,220,236,.75)");g.addColorStop(.06,"rgba(130,196,226,.55)");g.addColorStop(.45,"rgba(52,118,176,.2)");g.addColorStop(1,"rgba(20,50,96,0)");
     k2.fillStyle=g;k2.fillRect(0,0,W,H*.5);const sxx=SUNX(),rg=k2.createLinearGradient(0,0,W,0);rg.addColorStop(0,"rgba(207,232,255,.82)");rg.addColorStop(clamp(sxx/W-.25,0,1),"rgba(214,236,255,.9)");rg.addColorStop(sxx/W,"rgba(255,232,206,1)");rg.addColorStop(1,"rgba(240,226,214,.9)");
     k2.save();k2.beginPath();k2.arc(P.cx,P.cy,P.r+1,0,6.2832);k2.strokeStyle=rg;k2.lineWidth=2.6;k2.shadowColor="rgba(170,215,255,.95)";k2.shadowBlur=18;k2.stroke();k2.shadowBlur=0;k2.lineWidth=1.2;k2.strokeStyle="rgba(235,246,255,.9)";k2.stroke();k2.restore();}
-  const sy=HZ(sx)-3,sg=k2.createRadialGradient(sx,sy,0,sx,sy,H*.32);sg.addColorStop(0,"rgba(255,248,232,.9)");sg.addColorStop(.04,"rgba(255,238,210,.55)");sg.addColorStop(.25,"rgba(255,216,176,.12)");sg.addColorStop(1,"rgba(255,216,176,0)");k2.fillStyle=sg;k2.fillRect(0,0,W,H*.5);
+  
   /* 도시가 차지할 땅의 몫 → 문턱값 */const us=[];for(let j=0;j<n;j+=3)if(F.land[j]>.5)us.push(F.U[j]);us.sort((a,b)=>b-a);F.q=sh2=>us.length?us[Math.min(us.length-1,Math.floor(us.length*sh2))]:9;
   return DAYC[key]={ground:c,sky:sk,F};};
   return DJOB={key,y:0,h,row,fin};}
@@ -780,15 +780,19 @@ function civOverlay(t){const cp=CPOS.find(q=>q.k===ST.civ)||{x:W/2,y:H*.55},key=
 
 /* 낮을 그린다: sweep 0~1 = 지평선에서 아래로 쓸려 내려온 정도, ovA/ovB 문명 흔적(바뀔 때 섞기) */
 let DAY={sweep:0,t:null,tPrev:null,mix:1};
+/* 해가 오른쪽 지평선 아래에서 18px 떠오르고, 밝음은 해에서부터 둥글게 번져 화면 끝까지 고르게(넓이가 시간에 비례하도록) */
 function paintDay(){const cv=$("#cvDay"),ck=$("#cvDaySky");[cv,ck].forEach(c=>{if(c.width!==Math.round(W*DPR)){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);}});
   const x=cv.getContext("2d"),k=ck.getContext("2d");x.setTransform(DPR,0,0,DPR,0,0);k.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);k.clearRect(0,0,W,H);const sw=DAY.sweep;if(sw<=0)return;
-  const D=dayBase(),edge=H*.22,yy=H*.13+(H*1.05-H*.13+edge)*EZ(sw)-edge;/* 밝음의 경계(아래로 내려옴) */
+  const D=dayBase(),sx=SUNX(),hz=HZ(sx),sunY=hz+12-18*EZ(clamp(sw*1.6,0,1)),rmax=Math.hypot(sx,H-hz)+40,edge=H*.28,r=(rmax+edge)*Math.pow(sw,.72)-edge;
   x.drawImage(D.ground,0,0,W,H);if(DAY.t!=null){x.globalAlpha=DAY.mix;x.drawImage(civOverlay(DAY.t),0,0,W,H);x.globalAlpha=1;}if(DAY.tPrev!=null&&DAY.mix<1){x.globalAlpha=1-DAY.mix;x.drawImage(civOverlay(DAY.tPrev),0,0,W,H);x.globalAlpha=1;}
-  if(sw<1){x.globalCompositeOperation="destination-in";const g=x.createLinearGradient(0,yy,0,yy+edge);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";
-    /* 밝음의 끝에 아주 옅은 새벽빛 */const b=x.createLinearGradient(0,yy,0,yy+edge);b.addColorStop(0,"rgba(255,190,130,0)");b.addColorStop(.6,"rgba(255,190,130,.10)");b.addColorStop(1,"rgba(255,190,130,0)");x.fillStyle=b;x.globalCompositeOperation="lighter";x.fillRect(0,yy,W,edge);x.globalCompositeOperation="source-over";}
-  k.globalAlpha=clamp(sw*2.2,0,1);k.drawImage(D.sky,0,0,W,H);k.globalAlpha=1;}
+  /* 해 아래 바다의 작은 반짝임 */x.save();x.globalCompositeOperation="lighter";x.translate(sx,hz+H*.035);x.scale(1,.14);const gl=x.createRadialGradient(0,0,0,0,0,W*.06);gl.addColorStop(0,"rgba(255,236,214,.32)");gl.addColorStop(1,"rgba(255,236,214,0)");x.fillStyle=gl;x.fillRect(-W*.07,-W*.07,W*.14,W*.14);x.restore();
+  if(sw<1){x.globalCompositeOperation="destination-in";const rr=Math.max(1,r),g=x.createRadialGradient(sx,hz,0,sx,hz,rr+edge);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(clamp(rr/(rr+edge),0,.999),"rgba(0,0,0,1)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";
+    /* 밝음의 가장자리에 아주 옅은 새벽빛 */const b=x.createRadialGradient(sx,hz,Math.max(0,rr-edge*.2),sx,hz,rr+edge);b.addColorStop(0,"rgba(255,190,130,0)");b.addColorStop(.5,"rgba(255,190,130,.08)");b.addColorStop(1,"rgba(255,190,130,0)");x.globalCompositeOperation="lighter";x.fillStyle=b;x.fillRect(0,0,W,H);x.globalCompositeOperation="source-over";}
+  /* 하늘: 해 쪽부터 밝아지는 대기 테와 해 */k.globalAlpha=clamp(sw*1.8,0,1);k.drawImage(D.sky,0,0,W,H);k.globalAlpha=1;
+  const sa=clamp(sw*2.5,0,1),sg=k.createRadialGradient(sx,sunY,0,sx,sunY,H*.34);sg.addColorStop(0,`rgba(255,250,238,${(.95*sa).toFixed(3)})`);sg.addColorStop(.025,`rgba(255,242,220,${(.7*sa).toFixed(3)})`);sg.addColorStop(.09,`rgba(255,226,190,${(.22*sa).toFixed(3)})`);sg.addColorStop(.3,`rgba(255,214,176,${(.08*sa).toFixed(3)})`);sg.addColorStop(1,"rgba(255,214,176,0)");
+  k.save();k.translate(sx,sunY);k.scale(1.6,1);k.translate(-sx,-sunY);k.fillStyle=sg;k.fillRect(sx-H*.6,sunY-H*.4,H*1.2,H*.8);k.restore();}
 const nightFade=v=>{$("#cvNight").style.opacity=v.toFixed(3);};
-async function sunrise(t,id){DAY.tPrev=null;DAY.t=t;DAY.mix=1;const from=DAY.sweep;return anim(calm?1:2000*(1-from)+1,k=>{DAY.sweep=from+(1-from)*k;paintDay();nightFade(1-sm(.15,.7,DAY.sweep));},id);}
+async function sunrise(t,id){DAY.tPrev=null;DAY.t=t;DAY.mix=1;dayBase();civOverlay(t);await new Promise(r=>requestAnimationFrame(()=>r()));if(id!==flight)return"x";const from=DAY.sweep;return anim(calm?1:2000*(1-from)+1,k=>{DAY.sweep=from+(1-from)*k;paintDay();nightFade(1-sm(.15,.7,DAY.sweep));},id);}
 async function sunset(id){const from=DAY.sweep;const r=await anim(calm?1:1200*from+1,k=>{DAY.sweep=from*(1-k);paintDay();nightFade(1-sm(.15,.7,DAY.sweep));},id);if(r!=="x"){DAY.t=null;DAY.sweep=0;paintDay();}return r;}
 async function switchCivDay(t,id){DAY.tPrev=DAY.t;DAY.t=t;DAY.mix=0;return anim(calm?1:700,k=>{DAY.mix=k;paintDay();},id).then(r=>{DAY.tPrev=null;DAY.mix=1;paintDay();return r;});}
 function dayReset(){DAY={sweep:0,t:null,tPrev:null,mix:1};$("#cvDay").style.opacity=$("#cvDaySky").style.opacity="";paintDay();}
