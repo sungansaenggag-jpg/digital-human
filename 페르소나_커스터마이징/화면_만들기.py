@@ -19,7 +19,7 @@ QUESTIONS = {}
 AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
 STATUS = ("시험 전", "창작자 확인")
 COMMON_KEYS = {"모양", "대분류", "영역", "차례", "상태", "넣지 않은 것", "까닭", "출처",
-               "열리는 세계", "기준 세계", "주사위", "무게", "맞물림"}  # 뒤 다섯은 규칙/판정.md 2.1, 5장
+               "열리는 세계", "기준 세계", "주사위", "무게", "맞물림", "때"}  # 뒤 다섯은 규칙/판정.md 2.1, 5장
 SHAPE_KEYS = {
     "ladder": {"열리는 세계", "설명", "높을수록", "영향의 흐름", "이웃 칸 경계"},
     "balance": {"설명", "왼쪽", "오른쪽", "A(오른쪽이 필요한 자리)", "B(왼쪽이 필요한 자리)"},
@@ -160,7 +160,9 @@ def build():
                 err("사연의 영역 줄은 '칸마다'여야 한다")
             if shape != "story" and area not in AREAS:
                 err(f"영역 '{area}'가 네 영역({', '.join(AREAS)}) 가운데 하나가 아니다")
-            for k in ("모양", "대분류", "영역", "차례", "상태") + REQUIRED[shape]:
+            if h.get("때") and h["때"] not in ("수정", "아기", "어린이", "청소년", "어른"):
+                err("때가 수정, 아기, 어린이, 청소년, 어른 가운데 하나가 아니다(규칙/판정.md 5.1)")
+            for k in ("모양", "대분류", "영역", "차례", "상태", "때") + REQUIRED[shape]:
                 if not h.get(k):
                     err(f"머리 줄 '{k}'가 없다")
             if h.get("상태") and h.get("상태") not in STATUS:

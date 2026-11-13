@@ -7,7 +7,8 @@ python3 페르소나_커스터마이징/주사위.py --씨 7      # 같은 씨�
 python3 페르소나_커스터마이징/주사위.py --섭리 자연  # 섭리를 정해 두고 굴림
 
 굴리는 약속은 규칙/판정.md 5장, 나무는 규칙/나무.md 2장을 따른다.
-- 대분류 차례, 그 안에서는 '차례' 숫자대로 굴린다. 문명은 '현대'로 둔다(판정.md 5.3).
+- 나이를 맨 먼저 굴려 성장이 멈출 곳을 정하고, 때(수정 → 아기 → 어린이 → 청소년 → 어른)의 차례로 굴린다.
+  같은 때 안에서는 대분류 차례, 그 안에서는 '차례' 숫자대로다. 문명은 '현대'로 둔다(판정.md 5.3).
 - '열리는 세계'와 표의 '조건' 칸이 맞지 않으면 그 항목이나 선택지는 뽑지 않는다.
 - '맞물림'에 걸린 뒤 항목은 조건에 맞는 범위에서 굴린다.
 - '주사위: 굴리지 않는다'인 항목은 '아직 정하지 않은 것'에 이름으로 들어간다.
@@ -18,7 +19,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
 ERA = "현대"
-COND = re.compile(r"^(.+?)(=|≠)(.+)$|^(.+?) (\d+)(칸|단계) (이상|이하)$")
+WHEN = ["수정", "아기", "어린이", "청소년", "어른"]
+START = {"수정": 0, "아기": 0, "어린이": 4, "청소년": 13, "어른": 19}  # 그 때가 시작되는 나이
+COND = re.compile(r"^(.+?)(=|≠)(.+)$|^(.+?) (\d+)(칸|단계|세) (이상|이하)$")
 
 
 def groups():
@@ -90,6 +93,21 @@ def meets(cs, got):
     return True
 
 
+def lock(head, value, limits):
+    """맞물림: 이 항목의 값이 왼쪽에 맞으면 오른쪽 조건을 뒤 항목의 범위로 건다."""
+    for part in head.get("맞물림", "").split(" / "):
+        if "→" not in part:
+            continue
+        left, right = [x.strip() for x in part.split("→")]
+        m = re.match(r"^(\d+)(칸|세)( 이상| 이하)?$", left)
+        if not m:
+            raise SystemExit(f"맞물림 왼쪽 꼴을 읽지 못했다: {left}")
+        n, how = int(m.group(1)), (m.group(3) or "").strip()
+        if (how == "이상" and value >= n) or (how == "이하" and value <= n) or (not how and value == n):
+            for c in conds(right):
+                limits.setdefault(c[0], []).append(c)
+
+
 def weights(n, head):
     if head.get("무게"):
         w = [float(x) for x in head["무게"].split(",")]
@@ -127,7 +145,7 @@ def load():
     for p in (HERE / "항목").rglob("*.md"):
         title, head, table, parts = read(p)
         items.append(dict(id=p.stem, title=title, h=head, cols=table[0] if table else [], rows=table[1:], parts=parts,
-                          key=(G.index(head["대분류"]), float(head["차례"]))))
+                          key=(0 if p.stem == "나이" else 1, WHEN.index(head["때"]), G.index(head["대분류"]), float(head["차례"]))))
     return sorted(items, key=lambda i: i["key"])
 
 
@@ -138,6 +156,8 @@ def roll(items, rnd, feel=None):
     for it in items:
         h, shape, n = it["h"], it["h"]["모양"], it["id"]
         area = h["영역"]
+        if "나이" in got and START[h["때"]] > got["나이"]:
+            continue  # 성장이 멈춘 뒤의 때는 굴리지 않는다
         if h.get("기준 세계", "모든 세계") not in ("모든 세계", ERA):
             undecided.append(it["title"])
             continue
@@ -158,12 +178,7 @@ def roll(items, rnd, feel=None):
             got[n] = k
             row = it["rows"][k - 1]
             draft[area].append(" ".join(row[2:4]) if shape == "사다리" else row[2])
-            if h.get("맞물림"):
-                left, right = [x.strip() for x in h["맞물림"].split("→")]
-                m = re.match(r"^(\d+)칸( 이상)?$", left)
-                if m and (k >= int(m.group(1)) if m.group(2) else k == int(m.group(1))):
-                    for c in conds(right):
-                        limits.setdefault(c[0], []).append(c)
+            lock(h, k, limits)
         elif shape == "고르기":
             ci = it["cols"].index("조건") if "조건" in it["cols"] else None
             wi = it["cols"].index("무게") if "무게" in it["cols"] else None
@@ -192,6 +207,7 @@ def roll(items, rnd, feel=None):
                 v = rnd.randint(int(h["최솟값"]), int(h["최댓값"]))
                 got[n] = v
                 draft[area].append(h["초안 문장"].replace("___", str(v)))
+                lock(h, v, limits)
             else:
                 undecided.append(it["title"])
     return draft, undecided
