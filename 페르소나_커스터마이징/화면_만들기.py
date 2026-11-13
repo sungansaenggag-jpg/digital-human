@@ -18,11 +18,12 @@ FOLDERS = {"사다리": "ladder", "저울": "balance", "고르기": "pick", "사
 QUESTIONS = {}
 AREAS = ["IDENTITY_AND_FACTS", "DIALOGUE_STYLE", "BEHAVIORAL_RULES", "PHYSICAL_TRAITS"]
 STATUS = ("시험 전", "창작자 확인")
-COMMON_KEYS = {"모양", "대분류", "영역", "차례", "상태", "넣지 않은 것", "까닭", "출처"}
+COMMON_KEYS = {"모양", "대분류", "영역", "차례", "상태", "넣지 않은 것", "까닭", "출처",
+               "열리는 세계", "기준 세계", "주사위", "무게", "맞물림"}  # 뒤 다섯은 규칙/판정.md 2.1, 5장
 SHAPE_KEYS = {
     "ladder": {"열리는 세계", "설명", "높을수록", "영향의 흐름", "이웃 칸 경계"},
     "balance": {"설명", "왼쪽", "오른쪽", "A(오른쪽이 필요한 자리)", "B(왼쪽이 필요한 자리)"},
-    "pick": {"고르는 수", "질문"},
+    "pick": {"고르는 수", "질문", "뽑는 수", "함께 안 뽑는 짝"},
     "story": {"숨기는 일"},
     "write": {"질문", "안내", "초안 문장", "칸", "단위", "최솟값", "최댓값"},
     "tree": {"질문"},
@@ -166,7 +167,11 @@ def build():
                 err(f"상태 '{h.get('상태')}'가 '시험 전' 또는 '창작자 확인'이 아니다")
             for k in h:
                 if k not in COMMON_KEYS | SHAPE_KEYS[shape]:
-                    err(f"틀에 없는 머리 줄 '{k}'가 있다(덧붙일 수 있는 줄: 넣지 않은 것, 까닭, 출처)")
+                    err(f"틀에 없는 머리 줄 '{k}'가 있다(덧붙일 수 있는 줄: 넣지 않은 것, 까닭, 출처, 그리고 판정.md 2.1의 주사위 줄)")
+            if h.get("주사위") and h["주사위"] not in ("굴린다", "굴리지 않는다"):
+                err("주사위 줄이 '굴린다' 또는 '굴리지 않는다'가 아니다")
+            if shape == "pick" and h.get("고르는 수") == "여러 개" and not h.get("뽑는 수"):
+                err("여러 개 고르기인데 '뽑는 수' 줄이 없다(규칙/고르기.md)")
             try:
                 order = float(h["차례"]) if h.get("차례") else 999
             except ValueError:
