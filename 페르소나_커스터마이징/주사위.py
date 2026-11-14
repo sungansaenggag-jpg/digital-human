@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """항목/의 항목을 주사위로 굴려 인물 초안을 낸다. 모델을 부르지 않는다.
 
-python3 페르소나_커스터마이징/주사위.py            # 한 명
+python3 페르소나_커스터마이징/주사위.py            # 한 명, 항목: 뽑힌 값 목록
+python3 페르소나_커스터마이징/주사위.py --문장     # 목록 대신 뽑힌 문장(초안)
 python3 페르소나_커스터마이징/주사위.py --명 10     # 열 명
 python3 페르소나_커스터마이징/주사위.py --씨 7      # 같은 씨는 같은 인물
 python3 페르소나_커스터마이징/주사위.py --섭리 자연  # 섭리를 정해 두고 굴림
@@ -153,22 +154,27 @@ def roll(items, rnd, feel=None):
     got, limits = {}, {}
     draft = {a: [] for a in AREAS}
     undecided = []
+    sheet = []  # (때, 항목, 뽑힌 값)
     for it in items:
         h, shape, n = it["h"], it["h"]["모양"], it["id"]
         area = h["영역"]
+        put = lambda v: sheet.append((h["때"], it["title"], v))
         if "나이" in got and START[h["때"]] > got["나이"]:
             continue  # 성장이 멈춘 뒤의 때는 굴리지 않는다
         if h.get("기준 세계", "모든 세계") not in ("모든 세계", ERA):
             undecided.append(it["title"])
+            put("(현대 밖이라 건너뜀)")
             continue
         world = h.get("열리는 세계", "모든 세계")
         if world != "모든 세계" and not meets(conds(world), got):
             continue
         if h.get("주사위") == "굴리지 않는다" or shape == "사연":
             undecided.append(it["title"])
+            put("(직접 정함)")
             continue
         if shape == "나무":
             draft[area] += roll_tree(it["parts"], rnd, got, feel)
+            put(f"{got['섭리']} / {', '.join(got['실재'])} / {got['문명']}")
         elif shape in ("사다리", "저울"):
             last = len(it["rows"])
             lo = max([c[2] for c in limits.get(n, []) if c[1] == "이상"] + [1])
@@ -178,6 +184,7 @@ def roll(items, rnd, feel=None):
             got[n] = k
             row = it["rows"][k - 1]
             draft[area].append(" ".join(row[2:4]) if shape == "사다리" else row[2])
+            put(f"{k}{'칸' if shape == '사다리' else '단계'} {row[1]}")
             lock(h, k, limits)
         elif shape == "고르기":
             ci = it["cols"].index("조건") if "조건" in it["cols"] else None
@@ -190,6 +197,7 @@ def roll(items, rnd, feel=None):
                 r = rnd.choices(cand, weights=w)[0]
                 got[n] = r[0]
                 draft[area].append(r[1])
+                put(r[0])
             else:
                 a, b = map(int, h["뽑는 수"].split("~"))
                 ban = [set(x.strip().split("+")) for x in h.get("함께 안 뽑는 짝", "").split(",") if x.strip()]
@@ -202,28 +210,41 @@ def roll(items, rnd, feel=None):
                     chosen.append(rnd.choices([r for r, _ in left], weights=[x for _, x in left])[0])
                 got[n] = [r[0] for r in chosen]
                 draft[area] += [r[1] for r in chosen]
+                put(", ".join(r[0] for r in chosen) or "없음")
         elif shape == "직접 쓰기":
             if h.get("칸") == "숫자" and h.get("최솟값") and h.get("최댓값"):
                 v = rnd.randint(int(h["최솟값"]), int(h["최댓값"]))
                 got[n] = v
                 draft[area].append(h["초안 문장"].replace("___", str(v)))
+                put(f"{v}{h.get('단위', '')}")
                 lock(h, v, limits)
             else:
                 undecided.append(it["title"])
-    return draft, undecided
+                put("(직접 정함)")
+    return draft, undecided, sheet
 
 
 def main():
     ap = argparse.ArgumentParser(description="항목을 굴려 인물 초안을 낸다")
     ap.add_argument("--명", type=int, default=1, dest="n")
     ap.add_argument("--씨", type=int, default=None, dest="seed")
+    ap.add_argument("--문장", action="store_true", dest="text", help="목록 대신 뽑힌 문장을 영역별로 낸다")
     ap.add_argument("--섭리", default=None, dest="feel", choices=["자연", "신비", "과학", "신비와 과학"])
     a = ap.parse_args()
     items = load()
     base = a.seed if a.seed is not None else random.randrange(10 ** 6)
     for i in range(a.n):
-        draft, undecided = roll(items, random.Random(base + i), a.feel)
+        draft, undecided, sheet = roll(items, random.Random(base + i), a.feel)
         print(f"## 인물 {i + 1} (씨 {base + i})\n")
+        if not a.text:
+            age = next(v for _, name, v in sheet if name == "나이")
+            print(f"나이 {age}")
+            for stage in WHEN:
+                rows = [f"{name} {v}" for s, name, v in sheet if s == stage and name != "나이"]
+                if rows:
+                    print(f"- {stage}: " + " · ".join(rows))
+            print()
+            continue
         for area in AREAS:
             print(f"# {area}\n")
             print("\n".join(draft[area]))
