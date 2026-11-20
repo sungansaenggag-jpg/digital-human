@@ -13,7 +13,7 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "세션원문", "페르소나_커스터마이징_폐기"}
+SKIP_DIRS = {".git", "세션원문", "페르소나_커스터마이징_폐기", "외부검토"}  # 외부검토: 다른 모델이 쓴 원문 그대로 둠
 PLACEHOLDER = re.compile(r"^~|^/|YYYY|인물이름|이름\.|이름/|○|<|>|\*|…|\.\.\.$|^python3 ")
 TOKEN = re.compile(r"`([^`\n]+)`")
 
