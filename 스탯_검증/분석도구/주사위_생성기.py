@@ -79,10 +79,17 @@ def 집단확률(m, th):
     return [c[i + 1] - c[i] for i in range(10)]
 
 
+_표기억 = {}
+
+
 def 칸_표(e):
-    집단 = 집단_목록(e)
-    th = 경계(집단)
-    return {이름: (w, 집단확률(m, th)) for 이름, w, m in 집단}
+    """칸의 집단별 확률. 같은 효과 크기면 한 번만 계산해 기억해 둔다(사람을 많이 굴릴 때 빠르게)."""
+    열쇠 = (e['성'], tuple(e['나이']) if e['나이'] is not None else None)
+    if 열쇠 not in _표기억:
+        집단 = 집단_목록(e)
+        th = 경계(집단)
+        _표기억[열쇠] = {이름: (w, 집단확률(m, th)) for 이름, w, m in 집단}
+    return _표기억[열쇠]
 
 
 def 검사(효과, 허용=1e-6, 조용히=False):
