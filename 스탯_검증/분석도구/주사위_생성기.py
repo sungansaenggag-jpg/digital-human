@@ -17,6 +17,7 @@
   python 주사위_생성기.py 보기 키 남       한 칸, 한 집단의 표를 화면에 보인다(집단: 남, 여, 20대, 70대, 남 70대 …,
                                           가족 유대는 "70대 사별 자녀 없음"처럼)
   python 주사위_생성기.py 사람 3 --씨앗 7  사람 3명을 굴려 보인다
+  python 주사위_생성기.py 시트 --씨앗 7    한 사람을 굴려 시트 한 장(칸, 숫자, 단계 이름)으로 보인다
 """
 import csv
 import random
@@ -559,6 +560,51 @@ def 사람_굴리기(rng, 효과):
     return p
 
 
+덩어리_차례 = ['상태', '외형', '신체', '지성', '감정', '욕구', '신념', '성향', '관계', '배경']
+사실_차례 = ['몸의 성별', '성 정체성', '성적 지향', '나이', '학력', '혼인', '자녀 수', '생업 상태',
+          '고향 크기', '고향 거리', '사는 곳 크기', '동거 형태', '종교']
+
+
+def 이름표():
+    """이름 파일에서 {칸: {단계: 이름}}을 읽는다."""
+    out = {}
+    for f in (검증 / '이름').glob('*.md'):
+        머리 = None
+        for 줄 in f.read_text(encoding='utf-8').splitlines():
+            if 줄.startswith('| 칸 |'):
+                머리 = [re.sub(r'\(.*\)$', '', c.strip()).strip() for c in 줄.strip().strip('|').split('|')]
+                continue
+            if 머리 and 줄.startswith('|') and not 줄.startswith('|---'):
+                칸들 = [c.strip() for c in 줄.strip().strip('|').split('|')]
+                for 칸, 이름 in zip(머리[1:], 칸들[1:]):
+                    out.setdefault(칸, {})[int(칸들[0])] = 이름
+            elif not 줄.startswith('|'):
+                머리 = None
+    return out
+
+
+def 시트_글(p):
+    """한 사람을 시트 한 장(덩어리 차례, 칸 / 숫자 / 단계 이름)으로 쓴다."""
+    이름 = 이름표()
+    칸들 = {}
+    for 덩어리, 칸, 사실 in 칸_목록():
+        칸들.setdefault(덩어리, []).append((칸, 사실))
+    글 = []
+    for 덩어리 in 덩어리_차례:
+        글.append(f'### {덩어리}\n\n| 칸 | 값 | 단계 이름 |\n|---|---|---|')
+        목록 = 칸들[덩어리]
+        if 덩어리 == '상태':
+            목록 = [(c, True) for c in 사실_차례] + [(c, s) for c, s in 목록 if not s]
+        for 칸, 사실 in 목록:
+            값 = p[칸]
+            if 사실:
+                글.append(f'| {칸} | {값}{"세" if 칸 == "나이" else ""} | — |')
+            else:
+                글.append(f'| {칸} | {값} | {이름[칸][값]} |')
+        글.append('')
+    return '\n'.join(글)
+
+
 def main(argv):
     효과 = 효과_읽기()
     if not argv or argv[0] == '검사':
@@ -569,6 +615,9 @@ def main(argv):
         칸, 집단 = argv[1], ' '.join(argv[2:])
         표 = 칸_표(효과[칸])
         print(한_집단_글(칸, 집단, 표[집단][1]))
+    elif argv[0] == '시트':
+        씨앗 = int(argv[argv.index('--씨앗') + 1]) if '--씨앗' in argv else None
+        print(시트_글(사람_굴리기(random.Random(씨앗), 효과)))
     elif argv[0] == '사람':
         n = int(argv[1]) if len(argv) > 1 else 1
         씨앗 = int(argv[argv.index('--씨앗') + 1]) if '--씨앗' in argv else None
