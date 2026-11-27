@@ -13,7 +13,8 @@ import re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", "세션원문", "페르소나_커스터마이징_폐기", "외부검토"}  # 외부검토: 다른 모델이 쓴 원문 그대로 둠
+SKIP_DIRS = {".git", "세션원문", "회고", "외부검토"}  # 회고: 지난 기록이라 지운 경로가 남아도 둠. 외부검토: 다른 모델이 쓴 원문 그대로 둠
+LEGACY_ROOTS = {"스탯_검증", "페르소나_커스터마이징"}  # 정리 전 원본의 문서와 경로는 보관한다.
 PLACEHOLDER = re.compile(r"^~|^/|YYYY|인물이름|이름\.|이름/|○|<|>|\*|…|\.\.\.$|^python3 ")
 TOKEN = re.compile(r"`([^`\n]+)`")
 
@@ -39,7 +40,8 @@ def exists(doc, t):
 def main():
     bad = []
     for doc in sorted(ROOT.rglob("*.md")):
-        if any(p in SKIP_DIRS for p in doc.relative_to(ROOT).parts):
+        parts = doc.relative_to(ROOT).parts
+        if parts[0] in LEGACY_ROOTS or any(p in SKIP_DIRS for p in parts):
             continue
         for n, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
             if "보관" in line or "→" in line:
